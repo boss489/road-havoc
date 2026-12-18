@@ -2,6 +2,8 @@
 
 모바일 세로 화면을 중심으로 만든 2D 액션 레이싱 게임입니다. 첫 번째 지역 **SUNSET BAY**에서 레이스 → 보상 → 차량 구매·튜닝 → 재도전 흐름을 플레이할 수 있습니다.
 
+**[게임 플레이](https://boss489.github.io/road-havoc/)** · [소스 저장소](https://github.com/boss489/road-havoc)
+
 ## 실행
 
 Node.js 24 이상 권장. 이 폴더에서 실행합니다.
@@ -63,6 +65,7 @@ npm run test:browser
 - `npm test`: 가속/제동/부스터, 드리프트와 직선 보너스 방지, OBB/연속 충돌, 저장 검증, 체크포인트, 전투·리스폰.
 - `test:simulation`: 고정 시드 10경기, Classic/Combat 교대, 8대와 12대 설정, 모든 AI의 3바퀴 완주 검사.
 - `test:browser`: 화면 캡처, 튜닝·새로고침 저장, 실제 CDP 멀티터치, 실시간 3바퀴 경기 영상, 충돌/미사일/파괴/점프 장면, 결과 보상 저장.
+- `node tests/deployment.mjs`: 공개 Pages 주소의 모바일 화면, 차량 로딩, 튜닝 저장, 실제 레이스, 일시정지, 오프라인 재접속 검사. 새 브라우저 컨텍스트를 사용합니다.
 
 결과와 제한은 [VALIDATION.md](./VALIDATION.md), 실제 구현 범위는 [FEATURES.md](./FEATURES.md)에 기록했습니다. 스크린샷은 `artifacts/screenshots/`, 연속 영상은 `artifacts/video/`에 있습니다.
 
@@ -73,7 +76,7 @@ npm run test:browser
 3. `main`에 푸시하거나 `Deploy ROAD HAVOC` 워크플로를 수동 실행합니다.
 4. 성공한 워크플로의 `github-pages` 환경 URL로 접속합니다.
 
-Vite `base: './'`, 상대 경로 매니페스트와 서비스 워커로 저장소 하위 경로를 지원합니다. 이 작업에서는 외부 저장소 생성·푸시·실제 배포를 수행하지 않았습니다.
+Vite `base: './'`, 상대 경로 매니페스트와 서비스 워커로 저장소 하위 경로를 지원합니다. **2026-12-18 공개 배포 완료:** https://boss489.github.io/road-havoc/ . `main`에 게임 변경을 푸시하면 테스트·빌드 후 자동 배포됩니다.
 
 PWA는 HTTPS 또는 localhost에서 작동합니다. 첫 온라인 방문 후 서비스 워커가 필수 파일을 캐시합니다. 배포 파일 내용에 따라 캐시 버전이 자동 변경됩니다. 브라우저의 홈 화면 추가/앱 설치 기능을 사용할 수 있습니다.
 

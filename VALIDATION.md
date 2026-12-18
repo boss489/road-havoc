@@ -27,6 +27,9 @@
 | 일시정지 | 시뮬레이션 시간 정지, ESC 재개 확인 |
 | 모바일 메뉴 | 작은 화면에서 챔피언십 접근 확인 |
 | PWA / 배포 경로 | 생산 빌드를 `/road-havoc/`에 서빙, 오프라인 재로드와 레이스 부팅 통과 |
+| GitHub Pages 공개 배포 | [빌드·테스트·배포 성공](https://github.com/boss489/road-havoc/actions/runs/50285133679), 공개 HTTPS 주소 HTTP 200 |
+| 공개 사이트 브라우저 검사 | 390×844 모바일 화면, 8종 차고, 차량 이미지, 강화 저장·재로드, 100 km/h 이상 실제 주행, 일시정지·재개 통과 |
+| 공개 사이트 오프라인 | 24개 리소스 캐시, 네트워크 차단 후 재로드·레이스 주행 통과. 브라우저 예외·HTTP 실패 응답 0개 |
 | 생산 환경 | 개발용 `window.__havoc` 훅 제거 확인 |
 | 브라우저 오류 | 본 경기·추가 상호작용·오프라인 검사 모두 uncaught error **0** |
 | 의존성 검사 | `npm audit`: 알려진 취약점 0개 (검사 시점) |
@@ -37,6 +40,9 @@
 - `artifacts/browser-report.json`
 - `artifacts/interaction-report.json`
 - `artifacts/pwa-report.json`
+- `artifacts/deployment-report.json`, `screenshots/19-live-mobile-home.png`, `screenshots/20-live-mobile-race.png`
+
+공개 주소: **https://boss489.github.io/road-havoc/**. 최초 배포 게임 리비전: `00b4592`. 공개 사이트 검사도 Playwright Chromium으로 수행했으며 실제 휴대폰 검사를 대신하지 않습니다.
 
 ## 측정한 성능
 
@@ -94,7 +100,6 @@
 
 - 실제 Android / iOS Safari / Samsung Internet 장치의 FPS, 발열, 배터리, 메모리 한계.
 - 실제 휴대폰의 진동, 멀티터치 하드웨어별 입력 지연 및 스피커 음질.
-- 실제 GitHub 저장소 푸시·GitHub Pages 공개 배포. 하위 경로 로컬 생산 빌드 검사는 완료했습니다.
 - 스토어 심사, 상표 검토, 장시간 사용자 플레이테스트.
 
 ## 재현 명령
@@ -109,6 +114,7 @@ npm run test:browser
 node tests/interactions.mjs
 npm run build
 node tests/offline.mjs
+node tests/deployment.mjs
 ```
 
 브라우저 테스트는 새 브라우저 컨텍스트를 사용하며 실제 사용자 저장 데이터를 수정하지 않습니다. `test:browser`는 수 분 동안 레이스와 영상을 기록합니다. 재실행 영상은 Playwright의 `page@*.webm` 이름으로 생성됩니다.

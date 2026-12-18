@@ -1,0 +1,16 @@
+{
+  "url": "https://boss489.github.io/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": "390x844",
+  "checks": [
+    "Public HTTPS home, mobile layout and production build",
+    "Eight car models and IndexedDB upgrade persistence on public origin",
+    "Rendered live race above 100 km/h, pause and resume",
+    "Public-origin offline reload and playable race"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "speedKmh": 106,
+  "cachedFiles": 24,
+  "passed": true
+}
