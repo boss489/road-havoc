@@ -1,0 +1,36 @@
+import { CARS, PARTS, clamp, emptyUpgrades, type Upgrades } from './data.ts';
+export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; autoThrottle:boolean; shake:boolean; racers:number }
+export interface Profile { version:1; credits:number; selected:string; owned:string[]; upgrades:Record<string,Upgrades>; paints:Record<string,string>; cosmetics:Record<string,string[]>; best:number; races:number; wins:number; kills:number; drift:number; bossWon:boolean; settings:Settings }
+export const defaults=():Profile=>({version:1,credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,autoThrottle:true,shake:true,racers:8}});
+export function validateProfile(raw:unknown):Profile {
+  const p=defaults();if(!raw||typeof raw!=='object')return p;
+  const v=raw as Record<string,unknown>, finite=(x:unknown,lo:number,hi:number,fallback=0)=>typeof x==='number'&&Number.isFinite(x)?clamp(x,lo,hi):fallback;
+  p.credits=Math.floor(finite(v.credits,0,99999999,2500));p.owned=Array.isArray(v.owned)?[...new Set(['viper',...v.owned.filter((x):x is string=>typeof x==='string'&&CARS.some(c=>c.id===x))])]:['viper'];
+  p.selected=typeof v.selected==='string'&&p.owned.includes(v.selected)?v.selected:'viper';
+  const upgrades=v.upgrades as Record<string,Record<string,unknown>>|undefined;
+  for(const id of p.owned){p.upgrades[id]=emptyUpgrades();for(const part of PARTS)p.upgrades[id][part]=Math.floor(finite(upgrades?.[id]?.[part],0,10));}
+  for(const field of ['best','races','wins','kills','drift'] as const)p[field]=finite(v[field],0,1e9);
+  p.bossWon=v.bossWon===true;
+  const paints=v.paints as Record<string,unknown>|undefined, cosmetics=v.cosmetics as Record<string,unknown>|undefined;
+  for(const c of CARS){if(typeof paints?.[c.id]==='string'&&/^#[0-9a-f]{6}$/i.test(paints[c.id] as string))p.paints[c.id]=paints[c.id] as string;const list=cosmetics?.[c.id];if(Array.isArray(list))p.cosmetics[c.id]=list.filter((x):x is string=>typeof x==='string'&&['glow','stripe','wing','armor','wheels','exhaust','bumper','decal'].includes(x));}
+  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];if(['buttons','drag','joystick'].includes(String(s.controls)))p.settings.controls=s.controls as Settings['controls'];}
+  return p;
+}
+let db:IDBDatabase|undefined;
+export let storageWarning='';
+export async function loadProfile():Promise<Profile>{
+  try{db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('road-havoc',1);req.onupgradeneeded=()=>req.result.createObjectStore('save');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});const raw=await new Promise((resolve,reject)=>{const req=db!.transaction('save').objectStore('save').get('profile');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return validateProfile(raw);}
+  catch{storageWarning='브라우저 저장 공간을 사용할 수 없어 임시 저장으로 실행 중입니다.';try{return validateProfile(JSON.parse(localStorage.getItem('road-havoc-backup')||'null'));}catch{return defaults();}}
+}
+let queue=Promise.resolve();
+export function saveProfile(profile:Profile):Promise<void>{
+  const copy=structuredClone(profile);
+  queue=queue.catch(()=>{}).then(async()=>{if(db){await new Promise<void>((resolve,reject)=>{const tx=db!.transaction('save','readwrite');tx.objectStore('save').put(copy,'profile');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}else{localStorage.setItem('road-havoc-backup',JSON.stringify(copy));}});
+  return queue;
+}
+export interface Ghost { time:number;car:string;frames:number[][] }
+export async function loadGhost():Promise<Ghost|undefined>{
+  if(!db)return;
+  try{return await new Promise((resolve,reject)=>{const req=db!.transaction('save').objectStore('save').get('ghost');req.onsuccess=()=>{const g=req.result;if(!g||!Number.isFinite(g.time)||!CARS.some(c=>c.id===g.car)||!Array.isArray(g.frames)||g.frames.length>5000||!g.frames.every((f:unknown)=>Array.isArray(f)&&f.length===4&&f.every(Number.isFinite))){resolve(undefined);return;}resolve(g);};req.onerror=()=>reject(req.error);});}catch{return undefined;}
+}
+export async function saveGhost(ghost:Ghost){if(!db)return;const previous=await loadGhost();if(previous&&previous.time<=ghost.time)return;await new Promise<void>((resolve,reject)=>{const tx=db!.transaction('save','readwrite');tx.objectStore('save').put(ghost,'ghost');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}

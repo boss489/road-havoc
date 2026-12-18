@@ -1,0 +1,67 @@
+import { angleDelta, clamp } from './data.ts';
+export interface Point { x: number; y: number }
+export interface Sample extends Point { s: number; heading: number; curvature: number; width: number }
+export const WORLD = { width: 6200, height: 5800 };
+// Original clockwise coastal circuit: promenade, S bends, tunnel, docks, hairpin and bridge.
+export const CONTROL_POINTS: Point[] = [
+  [1550,4400],[1550,3350],[1500,2300],[1800,1350],[2500,850],
+  [3150,1050],[3300,1600],[3850,2000],[4450,1650],[5000,1650],
+  [5350,2200],[5050,2900],[4400,3100],[4050,3650],[4700,4100],
+  [5100,4600],[4750,5000],[3950,4750],[3000,4650],[2400,5100],[1750,5050]
+].map(([x,y])=>({x,y}));
+const lerp = (a:number,b:number,t:number) => a+(b-a)*t;
+function catmull(p0:Point,p1:Point,p2:Point,p3:Point,t:number):Point {
+  const f=(a:number,b:number,c:number,d:number)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+  return {x:f(p0.x,p1.x,p2.x,p3.x), y:f(p0.y,p1.y,p2.y,p3.y)};
+}
+export class Track {
+  samples: Sample[]=[]; length=0; gates=16;
+  shortcut: Sample[]=[]; shortcutStart=0; shortcutEnd=0;
+  constructor() {
+    const n=CONTROL_POINTS.length;
+    for(let i=0;i<n;i++) for(let j=0;j<48;j++) {
+      const p=catmull(CONTROL_POINTS[(i+n-1)%n],CONTROL_POINTS[i],CONTROL_POINTS[(i+1)%n],CONTROL_POINTS[(i+2)%n],j/48);
+      if(this.samples.length) this.length+=Math.hypot(p.x-this.samples.at(-1)!.x,p.y-this.samples.at(-1)!.y);
+      this.samples.push({...p,s:this.length,heading:0,curvature:0,width:290});
+    }
+    this.length+=Math.hypot(this.samples[0].x-this.samples.at(-1)!.x,this.samples[0].y-this.samples.at(-1)!.y);
+    for(let i=0;i<this.samples.length;i++) {
+      const a=this.samples[i], b=this.samples[(i+1)%this.samples.length];
+      a.heading=Math.atan2(b.y-a.y,b.x-a.x);
+      a.width= a.s/this.length>.38&&a.s/this.length<.47?240:290;
+    }
+    for(let i=0;i<this.samples.length;i++) {
+      const a=this.samples[(i-3+this.samples.length)%this.samples.length], b=this.samples[(i+3)%this.samples.length];
+      this.samples[i].curvature=angleDelta(b.heading,a.heading)/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y));
+    }
+    this.shortcutStart=this.samples[10*48].s; this.shortcutEnd=this.samples[12*48].s;
+    const a=this.at(this.shortcutStart), b=this.at(this.shortcutEnd);
+    for(let i=0;i<=60;i++) this.shortcut.push({x:lerp(a.x,b.x,i/60),y:lerp(a.y,b.y,i/60),s:lerp(a.s,b.s,i/60),heading:Math.atan2(b.y-a.y,b.x-a.x),curvature:0,width:125});
+  }
+  at(s:number):Sample {
+    s=(s%this.length+this.length)%this.length;
+    let lo=0,hi=this.samples.length-1;
+    while(lo<hi){const m=Math.ceil((lo+hi)/2); if(this.samples[m].s>s)hi=m-1; else lo=m;}
+    const a=this.samples[lo],b=this.samples[(lo+1)%this.samples.length], d=(b.s-a.s+this.length)%this.length;
+    const t=d?clamp((s-a.s)/d,0,1):0;
+    return {...a,x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),s,heading:a.heading+angleDelta(b.heading,a.heading)*t};
+  }
+  nearest(x:number,y:number,hint=-1,includeShortcut=true):Sample & { distance:number; index:number; branch:boolean } {
+    let best=Infinity, index=0, branch=false, found=this.samples[0];
+    const n=this.samples.length, range=hint<0?n:65;
+    for(let k=0;k<range;k++) {
+      const i=hint<0?k:(hint+k-32+n)%n, p=this.samples[i], d=(p.x-x)**2+(p.y-y)**2;
+      if(d<best){best=d;index=i;found=p;}
+    }
+    if(best>600**2 && hint>=0) return this.nearest(x,y,-1,includeShortcut);
+    if(includeShortcut)for(const p of this.shortcut){const d=(p.x-x)**2+(p.y-y)**2;if(d<best){best=d;found=p;branch=true;index=Math.floor(p.s/this.length*n);}}
+    return {...found,distance:Math.sqrt(best),index,branch};
+  }
+  section(s:number) {
+    const t=((s%this.length)+this.length)%this.length/this.length;
+    if(t<.13)return 'SUNSET PROMENADE'; if(t<.27)return 'COASTLINE S-BENDS';
+    if(t<.40)return 'LUMEN TUNNEL'; if(t<.55)return 'HARBOR JUMP';
+    if(t<.70)return 'CONTAINER YARD'; if(t<.82)return 'IRON HAIRPIN'; return 'SKYLINE BRIDGE';
+  }
+}
+export const track = new Track();
