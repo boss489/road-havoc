@@ -1,7 +1,7 @@
 import { CARS, PARTS, clamp, emptyUpgrades, type Upgrades } from './data.ts';
 export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; autoThrottle:boolean; shake:boolean; racers:number }
 export interface Profile { version:1; credits:number; selected:string; owned:string[]; upgrades:Record<string,Upgrades>; paints:Record<string,string>; cosmetics:Record<string,string[]>; best:number; races:number; wins:number; kills:number; drift:number; bossWon:boolean; settings:Settings }
-export const defaults=():Profile=>({version:1,credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,autoThrottle:true,shake:true,racers:8}});
+export const defaults=():Profile=>({version:1,credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches?'joystick':'buttons',buttonSize:1,controlHeight:0,autoThrottle:true,shake:true,racers:8}});
 export function validateProfile(raw:unknown):Profile {
   const p=defaults();if(!raw||typeof raw!=='object')return p;
   const v=raw as Record<string,unknown>, finite=(x:unknown,lo:number,hi:number,fallback=0)=>typeof x==='number'&&Number.isFinite(x)?clamp(x,lo,hi):fallback;

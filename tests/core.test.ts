@@ -4,7 +4,21 @@ import { CARS, STEP, emptyUpgrades, tuned, PARTS, ITEMS } from '../src/data.ts';
 import { createBody, neutralInput, stepBody, obbContact, resolveCollision, sweptContact, damage } from '../src/physics.ts';
 import { Race } from '../src/race.ts';
 import { track } from '../src/track.ts';
-import { validateProfile } from '../src/storage.ts';
+import { defaults, validateProfile } from '../src/storage.ts';
+test('Touch devices default to joystick without replacing saved steering preferences',()=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+  try{
+    Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:(query:string)=>({matches:query==='(pointer: coarse)'})});
+    assert.equal(defaults().settings.controls,'joystick');
+    assert.equal(validateProfile({settings:{controls:'invalid'}}).settings.controls,'joystick');
+    for(const controls of ['buttons','drag','joystick'])assert.equal(validateProfile({settings:{controls}}).settings.controls,controls);
+    Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:()=>({matches:false})});
+    assert.equal(defaults().settings.controls,'buttons');
+    assert.equal(validateProfile({settings:{controls:'joystick'}}).settings.controls,'joystick');
+    Reflect.deleteProperty(globalThis,'matchMedia');
+    assert.equal(defaults().settings.controls,'buttons');
+  }finally{if(original)Object.defineProperty(globalThis,'matchMedia',original);else Reflect.deleteProperty(globalThis,'matchMedia');}
+});
 test('Acceleration, brake and nitro change velocity without changing mass',()=>{
   const a=createBody(CARS[0],emptyUpgrades(),0,0,0),b=createBody(CARS[0],emptyUpgrades(),0,0,0),input={...neutralInput(),throttle:1};
   for(let i=0;i<720;i++){stepBody(a,input,STEP,1,0);stepBody(b,{...input,boost:true},STEP,1,0);}assert(b.x>a.x*1.15);assert(b.nitro<a.nitro);
