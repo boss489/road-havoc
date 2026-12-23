@@ -1,0 +1,15 @@
+{
+  "browser": "159.0.8154.113",
+  "transport": "Public PeerJS signaling + real WebRTC data channels, four isolated Chrome contexts",
+  "errors": [],
+  "checks": [
+    "Four drivers join and ready; fifth driver rejected; mobile lobby fits",
+    "Native mobile gas moves only DRIVER 2 on host; native host keyboard moves DRIVER 1 on guests",
+    "Guest native E consumes host-owned repair and synchronizes HP and effect",
+    "Reset is authoritative; host background hold and resume propagate",
+    "Four real checkpoint crossings finish; all clients agree on final order; saved credits unchanged",
+    "Rematch rebuilds the grid; departing guest becomes AI for every peer",
+    "Host departure closes guests cleanly"
+  ],
+  "pingMs": 1
+}

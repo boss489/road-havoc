@@ -9,6 +9,7 @@ export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jum
 export interface Result { position:number; time:number; bestLap:number; speed:number; drift:number; boosts:number; kills:number; near:number; air:number; base:number; bonus:number; total:number; clean:boolean; noRespawn:boolean; comeback:boolean; mode:Mode }
 export class Race {
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
+  localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
   constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8) {
     this.mode=mode;this.random=rng(seed);
@@ -27,30 +28,61 @@ export class Race {
     const jump=track.shortcut[14];this.pickups.push({x:jump.x,y:jump.y,s:jump.s,kind:'jump',cooldown:0});
     for(let i=0;i<9;i++){const p=track.at(track.length*(.59+i*.006)),offset=(i%2?1:-1)*105;this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
   }
-  get player(){return this.racers[0];}
+  get player(){return this.racers[this.localId];}
   get standings(){return [...this.racers].sort((a,b)=>a.finished&&b.finished?a.finished-b.finished:a.finished?-1:b.finished?1:b.progress-a.progress);}
   emit(type:RaceEvent['type'],r:Racer,value=1,text?:string,x=r.body.x,y=r.body.y,item?:Item){this.events.push({type,x,y,value,racer:r.id,text,item});}
   ai(r:Racer) {
-    const b=r.body,speed=Math.hypot(b.vx,b.vy),p=track.at(r.s), look=150+speed*.46;
-    let target=track.at(r.s+look), maxCurve=0;
-    for(const d of [60,200,380,540])maxCurve=Math.max(maxCurve,Math.abs(track.at(r.s+d).curvature));
-    let lane=r.lane*.62;
-    for(const other of this.racers){if(other===r||other.destroyed>0)continue;const dx=other.body.x-b.x,dy=other.body.y-b.y,ahead=dx*Math.cos(b.heading)+dy*Math.sin(b.heading),side=-dx*Math.sin(b.heading)+dy*Math.cos(b.heading);if(ahead>0&&ahead<190&&Math.abs(side)<65)lane+=r.personality==='aggressive'&&ahead<110?side*.3:side>0?-45:45;if(r.personality==='defensive'&&ahead<0&&ahead>-180&&Math.abs(side)<90)lane+=side*.5;}
-    lane=clamp(lane,-85,85);
-    if(r.shortcut&&r.s>track.shortcutStart-160&&r.s<track.shortcutEnd-80){
-      const fraction=clamp((r.s+look-track.shortcutStart)/(track.shortcutEnd-track.shortcutStart),0,1);target=track.shortcut[Math.floor(fraction*60)];lane=0;maxCurve=Math.max(maxCurve,.001);
+    const b=r.body,speed=Math.hypot(b.vx,b.vy),p=track.at(r.s),look=100+speed*.36;
+    let target=track.at(r.s+look),lane=r.lane*.4,targetSpeed=b.spec.speed*1.04;
+    // Brake for each corner at its braking distance, using this car's grip and yaw limit.
+    for(let d=0;d<=780;d+=65){
+      const curve=Math.max(.0001,Math.abs(track.at(r.s+d).curvature));
+      const turnSpeed=Math.min(Math.sqrt(570*b.spec.grip/7.8/curve),(Math.sqrt(810000+6660/curve)-900)/2*.9);
+      targetSpeed=Math.min(targetSpeed,Math.sqrt(turnSpeed**2+2*310*Math.max(0,d-90)));
+    }
+    const threats=this.racers.filter(o=>o!==r&&o.destroyed<=0).map(o=>{
+      const dx=o.body.x-b.x,dy=o.body.y-b.y;
+      return {r:o,ahead:dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side:-dx*Math.sin(p.heading)+dy*Math.cos(p.heading),distance:Math.hypot(dx,dy)};
+    });
+    const offset=-(b.x-p.x)*Math.sin(p.heading)+(b.y-p.y)*Math.cos(p.heading);
+    const lead=threats.filter(o=>o.ahead>0&&o.ahead<280&&Math.abs(o.side)<65).sort((a,c)=>a.ahead-c.ahead)[0];
+    if(lead){
+      const side=lead.side>4?-1:lead.side<-4?1:Math.sign(r.lane)||1;
+      const pass=clamp(offset+lead.side+side*78,-p.width*.5+38,p.width*.5-38);
+      const occupied=threats.some(o=>o!==lead&&o.ahead>-95&&o.ahead<180&&Math.abs(offset+o.side-pass)<55);
+      if(!occupied)lane=pass;
+      if(occupied||lead.ahead<100&&Math.abs(lead.side)<48)targetSpeed=Math.min(targetSpeed,Math.max(110,lead.r.body.forwardSpeed+(lead.ahead-105)*1.5));
+    }
+    for(const h of this.hazards){
+      if(h.owner===r.id||h.type==='airstrike')continue;
+      const dx=h.x-b.x,dy=h.y-b.y,ahead=dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side=-dx*Math.sin(p.heading)+dy*Math.cos(p.heading);
+      if(ahead>0&&ahead<look+90&&Math.abs(side+offset-lane)<h.radius+32)lane=clamp(offset+side+(side>0?-1:1)*(h.radius+48),-p.width*.5+35,p.width*.5-35);
+    }
+    if(r.shortcut&&r.s>track.shortcutStart-110&&r.s<track.shortcutEnd-100){
+      const start=track.shortcut[0],end=track.shortcut[60],length=Math.hypot(end.x-start.x,end.y-start.y);
+      const along=(b.x-start.x)*Math.cos(start.heading)+(b.y-start.y)*Math.sin(start.heading);
+      target=track.shortcut[Math.floor(clamp((along+look)/length,0,1)*60)];lane=0;
+      targetSpeed=Math.min(targetSpeed,along<100?330:along>length-400?285:460);
+      if(along+look>length)target=track.at(track.shortcutEnd+along+look-length);
     }
     const tx=target.x-Math.sin(target.heading)*lane,ty=target.y+Math.cos(target.heading)*lane;
-    const error=angleDelta(Math.atan2(ty-b.y,tx-b.x),b.heading);
-    const targetSpeed=clamp(Math.sqrt(215/Math.max(.0006,maxCurve)),180,b.spec.speed*.91)*(r.personality==='technical'?.98:r.personality==='speedster'?1.05:1);
-    const mistake=(r.personality==='chaotic'?Math.sin(this.time*.9+r.id)*.045:0)+(r.errorTime>0?.12:0);
-    r.input.steer=clamp(error*2.1+mistake,-1,1);
-    r.input.throttle=speed<targetSpeed?1:.12;
-    r.input.brake=speed>targetSpeed+38 || (Math.abs(error)>1.2&&speed>160);
-    r.input.drift=Math.abs(p.curvature)>.0016&&speed>240&&Math.abs(error)>.15&&Math.abs(error)<.7&&r.nearestDistance<100;
-    r.input.boost=b.nitro>(r.personality==='speedster'?20:35)&&maxCurve<(r.personality==='speedster'?.0013:.0011)&&Math.abs(error)<.16;
-    r.input.item=!!r.item&&r.itemCooldown<=0;
-    if(r.nearestDistance>180){r.input.throttle=speed<150?1:.1;r.input.brake=speed>160;r.input.drift=false;r.input.boost=false;}
+    const error=angleDelta(Math.atan2(ty-b.y,tx-b.x),b.heading),distance=Math.max(70,Math.hypot(tx-b.x,ty-b.y));
+    const yaw=2*Math.max(speed,100)*Math.sin(error)/distance-b.driftAngle*.8;
+    r.input.steer=b.z>1?clamp(angleDelta(target.heading,b.heading)*3,-1,1):clamp(yaw/(1.85/(1+speed/900)),-1,1);
+    if(Math.abs(error)>.8)targetSpeed=Math.min(targetSpeed,170);
+    if(r.nearestDistance>p.width*.5-15)targetSpeed=Math.min(targetSpeed,240);
+    r.input.throttle=clamp((targetSpeed-speed)/35+.35,0,1);
+    r.input.brake=speed>targetSpeed+15;
+    r.input.drift=false;
+    const straight=targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
+    r.input.boost=b.nitro>8&&straight;
+    if(r.input.boost){r.input.throttle=1;r.input.brake=false;}
+    const incoming=this.projectiles.some(o=>o.target===r.id&&Math.hypot(o.x-b.x,o.y-b.y)<650);
+    const ahead=threats.some(o=>o.ahead>60&&o.ahead<850&&Math.abs(o.side)<150);
+    const close=threats.some(o=>o.distance<290);
+    const behind=threats.some(o=>o.ahead<-50&&o.ahead>-450&&Math.abs(o.side)<90);
+    const uses:Record<Item,boolean>={gun:threats.some(o=>o.ahead>50&&o.ahead<650&&Math.abs(o.side)<45),missile:ahead,multi:ahead,airstrike:ahead,mine:behind,oil:behind,emp:close,shock:close,shield:incoming||close&&b.hp<b.maxHp*.6,repair:b.hp<=b.maxHp-45,jammer:incoming,armor:close,ram:!!lead&&lead.ahead<200,nitro:straight};
+    r.input.item=!!r.item&&r.itemCooldown<=0&&uses[r.item];
   }
   reset(r:Racer,penalty=true) {
     const safeS=Math.min(r.progress, r.gate*track.length/track.gates)-65,p=track.at(safeS);
@@ -73,8 +105,8 @@ export class Race {
     for(const r of this.racers){
       const b=r.body;
       if(r.destroyed>0){r.destroyed-=dt;if(r.destroyed<=0){b.hp=b.maxHp;this.reset(r);}continue;}
-      if(r.id!==0||this.playerAutopilot||r.finished){if(this.tick%4===0)this.ai(r);}
-      r.itemCooldown=Math.max(0,r.itemCooldown-dt);r.errorTime=Math.max(0,r.errorTime-dt);if(r.id!==0&&this.tick%120===0&&this.random()<(r.personality==='chaotic'?.06:.015))r.errorTime=.4;
+      if(!this.humanIds.has(r.id)||r.id===this.localId&&this.playerAutopilot||r.finished){if(this.tick%4===0)this.ai(r);}
+      r.itemCooldown=Math.max(0,r.itemCooldown-dt);r.errorTime=Math.max(0,r.errorTime-dt);
       const near=track.nearest(b.x,b.y,r.hint);r.hint=near.index;r.nearestDistance=near.distance;
       const offroad=near.distance>near.width*.5, surface=offroad?.54:near.branch?.75:1;
       const prevDrift=b.drifting,charge=b.driftCharge,prevZ=b.z;
@@ -98,7 +130,7 @@ export class Race {
         }else if(pickup.kind==='boost'&&b.boostTime<.1){b.boostTime=1.2;refillNitro(b,8);}
         else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){b.vz=125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,'HARBOR JUMP');}
       }
-      if(b.forwardSpeed<45&&r.id!==0)r.recovery+=dt;else r.recovery=0;
+      if(b.forwardSpeed<45&&!this.humanIds.has(r.id))r.recovery+=dt;else r.recovery=0;
       if(r.recovery>7){r.recoveries++;this.reset(r);}
       if(this.tick%12===0)this.slipstream(r,dt*12);
     }
@@ -181,6 +213,6 @@ export class Race {
   finish(){
     const r=this.player,position=this.standings.indexOf(r)+1,base=this.mode==='time'?900:2600-(position-1)*240,clean=r.hits===0,noRespawn=r.respawns===0,comeback=position===1;
     const bonus=Math.round(r.body.driftDistance*.08)+r.kills*(this.mode==='combat'?500:250)+r.nearMisses*80+(clean?500:0)+(noRespawn?250:0)+(comeback?350:0)+(this.mode==='boss'&&position===1?3000:0);
-    this.result={position,time:r.finished,bestLap:Math.min(...r.laps),speed:r.topSpeed,drift:r.body.driftDistance,boosts:r.boosts,kills:r.kills,near:r.nearMisses,air:r.airTime,base,bonus,total:base+bonus,clean,noRespawn,comeback,mode:this.mode};
+    this.result={position,time:r.finished||this.time,bestLap:r.laps.length?Math.min(...r.laps):0,speed:r.topSpeed,drift:r.body.driftDistance,boosts:r.boosts,kills:r.kills,near:r.nearMisses,air:r.airTime,base,bonus,total:base+bonus,clean,noRespawn,comeback,mode:this.mode};
   }
 }

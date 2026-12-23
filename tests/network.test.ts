@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {neutralInput} from '../src/physics.ts';
+import {networkRace,snapshot,validSnapshot,applySnapshot,validInput,validMembers,type Member} from '../src/net-state.ts';
+const members:Member[]=[{peer:'host',car:'viper',ready:true},{peer:'guest',car:'volt',ready:true}];
+test('Online snapshots preserve car identity, combat, progress and the local driver',()=>{
+  const host=networkRace(members,'host',42),guest=networkRace(members,'guest',42);host.countdown=0;host.paused=false;
+  host.racers[1].input={...neutralInput(),steer:.33,throttle:1};for(let i=0;i<120;i++)host.update();
+  assert.equal(host.racers[1].input.steer,.33,'remote human input must not be replaced by AI');host.racers[1].item='missile';host.racers[1].itemCooldown=0;host.useItem(host.racers[1]);
+  const state=JSON.parse(JSON.stringify(snapshot(host,1,host.events)));assert(validSnapshot(state));applySnapshot(guest,state);
+  assert.equal(guest.player.id,1);assert.equal(guest.player.body.spec.id,'volt');assert.equal(guest.projectiles[0].owner,1);assert(Math.abs(guest.player.body.x-host.racers[1].body.x)<.001);assert.equal(guest.time,host.time);assert(guest.events.some(e=>e.type==='item'&&e.racer===1));
+  host.humanIds.delete(1);const departed=snapshot(host,1,[]);applySnapshot(guest,departed);assert(!guest.humanIds.has(1));
+});
+test('Malformed peer messages and invalid player indices are rejected before applying',()=>{
+  assert(validMembers(members));assert(!validMembers([...members,members[1]]));assert(!validMembers([{peer:'<script>',car:'viper',ready:true}]));
+  assert(validInput(neutralInput()));assert(!validInput({...neutralInput(),steer:2}));assert(!validInput({...neutralInput(),throttle:NaN}));assert(!validInput({...neutralInput(),item:'true'}));
+  const base=snapshot(networkRace(members,'host',42),1,[]);assert(validSnapshot(base));
+  for(const mutate of [(s:any)=>s.cars[0].b[0]=Infinity,(s:any)=>s.cars.pop(),(s:any)=>s.pickups=[],(s:any)=>s.humans=[99],(s:any)=>s.events=[{type:'item',x:0,y:0,value:1,racer:99,item:'emp'}],(s:any)=>s.projectiles=[[1,1,1,1,1,1,1,99,0,1,1,'missile']]]){const bad=structuredClone(base);mutate(bad);assert(!validSnapshot(bad));}
+});

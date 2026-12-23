@@ -1,0 +1,69 @@
+{
+  "conditions": "Stock cars; seed 1; same physics and course; three laps; previous release c8b4e8b",
+  "results": [
+    {
+      "car": "viper",
+      "previousSeconds": 144.658333,
+      "seconds": 114.692,
+      "improvementPercent": 20.72,
+      "hits": 2,
+      "respawns": 0
+    },
+    {
+      "car": "bulldog",
+      "previousSeconds": 145.391667,
+      "seconds": 114.325,
+      "improvementPercent": 21.37,
+      "hits": 2,
+      "respawns": 0
+    },
+    {
+      "car": "phantom",
+      "previousSeconds": 142.358333,
+      "seconds": 112.125,
+      "improvementPercent": 21.24,
+      "hits": 1,
+      "respawns": 0
+    },
+    {
+      "car": "drift",
+      "previousSeconds": 144.491667,
+      "seconds": 114.392,
+      "improvementPercent": 20.83,
+      "hits": 0,
+      "respawns": 0
+    },
+    {
+      "car": "rhino",
+      "previousSeconds": 149.625,
+      "seconds": 120.558,
+      "improvementPercent": 19.43,
+      "hits": 0,
+      "respawns": 0
+    },
+    {
+      "car": "volt",
+      "previousSeconds": 141.191667,
+      "seconds": 107.092,
+      "improvementPercent": 24.15,
+      "hits": 0,
+      "respawns": 0
+    },
+    {
+      "car": "raptor",
+      "previousSeconds": 145.658333,
+      "seconds": 115.058,
+      "improvementPercent": 21.01,
+      "hits": 1,
+      "respawns": 0
+    },
+    {
+      "car": "nightfall",
+      "previousSeconds": 141.158333,
+      "seconds": 109.025,
+      "improvementPercent": 22.76,
+      "hits": 0,
+      "respawns": 0
+    }
+  ]
+}

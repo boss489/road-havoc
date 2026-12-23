@@ -52,3 +52,8 @@ Rajdhani는 [Google Fonts 원본 저장소](https://github.com/google/fonts/tree
 ### 환경 알파 수정
 
 > Edit this atlas ONLY to remove ALL white, gray, cream paper background and the broad soft ground shadows. Preserve the eight original prop illustrations and their grid arrangement exactly. Output actual clean binary transparent alpha between each isolated object and everywhere outside object silhouettes. No semitransparent white haze or partially opaque white canvas. Transparent empty padding around every object. Keep each prop surface opaque and its texture intact. This is a sprite sheet to composite directly over a dark coastal game map: no visible white or gray rectangle around any object. Eight separate props, same 4x2 grid.
+
+## 온라인 통신
+
+- PeerJS 1.5.5: MIT, https://github.com/peers/peerjs. 의존 패키지의 라이선스 고지는 `public/peerjs-licenses.txt`로 배포합니다.
+- PeerServer Cloud는 연결 설정에만 사용하며 게임 상태는 WebRTC 참가자 사이에서 전송합니다. 운영 조건과 네트워크 제한: https://peerjs.com/server/cloud 및 https://peerjs.com/client/faq.

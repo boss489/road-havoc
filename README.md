@@ -4,6 +4,16 @@
 
 **[게임 플레이](https://boss489.github.io/road-havoc/)** · [소스 저장소](https://github.com/boss489/road-havoc)
 
+## 친구와 온라인
+
+홈의 **친구와 온라인 · 2–4인** → **새 방 만들기**에서 8자리 방 코드를 공유하세요. 친구는 코드로 참가해 **준비 완료**, 호스트는 **경기 시작**을 누릅니다.
+
+- 2–4명 + AI, 총 8대가 Sunset Bay 3바퀴를 함께 달립니다. 모든 차량은 기본 성능이며 싱글플레이 크레딧·기록은 변경하지 않습니다.
+- 호스트가 물리·충돌·아이템·체크포인트·순위를 계산하고 20Hz로 동기화합니다. 참가자는 30Hz로 조작을 전달하며 화면은 보간합니다.
+- 첫 참가자 완주 후 최대 45초, 또는 경기 6분 후 결과를 표시합니다. 호스트가 같은 방에서 재경기를 열 수 있습니다.
+- 일반 참가자의 연결 종료는 AI가 인계합니다. 호스트 종료는 방 종료입니다. 호스트가 탭을 숨기면 전체 경기를 잠시 멈추고 복귀 시 재개합니다. 온라인 메뉴를 여는 동안에는 경기가 계속됩니다.
+- PeerJS 공개 연결 서버와 WebRTC를 사용합니다. 인터넷이 필요하며 일부 이동통신·회사·학교 방화벽에서는 P2P 연결이 불가능할 수 있습니다. 전용 TURN 중계 서버·자동 매칭·호스트 이관은 제공하지 않습니다.
+
 ## 실행
 
 Node.js 24 이상 권장. 이 폴더에서 실행합니다.
@@ -27,6 +37,7 @@ npm run preview
 - **Classic Race**: 8~12대, 3바퀴, 최종 순위에 따른 상금.
 - **Combat Race**: 무기 피해와 파괴 보상 증가.
 - **Time Attack**: 단독 3바퀴, 최고 기록의 고스트를 IndexedDB에 저장.
+- **Online**: 친구와 방 코드로 2–4인 + AI, 총 8대 공동 경기.
 - **Boss Battle**: 3회 완주 후 JACK IRON과 1대1. 돌진 예고, 보호 부스터와 지뢰를 사용합니다.
 
 기본 자동 가속입니다. 코너에서 방향키와 드리프트를 함께 누르고, 탈출할 때 드리프트를 놓으면 미니 부스터가 발동합니다. BLUE → ORANGE → PURPLE 순서로 강해집니다. 실제 코너에서 일정 각도와 속도를 유지해야 충전되며 직선 위 좌우 반복 입력으로는 충전되지 않습니다.
@@ -65,12 +76,17 @@ AUTO는 화면 해상도를 최대 DPR 2로, HIGH는 최대 DPR 2.5로 렌더링
 ```bash
 npm test
 npm run test:simulation
+node tests/multiplayer.mjs
 npx playwright install chromium
 # 별도 터미널에서 npm run dev 실행 후
 npm run test:browser
 ```
 
 - `npm test`: 가속/제동/부스터, 드리프트와 직선 보너스 방지, OBB/연속 충돌, 저장 검증, 체크포인트, 전투·리스폰.
+- `node tests/multiplayer.mjs`: 실제 Chrome 4인 WebRTC, 모바일 입력·아이템·결과·재경기·이탈. macOS에서는 설치된 Google Chrome을 사용합니다.
+- `node tests/multiplayer-race.mjs`: 두 브라우저의 연속 3바퀴 온라인 경기.
+- `node tests/multiplayer-start.mjs`: 참가 중인 연결과 경기 시작의 경합 검사.
+- `node tests/multiplayer-public.mjs`: 배포 주소의 실제 방 접속·주행·종료.
 - `test:simulation`: 고정 시드 10경기, Classic/Combat 교대, 8대와 12대 설정, 모든 AI의 3바퀴 완주 검사.
 - `test:browser`: 화면 캡처, 튜닝·새로고침 저장, 실제 CDP 멀티터치, 실시간 3바퀴 경기 영상, 충돌/미사일/파괴/점프 장면, 결과 보상 저장.
 - `node tests/items.mjs`: 14종 아이템의 실제 E 키 사용, 보급 획득, 공습 3회 폭발, 효과 정리·재시작·LOW 효과 수 제한과 모바일 화면 검사. `artifacts/items/`에 캡처·영상·결과를 저장합니다.
@@ -100,6 +116,8 @@ src/data.ts       차량·강화·아이템·지역 정의
 src/track.ts      Catmull–Rom 트랙, 지름길, 구간 투영
 src/physics.ts    120 Hz 차량 물리, OBB와 swept OBB, 피해
 src/race.ts       AI, 랩/순위, 전투, 아이템, 결과
+src/multiplayer.ts WebRTC 방/준비/조작/연결 종료
+src/net-state.ts  온라인 메시지 검증과 경기 상태 동기화
 src/world.ts      3D 도로·해안·관중석·피트·항구의 정적 청크 생성
 src/models.ts     차종별 3D 차체·유리·휠·장착 부품·환경 반사
 src/item-visuals.ts  14종 3D 보급 모형과 아이템별 사용·획득·폭발 효과

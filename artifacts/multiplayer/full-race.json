@@ -1,0 +1,79 @@
+{
+  "browser": "159.0.8154.113",
+  "source": "Two independent Chrome contexts, real public signaling and WebRTC; AI test drivers supply inputs for three continuous laps without teleportation or accelerated simulation",
+  "states": [
+    {
+      "time": 117.99166666670664,
+      "order": [
+        1,
+        2,
+        5,
+        3,
+        7,
+        6,
+        0,
+        4
+      ],
+      "humans": [
+        {
+          "id": 0,
+          "finished": 117.99166666670664,
+          "laps": [
+            42.09166666666492,
+            37.966666666678194,
+            37.93333333336352
+          ],
+          "respawns": 1
+        },
+        {
+          "id": 1,
+          "finished": 104.55833333336261,
+          "laps": [
+            35.15833333333198,
+            34.800000000003095,
+            34.600000000027535
+          ],
+          "respawns": 0
+        }
+      ],
+      "ping": 1
+    },
+    {
+      "time": 117.99166666670664,
+      "order": [
+        1,
+        2,
+        5,
+        3,
+        7,
+        6,
+        0,
+        4
+      ],
+      "humans": [
+        {
+          "id": 0,
+          "finished": 117.992,
+          "laps": [
+            42.09166666666492,
+            37.966666666678194,
+            37.93333333336352
+          ],
+          "respawns": 1
+        },
+        {
+          "id": 1,
+          "finished": 104.558,
+          "laps": [
+            35.15833333333198,
+            34.800000000003095,
+            34.600000000027535
+          ],
+          "respawns": 0
+        }
+      ],
+      "ping": 1
+    }
+  ],
+  "errors": []
+}
