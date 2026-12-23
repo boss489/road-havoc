@@ -1,0 +1,10 @@
+{
+  "environment": "Playwright Chromium, software WebGL, 390x844 DPR2 mobile emulation with video recording; not physical phone FPS",
+  "quality": "auto",
+  "pixelRatio": 1,
+  "shadow": 1024,
+  "samples": 122,
+  "average": 27.68526568536431,
+  "median": 27.849847010316264,
+  "p10": 21.62010006901963
+}

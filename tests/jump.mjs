@@ -19,20 +19,18 @@ try{
     b.x=b.px=p.x;b.y=b.py=p.y;b.heading=b.previousHeading=p.heading;
     b.vx=Math.cos(p.heading)*300;b.vy=Math.sin(p.heading)*300;b.z=b.vz=b.jumpCooldown=0;
     r.player.s=r.player.previousS=r.player.progress=p.s;r.player.hint=-1;
-    s.cameraAngle=-p.heading-Math.PI/2;s.cameras.main.setRotation(s.cameraAngle).setZoom(.85);
-    const look=s.scale.height*.18/.85;s.cameraX=b.x+Math.sin(-s.cameraAngle)*look;s.cameraY=b.y-Math.cos(s.cameraAngle)*look;
-    s.cameras.main.centerOn(s.cameraX,s.cameraY);s.drawCar(r.player,0);s.drawTrackObjects();
+    s.cameraAngle=-p.heading-Math.PI/2+.38;s.updateCamera(.1,1,true);s.drawCar(r.player,0,1);s.drawTrackObjects();s.renderer.render(s.world,s.camera);
     window.jumpCheck={stage:'ground',samples:[],events:[]};
     const original=s.onEvent;s.onEvent=e=>{if(e.type==='jump')window.jumpCheck.events.push(e.text);original(e);};
   });
   await page.screenshot({path:`${output}/ground.png`});
   await page.evaluate(()=>{
     const h=window.__havoc,r=h.race,b=r.player.body,v=h.scene.views[0],check=window.jumpCheck;
-    check.baseWidth=v.body.displayWidth;check.baseHeight=v.body.displayHeight;check.baseShadow=v.shadow.displayWidth;
+    check.baseWidth=v.body.scale.x;check.baseHeight=v.body.scale.z;check.baseShadow=v.shadow.scale.x;
     check.stage='takeoff';r.paused=false;
     function sample(){
       if(!r.paused){
-        check.samples.push({z:b.z,vz:b.vz,scale:v.body.displayWidth/check.baseWidth,aspect:v.body.displayWidth/v.body.displayHeight,shadow:v.shadow.displayWidth/check.baseShadow,alpha:v.shadow.alpha});
+        check.samples.push({z:b.z,vz:b.vz,height:v.body.position.y,scale:v.body.scale.x/check.baseWidth,aspect:v.body.scale.x/v.body.scale.z,shadow:v.shadow.scale.x/check.baseShadow,alpha:v.shadow.material.opacity});
         if(check.stage==='takeoff'&&b.z>20&&b.vz<=0){check.stage='apex';r.paused=true;}
         else if(check.stage==='descending'&&b.z===0){check.stage='landed';r.paused=true;return;}
       }
@@ -46,15 +44,15 @@ try{
   await page.waitForFunction(()=>window.jumpCheck.stage==='landed',null,{timeout:10000});
   await page.screenshot({path:`${output}/landed.png`});
   const check=await page.evaluate(()=>window.jumpCheck),samples=check.samples,peak=samples.reduce((a,b)=>a.z>b.z?a:b),last=samples.at(-1);
-  assert(peak.scale>1.4&&peak.scale<=1.5,'Jump must visibly enlarge the car');
-  assert(peak.shadow<.85&&peak.alpha<.25,'Airborne shadow must shrink and fade');
+  assert(peak.scale>1.35&&peak.scale<=1.4,'Jump must visibly enlarge the car');
+  assert(peak.shadow<.86&&peak.alpha<.4,'Airborne shadow must shrink and fade');
   assert.equal(last.z,0);assert(Math.abs(last.scale-1)<1e-6);assert(Math.abs(last.shadow-1)<1e-6);
   assert(samples.every(s=>s.scale>=1&&s.scale<=1.5&&Math.abs(s.aspect-check.baseWidth/check.baseHeight)<1e-6));
   assert.deepEqual(check.events,['HARBOR JUMP','CLEAN LANDING']);
-  assert(await page.evaluate(()=>window.__havoc.scene.roadMarks.depth<window.__havoc.scene.views[0].shadow.depth));
+  assert(peak.height>1.7,'The car must rise above the real 3D ramp');
   report.peak=peak;report.landing=last;report.frames=samples.length;
-  report.checks.push('Real ramp takeoff grows the car above 1.4x with unchanged proportions',
-    'Shadow shrinks and fades at altitude; ramp markings render below the car and shadow', 'Actual landing restores exact ground dimensions without residual scaling');
+  report.checks.push('Real ramp takeoff grows the car above 1.35x, with additional perspective enlargement with unchanged proportions',
+    'Shadow shrinks and fades at altitude; a real inclined ramp remains below the airborne car', 'Actual landing restores exact ground dimensions without residual scaling');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{
   await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();

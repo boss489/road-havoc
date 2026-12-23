@@ -1,5 +1,4 @@
-import type Phaser from 'phaser';
-import { ITEMS, type Item } from './data.ts';
+import { type Item } from './data.ts';
 
 export const ITEM_ART:Record<Item,{color:number;path:string}>={
   gun:{color:0xffcc68,path:'M4 8h13v6H4zM17 9h5m-5 3h5M6 14l-2 6h5l2-6M5 5h8v3'},
@@ -19,23 +18,3 @@ export const ITEM_ART:Record<Item,{color:number;path:string}>={
 };
 export const itemColor=(item:Item)=>'#'+ITEM_ART[item].color.toString(16).padStart(6,'0');
 export const itemIcon=(item:Item)=>`<svg class="icon item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ITEM_ART[item].path}"/></svg>`;
-
-export function createItemTextures(scene:Phaser.Scene){
-  if(scene.textures.exists('item-pods'))return;
-  const canvas=document.createElement('canvas');canvas.width=96*ITEMS.length;canvas.height=96;
-  const c=canvas.getContext('2d')!;
-  for(const [i,item] of ITEMS.entries()){
-    c.save();c.translate(i*96+48,46);const color=itemColor(item);
-    const glow=c.createRadialGradient(0,0,12,0,0,46);glow.addColorStop(0,color+'66');glow.addColorStop(1,color+'00');c.fillStyle=glow;c.fillRect(-48,-46,96,96);
-    const shell=new Path2D('M-23-30H23L33-20V20L23 30H-23L-33 20V-20Z');
-    const metal=c.createLinearGradient(-30,-30,30,30);metal.addColorStop(0,'#647b85');metal.addColorStop(.45,'#162d37');metal.addColorStop(1,'#0b1922');
-    c.fillStyle=metal;c.fill(shell);c.strokeStyle=color;c.lineWidth=2;c.stroke(shell);
-    c.fillStyle=color+'25';c.fillRect(-24,-22,48,44);c.strokeStyle=color+'66';c.lineWidth=1;c.strokeRect(-24,-22,48,44);
-    c.save();c.translate(-18,-20);c.scale(1.5,1.5);c.strokeStyle='#f1ffff';c.lineWidth=1.8;c.lineCap='round';c.lineJoin='round';c.stroke(new Path2D(ITEM_ART[item].path));c.restore();
-    c.fillStyle=color;for(const x of [-30,27])for(const y of [-15,8])c.fillRect(x,y,3,8);
-    c.fillStyle='#091a22';c.fillRect(-12,24,24,15);c.fillStyle=color;c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('?',0,36);
-    c.strokeStyle='#ffffff77';c.beginPath();c.moveTo(-20,-26);c.lineTo(20,-26);c.stroke();c.restore();
-  }
-  const texture=scene.textures.addCanvas('item-pods',canvas)!;
-  ITEMS.forEach((item,i)=>texture.add(item,0,i*96,0,96,96));
-}

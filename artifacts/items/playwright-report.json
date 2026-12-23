@@ -145,7 +145,7 @@
   ],
   "errors": [],
   "pickup": {
-    "item": "mine",
+    "item": "jammer",
     "hidden": true,
     "charging": true
   },

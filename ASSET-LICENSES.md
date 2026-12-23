@@ -5,11 +5,13 @@
 | 경로 | 제작 방식 |
 |---|---|
 | `public/assets/source/vehicles.png` | 내장 imagegen으로 생성한 8종 독자 차량 원본 |
-| `public/assets/cars/*.png`, `cars.png`, `cars.json` | 원본을 셀 단위 분리·정규화한 게임용 파일 |
-| `public/assets/source/garage.png`, `garage.webp` | 내장 imagegen으로 생성한 ROAD HAVOC 전용 차고 일러스트 |
+| `public/assets/cars.png`, `cars.json`, `environment.png` | 이미 열린 이전 2D 클라이언트의 호환용 아틀라스; 새 3D 게임은 사용·캐시하지 않음 |
+| `src/models.ts`, `public/assets/cars/*.png` | 독자 3D 메시와 `scripts/render-cars.mjs`로 렌더한 차고 이미지 |
+| `public/assets/source/garage.png` | 이전 버전 imagegen 차고 원본 보관 |
+| `public/assets/garage.webp` | `scripts/render-cover.mjs`로 렌더한 실제 SUNSET BAY 3D 서킷 |
 | `public/assets/source/environment.png` | 내장 imagegen 환경 일러스트 원본 |
-| `public/assets/source/environment-clean.png`, `environment.png` | 내장 imagegen 배경 제거본과 재배열 아틀라스 |
-| `src/world.ts` | 독자적인 노면·균열·차선·해안·환경 배치·효과 텍스처 생성 소스 |
+| `public/assets/source/environment-clean.png` | 이전 버전 imagegen 배경 제거 원본 보관 |
+| `src/world.ts` | 독자적인 3D 도로·연석·해안·나무·피트·관중석·항구·노면 텍스처 소스 |
 | `src/track.ts` | 독자적인 SUNSET BAY 스플라인 트랙 |
 | `src/audio.ts` | 독자적인 Web Audio 엔진·효과음 합성 소스 |
 | `public/assets/night-drive.wav`, `scripts/music.mjs` | 직접 만든 144 BPM 26.67초 신스웨이브 루프와 생성 소스 |
@@ -22,7 +24,7 @@
 | 항목 | 라이선스 | 위치 |
 |---|---|---|
 | Rajdhani Medium / Bold | SIL Open Font License 1.1 | `public/assets/fonts/OFL.txt` |
-| Phaser 3.90 | MIT | 설치 후 `node_modules/phaser/LICENSE.md` |
+| Three.js 0.188.0 | MIT | `node_modules/three/LICENSE` |
 | Vite | MIT | `node_modules/vite/LICENSE.md` |
 | TypeScript | Apache-2.0 | `node_modules/typescript/LICENSE.txt` |
 | Playwright | Apache-2.0 | `node_modules/playwright/LICENSE` |
@@ -30,9 +32,9 @@
 
 Rajdhani는 [Google Fonts 원본 저장소](https://github.com/google/fonts/tree/main/ofl/rajdhani)에서 가져와 프로젝트에 포함했습니다. 정확한 설치 버전과 전이 의존성은 `package-lock.json`에 고정되어 있습니다.
 
-## 이미지 생성 프롬프트
+## 이전 2D 버전의 이미지 생성 프롬프트
 
-내장 `image_gen`을 사용했습니다. CLI/API 키 방식은 사용하지 않았습니다. 생성 원본은 위 경로에 보존되어 있습니다.
+현재 3D 모델은 프로젝트 코드로 제작했으며 Circuit Superstars의 이미지·모델·텍스처는 포함하지 않았습니다. 아래 원본은 이전 2D 버전에서 내장 `image_gen`을 사용했습니다. CLI/API 키 방식은 사용하지 않았습니다. 생성 원본은 위 경로에 보존되어 있습니다.
 
 ### 차량
 

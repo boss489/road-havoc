@@ -17,3 +17,13 @@
 
 .touch-controls .item-button.loaded{border-color:var(--item-color);background:linear-gradient(145deg,#26424ce8,#10202be8);box-shadow:0 0 18px color-mix(in srgb,var(--item-color) 24%,transparent),inset 0 0 16px color-mix(in srgb,var(--item-color) 12%,transparent)}
 .item-button.loaded .item-icon{color:var(--item-color);width:28px;height:28px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--item-color) 40%,transparent))}.item-button.loaded span{color:#effff9;letter-spacing:0}.item-button.charging::after{content:"";position:absolute;bottom:0;left:8%;height:3px;width:var(--item-ready);background:var(--item-color);border-radius:3px}.item-button.charging .item-icon{opacity:.55}
+
+/* Original miniature car renders share the race models. */
+.showcase-car{width:90%;height:75%;max-width:90%;top:15%;transform:translateX(-50%);filter:drop-shadow(0 24px 16px #0007)}
+.car-stage:hover .showcase-car{transform:translateX(-50%) translateY(-4px)}
+.car-tile img{width:90px;height:80px;object-fit:contain;transform:none}
+.alternate-car{right:3%;top:18%;width:53%;height:66%;object-fit:contain;transform:none}
+.hero-art{background-image:linear-gradient(90deg,#0d171df5 0%,#102028c9 28%,#11202710 68%),linear-gradient(0deg,#0e1a20c9 0%,transparent 35%),url('/assets/garage.webp');background-position:center,center,center 60%}
+@media(max-width:768px){.car-tile img{width:96%;height:86px}.showcase-car{width:95%;max-width:95%}}
+@media(max-width:480px){.car-tile img{height:74px}.alternate-car{top:40%;right:3%;width:68%;height:45%}.hero-art{background-image:linear-gradient(180deg,#0c1b22dd 0%,#10202880 48%,#0a1b2599 100%),url('/assets/garage.webp');background-size:cover;background-position:65% 50%}}
+.hero-copy{position:relative;z-index:2}.alternate-car{pointer-events:none}.hero-tag{z-index:3}

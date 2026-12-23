@@ -11,6 +11,6 @@ try{
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   const cachesBefore=await page.evaluate(async()=>{const keys=await caches.keys();return Promise.all(keys.map(async key=>({key,files:(await (await caches.open(key)).keys()).length})));});
   await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'레이스 시작'}).click();await page.getByRole('button',{name:'출발선으로'}).click();await page.locator('#speed').waitFor({timeout:30000});await page.waitForTimeout(1500);await page.screenshot({path:'artifacts/screenshots/16-offline-production.png'});
-  assert.equal(await page.evaluate(()=>typeof window.__havoc),'undefined');assert.equal(errors.length,0);assert(cachesBefore[0].files>=24);
+  assert.equal(await page.evaluate(()=>typeof window.__havoc),'undefined');assert.equal(errors.length,0);assert(cachesBefore[0].files>=21);
   await writeFile('artifacts/pwa-report.json',JSON.stringify({browser:browser.version(),path:'/road-havoc/',offlineReload:true,offlineRaceBoot:true,productionDebugHooks:false,caches:cachesBefore,errors},null,2));console.log('Production subdirectory + offline reload + offline race boot passed.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

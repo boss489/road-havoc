@@ -1,6 +1,6 @@
 # ROAD HAVOC
 
-모바일 세로 화면을 중심으로 만든 2D 액션 레이싱 게임입니다. 첫 번째 지역 **SUNSET BAY**에서 레이스 → 보상 → 차량 구매·튜닝 → 재도전 흐름을 플레이할 수 있습니다.
+모바일 세로·가로 화면을 지원하는 쿼터뷰 3D 액션 레이싱 게임입니다. 첫 번째 지역 **SUNSET BAY**에서 레이스 → 보상 → 차량 구매·튜닝 → 재도전 흐름을 플레이할 수 있습니다.
 
 **[게임 플레이](https://boss489.github.io/road-havoc/)** · [소스 저장소](https://github.com/boss489/road-havoc)
 
@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-빌드 결과는 `dist/`에 생성됩니다. 게임은 Phaser 3 WebGL을 사용하므로 WebGL이 활성화된 브라우저가 필요합니다. 인터넷에서 실행 중 다운로드하는 외부 게임 리소스는 없습니다.
+빌드 결과는 `dist/`에 생성됩니다. 게임은 Three.js WebGL2를 사용하므로 WebGL2와 하드웨어 가속이 활성화된 브라우저가 필요합니다. 인터넷에서 실행 중 다운로드하는 외부 게임 리소스는 없습니다.
 
 ## 플레이
 
@@ -50,7 +50,7 @@ npm run preview
 
 차량이 파괴되면 약 2.2초 후 복귀하고 2.5초간 보호됩니다. 복귀는 마지막 검증된 진행 위치를 기준으로 하므로 지름길이나 복귀 버튼으로 랩을 건너뛸 수 없습니다.
 
-도로의 떠 있는 보급 캡슐은 아이콘이 순환하는 랜덤 아이템 상자입니다. 획득하면 14종 각각의 아이콘·색상과 이름이 사용 버튼에 표시되고, 준비 시간이 지나면 E 또는 아이템 버튼으로 사용합니다. 미사일의 추적 표시와 배기, EMP의 전기 고리, 충격파, 수리 십자, 회전 보호막, 장갑판, 오일 반사광, 지뢰 점멸등, 공습 예고·낙하·폭발을 구분해 표시하며 사용 효과음도 달라집니다.
+도로의 떠 있는 보급 캡슐은 아이콘이 순환하는 랜덤 아이템 상자입니다. 획득하면 14종 각각의 아이콘·색상과 이름이 사용 버튼에 표시되고, 준비 시간이 지나면 E 또는 아이템 버튼으로 사용합니다. 미사일의 표적 고리와 배기, EMP의 전기 고리, 충격파, 수리 십자, 회전 보호막, 장갑판, 오일 반사광, 지뢰 점멸등, 공습 예고·낙하·폭발을 구분해 표시하며 사용 효과음도 달라집니다.
 
 ## 차고와 저장
 
@@ -73,7 +73,8 @@ npm run test:browser
 - `test:browser`: 화면 캡처, 튜닝·새로고침 저장, 실제 CDP 멀티터치, 실시간 3바퀴 경기 영상, 충돌/미사일/파괴/점프 장면, 결과 보상 저장.
 - `node tests/items.mjs`: 14종 아이템의 실제 E 키 사용, 보급 획득, 공습 3회 폭발, 효과 정리·재시작·LOW 효과 수 제한과 모바일 화면 검사. `artifacts/items/`에 캡처·영상·결과를 저장합니다.
 - `node tests/mobile-controls.mjs`: 실제 브라우저 CDP 터치로 조향·동시 입력·취소·일시정지·회전을 확인하고, 7개 화면 크기 × 3개 조작 모드 × 3개 버튼 크기 × 2개 높이를 검사합니다. `BASE_URL`로 배포 주소, `OUTPUT_DIR`로 결과 폴더를 지정할 수 있습니다. 개발 서버에서는 실제 주행 입력과 아이템 1회 사용도 확인합니다.
-- `node tests/jump.mjs`: 점프대 진입부터 착지까지 실제 물리·렌더링을 실행해 차체 확대·복귀, 그림자 축소·투명도, 바닥 표시의 그리기 순서를 확인합니다. 비교 화면과 결과는 `artifacts/jump/`에 저장합니다.
+- `node tests/quarter-view.mjs`: 7구간 × 3화면 크기의 카메라 가시성·화면 캡처, 6회 재시작의 GPU 자원 정리, LOW 품질 전환.
+- `node tests/jump.mjs`: 점프대 진입부터 착지까지 실제 물리·렌더링을 실행해 차체 확대·복귀, 그림자 축소·투명도, 3D 점프대와 차체의 실제 높이를 확인합니다. 비교 화면과 결과는 `artifacts/jump/`에 저장합니다.
 - `node tests/deployment.mjs`: 공개 Pages 주소의 모바일 화면, 차량 로딩, 튜닝 저장, 실제 레이스, 일시정지, 오프라인 재접속 검사. 새 브라우저 컨텍스트를 사용합니다.
 
 결과와 제한은 [VALIDATION.md](./VALIDATION.md), 실제 구현 범위는 [FEATURES.md](./FEATURES.md)에 기록했습니다. 스크린샷은 `artifacts/screenshots/`, 연속 영상은 `artifacts/video/`에 있습니다.
@@ -96,17 +97,18 @@ src/data.ts       차량·강화·아이템·지역 정의
 src/track.ts      Catmull–Rom 트랙, 지름길, 구간 투영
 src/physics.ts    120 Hz 차량 물리, OBB와 swept OBB, 피해
 src/race.ts       AI, 랩/순위, 전투, 아이템, 결과
-src/world.ts      텍스처 도로와 환경의 정적 청크 생성
-src/scene.ts      Phaser WebGL, 카메라, 차량 레이어, 입자, 스키드
+src/world.ts      3D 도로·해안·관중석·피트·항구의 정적 청크 생성
+src/models.ts     차종별 3D 차체·유리·휠·장착 부품
+src/scene.ts      Three.js, 쿼터뷰 카메라, 그림자, 입자, 스키드
 src/input.ts      키보드·멀티터치·드래그
 src/audio.ts      실시간 엔진과 효과음
 src/storage.ts    저장 검증, IndexedDB, 고스트
 src/main.ts       메뉴·HUD·차고·튜닝·경기 흐름
-public/assets/   차량·환경·차고 원본과 아틀라스, 글꼴, 음악
-scripts/         아틀라스 내보내기, 음악 생성, 오프라인 캐시
+public/assets/   3D 차량 렌더·서킷 표지, 글꼴, 음악, 이전 원본 보관
+scripts/         3D 차량·서킷 렌더 내보내기, 음악 생성, 오프라인 캐시
 tests/           코어·시뮬레이션·브라우저 검증
 ```
 
-`node scripts/assets.mjs`로 포함된 원본에서 아틀라스를 재생성하고, `node scripts/music.mjs`로 원본 음악을 다시 만들 수 있습니다. 일반 실행·빌드에는 재생성이 필요하지 않습니다.
+개발 서버 실행 후 `node scripts/render-cars.mjs`와 `node scripts/render-cover.mjs`로 게임과 동일한 3D 모델에서 차고 이미지와 메인 표지를 다시 만듭니다. `node scripts/music.mjs`는 음악을 재생성합니다. 일반 빌드에는 재생성이 필요하지 않습니다.
 
-렌더링 구현 시 참고한 공식 문서: [Phaser 3 particles](https://docs.phaser.io/phaser/concepts/gameobjects/particles), [Phaser 3 RenderTexture](https://docs.phaser.io/api-documentation/3.88.2/class/gameobjects-rendertexture). 에셋 출처와 생성 프롬프트는 [ASSET-LICENSES.md](./ASSET-LICENSES.md)를 참조하세요.
+렌더링 API: [Three.js 공식 문서](https://threejs.org/docs/). 에셋 출처는 [ASSET-LICENSES.md](./ASSET-LICENSES.md)를 참조하세요. Circuit Superstars는 카메라와 미니어처 분위기의 시각 참고이며 해당 게임의 모델·텍스처를 사용하지 않았습니다.

@@ -1,2 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './', server: { port: 5178 }, build: { chunkSizeWarningLimit: 1600, rollupOptions: { output: { manualChunks: { phaser: ['phaser'] } } } } });
+export default defineConfig({ base: './', server: { port: 5178 }, build: { chunkSizeWarningLimit: 1600, rollupOptions: { output: { manualChunks: { three: ['three'] } } } } });

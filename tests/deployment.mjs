@@ -49,7 +49,7 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   report.cachedFiles = await page.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).length);
-  assert(report.cachedFiles >= 24);
+  assert(report.cachedFiles >= 21);
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: '레이스 시작', exact: true }).tap();

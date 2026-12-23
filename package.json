@@ -12,10 +12,11 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
-    "phaser": "3.90.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
+    "@types/three": "^0.188.0",
     "sharp": "^0.35.6",
     "typescript": "~5.9.3",
     "vite": "^7.3.0"

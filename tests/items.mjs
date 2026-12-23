@@ -16,7 +16,7 @@ try{
     window.__prepareItem=()=>{
       h.goto(.078);const b=r.player.body;b.vx=b.vy=b.forwardSpeed=0;b.hp=50;b.invincible=0;
       for(const key of ['shieldTime','armorTime','ramTime','boostTime','miniBoost','empTime','oilTime'])b[key]=0;
-      r.projectiles=[];r.hazards=[];r.events=[];h.scene.itemEffects=[];r.paused=false;
+      r.projectiles=[];r.hazards=[];r.events=[];for(const fx of h.scene.itemEffects)fx.object.removeFromParent();h.scene.itemEffects=[];r.paused=false;
     };
     window.__prepareItem();
   });
@@ -48,7 +48,7 @@ try{
     const h=window.__havoc;h.profile.settings.quality='low';const b=h.race.player.body;
     for(let i=0;i<70;i++)h.scene.effect({type:'item',item:'shield',x:b.x,y:b.y,value:1,racer:0});
     const count=h.scene.itemEffects.length,oldViews=h.scene.pickupViews.slice();await h.start();
-    return {count,newEffects:h.scene.itemEffects.length,views:h.scene.pickupViews.length,pickups:h.race.pickups.length,oldDestroyed:oldViews.every(v=>!v.scene)};
+    return {count,newEffects:h.scene.itemEffects.length,views:h.scene.pickupViews.length,pickups:h.race.pickups.length,oldDestroyed:oldViews.every(v=>!v.parent)};
   });assert.equal(low.count,20);assert.equal(low.newEffects,0);assert.equal(low.views,low.pickups);assert(low.oldDestroyed);report.low=low;
   assert.deepEqual(report.errors,[]);await context.close();
   await page.video().saveAs(`${directory}/items-demo.webm`);
