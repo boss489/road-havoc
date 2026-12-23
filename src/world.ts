@@ -50,7 +50,7 @@ export function buildWorld(scene:THREE.Scene){
     const p=track.at(s*track.length),d=(p.width/2+100)*side,x=(p.x-Math.sin(p.heading)*d)*UNIT,z=(p.y+Math.cos(p.heading)*d)*UNIT;
     const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-p.heading;
     const local=new THREE.Group();for(const k of [-1,1])box(local,'#466568',k*1.7,1.1,0,.09,2.2,.09);box(local,'#f3e9d5',0,1.85,0,4.4,1.05,.12);g.add(bake(local));
-    const board=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.95),new THREE.MeshBasicMaterial({map:labelTexture(text,color),side:THREE.DoubleSide}));board.position.set(0,1.85,-.07);board.rotation.y=Math.PI;g.add(board);const back=board.clone();back.rotation.y=0;back.position.z=.07;g.add(back);scene.add(g);
+    const board=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.95),new THREE.MeshBasicMaterial({map:labelTexture(text,color)}));board.position.set(0,1.85,-.07*side);board.rotation.y=side>0?Math.PI:0;g.add(board);scene.add(g);
   }
   sign(.016,1,'ROAD HAVOC');sign(.105,1,'SUNSET BAY','#cf6546');sign(.22,-1,'FULL THROTTLE');sign(.46,-1,'HARBOR JUMP','#b17d35');sign(.67,1,'KEEP IT SIDEWAYS');sign(.85,-1,'APEX MOTOR CO.');
   // Trees and small trackside details are batched into spatial chunks.
