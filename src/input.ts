@@ -2,17 +2,45 @@ import { clamp } from './data.ts';
 import { neutralInput, type Input } from './physics.ts';
 import type { Settings } from './storage.ts';
 export class Controls {
-  keys=new Set<string>();pointers=new Map<number,string>();drag=0;originX=0;dragPointer=-1;enabled=false;itemPressed=false;onPause=()=>{};onReset=()=>{};
+  keys=new Set<string>();pointers=new Map<number,string>();drag=0;originX=0;dragPointer=-1;dragRange=40;thumbTravel=20;enabled=false;itemPressed=false;onPause=()=>{};onReset=()=>{};
   constructor(){
     window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){this.onPause();return;}if(!this.enabled)return;if(['Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(!e.repeat){if(e.code==='KeyR')this.onReset();if(e.code==='KeyE')this.itemPressed=true;}this.keys.add(e.code);});
     window.addEventListener('keyup',e=>this.keys.delete(e.code));
     window.addEventListener('blur',()=>this.clear());
-    document.addEventListener('pointerdown',e=>{if(!this.enabled)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-control]');if(!target)return;e.preventDefault();const action=target.dataset.control!;target.setPointerCapture(e.pointerId);this.pointers.set(e.pointerId,action);target.classList.add('pressed');if(action==='item')this.itemPressed=true;if(action==='steer'){this.originX=e.clientX;this.dragPointer=e.pointerId;}});
-    document.addEventListener('pointermove',e=>{if(e.pointerId===this.dragPointer){this.drag=clamp((e.clientX-this.originX)/65,-1,1);const thumb=document.querySelector<HTMLElement>('.stick-thumb');if(thumb)thumb.style.transform=`translateX(${this.drag*35}px)`;document.querySelector('.steer-pad')?.setAttribute('aria-valuenow',this.drag.toFixed(2));}});
-    const release=(e:PointerEvent)=>{const target=(e.target as HTMLElement).closest<HTMLElement>('[data-control]');target?.classList.remove('pressed');this.pointers.delete(e.pointerId);if(e.pointerId===this.dragPointer){this.dragPointer=-1;this.drag=0;const thumb=document.querySelector<HTMLElement>('.stick-thumb');if(thumb)thumb.style.transform='';document.querySelector('.steer-pad')?.setAttribute('aria-valuenow','0');}};
+    window.addEventListener('resize',()=>this.clear());
+    document.addEventListener('pointerdown',e=>{
+      if(!this.enabled)return;
+      const target=(e.target as HTMLElement).closest<HTMLElement>('[data-control]');if(!target)return;
+      e.preventDefault();const action=target.dataset.control!;
+      if(action==='steer'&&this.dragPointer!==-1)return;
+      target.setPointerCapture(e.pointerId);this.pointers.set(e.pointerId,action);target.classList.add('pressed');
+      if(action==='item')this.itemPressed=true;
+      if(action==='steer'){
+        this.originX=e.clientX;this.dragPointer=e.pointerId;
+        this.dragRange=Math.max(8,target.clientWidth*.42);
+        this.thumbTravel=Math.max(0,(target.clientWidth-(target.querySelector<HTMLElement>('.stick-thumb')?.offsetWidth??48))/2-3);
+      }
+    });
+    document.addEventListener('pointermove',e=>{
+      if(e.pointerId!==this.dragPointer)return;
+      const dx=e.clientX-this.originX;
+      // Ignore small thumb movements while keeping full steering inside the visible pad.
+      this.drag=Math.sign(dx)*clamp((Math.abs(dx)-4)/(this.dragRange-4),0,1);this.showSteer();
+    });
+    const release=(e:PointerEvent)=>{
+      const action=this.pointers.get(e.pointerId);if(!action)return;
+      this.pointers.delete(e.pointerId);
+      if(![...this.pointers.values()].includes(action))(e.target as HTMLElement).closest('[data-control]')?.classList.remove('pressed');
+      if(e.pointerId===this.dragPointer){this.dragPointer=-1;this.drag=0;this.showSteer();}
+    };
     document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);document.addEventListener('lostpointercapture',release);
   }
-  clear(){this.keys.clear();this.pointers.clear();this.drag=0;this.dragPointer=-1;this.itemPressed=false;document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));}
+  showSteer(){
+    const thumb=document.querySelector<HTMLElement>('.stick-thumb');
+    if(thumb)thumb.style.transform=this.drag?`translateX(${this.drag*this.thumbTravel}px)`:'';
+    document.querySelector('.steer-pad')?.setAttribute('aria-valuenow',String(Number(this.drag.toFixed(2))));
+  }
+  clear(){this.keys.clear();this.pointers.clear();this.drag=0;this.dragPointer=-1;this.itemPressed=false;this.showSteer();document.querySelectorAll('.touch-controls .pressed').forEach(el=>el.classList.remove('pressed'));}
   read(settings:Settings):Input {
     if(!this.enabled)return neutralInput();const values=[...this.pointers.values()],has=(key:string)=>values.includes(key);
     const left=this.keys.has('KeyA')||this.keys.has('ArrowLeft')||has('left'),right=this.keys.has('KeyD')||this.keys.has('ArrowRight')||has('right');
