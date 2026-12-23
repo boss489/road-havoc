@@ -24,6 +24,31 @@ test('Acceleration, brake and nitro change velocity without changing mass',()=>{
   for(let i=0;i<720;i++){stepBody(a,input,STEP,1,0);stepBody(b,{...input,boost:true},STEP,1,0);}assert(b.x>a.x*1.15);assert(b.nitro<a.nitro);
   const speed=a.forwardSpeed;for(let i=0;i<180;i++)stepBody(a,{...neutralInput(),brake:true},STEP,1,0);assert(a.forwardSpeed<speed*.2);
 });
+test('Brake overrides automatic throttle and nitro, and holds a stationary car still',()=>{
+  for(const initialSpeed of [0,350]){
+    const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=initialSpeed;const nitro=b.nitro;
+    for(let i=0;i<360;i++)stepBody(b,{...neutralInput(),throttle:1,brake:true,boost:true},STEP,1,0);
+    const stopped=b.x;
+    for(let i=0;i<120;i++)stepBody(b,{...neutralInput(),throttle:1,brake:true,boost:true},STEP,1,0);
+    assert.equal(b.forwardSpeed,0);assert.equal(b.x,stopped);assert.equal(b.nitro,nitro);assert.equal(b.boosting,false);
+    if(initialSpeed===0)assert.equal(b.x,0);
+  }
+});
+test('Releasing and reversing steering responds without a second long rotation delay',()=>{
+  for(const speed of [100,300,500])for(const next of [0,-1]){
+    const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=speed;
+    for(let i=0;i<60;i++)stepBody(b,{...neutralInput(),throttle:1,steer:1},STEP,1,0);
+    const heading=b.heading;
+    for(let i=0;i<(next===0?60:18);i++)stepBody(b,{...neutralInput(),throttle:1,steer:next},STEP,1,0);
+    if(next===0){assert.ok((b.heading-heading)*180/Math.PI<10,`release at ${speed}`);assert.ok(Math.abs(b.angularVelocity)<.02);}
+    else assert.ok(b.angularVelocity<0,`countersteer at ${speed}`);
+  }
+});
+test('Coasting comes to rest without rolling resistance reversing the car',()=>{
+  const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=.02;
+  for(let i=0;i<120;i++){stepBody(b,neutralInput(),STEP,1,0);assert.ok(b.forwardSpeed>=0);}
+  assert.equal(b.forwardSpeed,0);
+});
 test('Drift separates heading from velocity, charges on curves and recovers grip',()=>{
   const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=370;
   for(let i=0;i<200;i++)stepBody(b,{...neutralInput(),throttle:1,steer:.5,drift:true},STEP,1,.003);
@@ -64,6 +89,25 @@ test('Swept OBB catches a vehicle passing completely through another in one step
 test('Every item can be acquired and consumed, and disabled electronics block use',()=>{
   for(const item of ITEMS){const race=new Race('viper',emptyUpgrades(),'combat',3),r=race.player;r.item=item;r.itemCooldown=0;r.body.hp=20;race.useItem(r);assert.equal(r.item,null,item+' should consume its slot');assert(r.itemCooldown>0);if(item==='repair')assert(r.body.hp>20);if(item==='gun')assert(race.projectiles.length>1);if(item==='missile'||item==='multi')assert(race.projectiles.some(p=>p.type==='missile'));if(item==='mine'||item==='oil'||item==='airstrike')assert(race.hazards.some(h=>h.type===item));}
   const race=new Race('viper',emptyUpgrades(),'classic',1),r=race.player;r.item='missile';r.itemCooldown=0;r.body.empTime=2;race.useItem(r);assert.equal(r.item,'missile');assert.equal(race.projectiles.length,0);
+});
+test('Item effects identify the consumed item exactly once and blocked use emits no effect',()=>{
+  for(const item of ITEMS){
+    const race=new Race('viper',emptyUpgrades(),'combat',3),r=race.player;
+    r.item=item;r.itemCooldown=0;race.useItem(r);race.useItem(r);
+    const events=race.events.filter(e=>e.type==='item');
+    assert.equal(events.length,1,item);assert.equal(events[0].item,item);assert.equal(events[0].racer,0);assert.ok(events[0].text);
+  }
+  for(const blocked of ['cooldown','emp','destroyed']){
+    const race=new Race('viper',emptyUpgrades(),'classic',1),r=race.player;r.item='shield';r.itemCooldown=blocked==='cooldown'?1:0;r.body.empTime=blocked==='emp'?1:0;r.destroyed=blocked==='destroyed'?1:0;
+    race.useItem(r);assert.equal(r.item,'shield');assert.equal(race.events.length,0);
+  }
+});
+test('Collecting a supply capsule reports its awarded item and world position',()=>{
+  const race=new Race('viper',emptyUpgrades(),'classic',1),r=race.player,p=race.pickups.find(p=>p.kind==='item')!;
+  race.countdown=0;r.body.x=r.body.px=p.x;r.body.y=r.body.py=p.y;r.hint=-1;race.update();
+  const event=race.events.find(e=>e.type==='pickup'&&e.racer===0)!;
+  assert.ok(r.item);assert.equal(event.item,r.item);assert.equal(event.x,p.x);assert.equal(event.y,p.y);assert.ok(p.cooldown>0);
+  race.update();assert.equal(race.events.filter(e=>e.type==='pickup'&&e.racer===0).length,1);
 });
 test('Boss charge has a warning before its protected boost',()=>{
   const race=new Race('viper',emptyUpgrades(),'boss',8);race.countdown=0;race.playerAutopilot=true;

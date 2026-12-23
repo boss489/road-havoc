@@ -1,0 +1,215 @@
+{
+  "source": "Chrome DevTools MCP, actual rendering; staged item inventory and timed DOM E-key input through Controls",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    {
+      "name": "physical-pickup",
+      "awarded": "oil",
+      "event": {
+        "type": "pickup",
+        "item": "oil",
+        "racer": 0
+      },
+      "hidden": true,
+      "label": "오일"
+    }
+  ],
+  "phases": [
+    {
+      "item": "gun",
+      "before": {
+        "label": "기관총 사용",
+        "color": "#ffcc68",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 9,
+      "hazards": 0
+    },
+    {
+      "item": "missile",
+      "before": {
+        "label": "유도 미사일 사용",
+        "color": "#ff7959",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 1,
+      "hazards": 0
+    },
+    {
+      "item": "multi",
+      "before": {
+        "label": "다중 미사일 사용",
+        "color": "#ff9dca",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 3,
+      "hazards": 0
+    },
+    {
+      "item": "mine",
+      "before": {
+        "label": "지뢰 사용",
+        "color": "#ff647c",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 1
+    },
+    {
+      "item": "oil",
+      "before": {
+        "label": "오일 사용",
+        "color": "#c18bff",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 1
+    },
+    {
+      "item": "emp",
+      "before": {
+        "label": "EMP 사용",
+        "color": "#75cfff",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "shock",
+      "before": {
+        "label": "전기 충격파 사용",
+        "color": "#ffb95c",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "shield",
+      "before": {
+        "label": "에너지 실드 사용",
+        "color": "#62efff",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "repair",
+      "before": {
+        "label": "수리 키트 사용",
+        "color": "#87f2a2",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "jammer",
+      "before": {
+        "label": "교란 장치 사용",
+        "color": "#e78fff",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "armor",
+      "before": {
+        "label": "중장갑 사용",
+        "color": "#d6dba5",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "nitro",
+      "before": {
+        "label": "슈퍼 니트로 사용",
+        "color": "#5ff5d9",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    },
+    {
+      "item": "airstrike",
+      "before": {
+        "label": "공중 지원 사용",
+        "color": "#ff8167",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 3
+    },
+    {
+      "item": "ram",
+      "before": {
+        "label": "충각 사용",
+        "color": "#ffa34f",
+        "pathVisible": true
+      },
+      "consumed": true,
+      "active": true,
+      "events": 1,
+      "projectiles": 0,
+      "hazards": 0
+    }
+  ],
+  "remainingEffects": 0,
+  "frameCount": 4356,
+  "fps": 119.94240720027656,
+  "overflow": false,
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "nativeMcpKey": {
+    "key": "e",
+    "item": "shield",
+    "consumed": true
+  }
+}

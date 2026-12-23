@@ -1,3 +1,4 @@
+import type { Item } from './data.ts';
 import type { Body } from './physics.ts';
 export class AudioSystem {
   context?:AudioContext;master?:GainNode;engine?:OscillatorNode;harmonic?:OscillatorNode;engineGain?:GainNode;filter?:BiquadFilterNode;skidGain?:GainNode;music?:AudioBufferSourceNode;musicGain?:GainNode;noise?:AudioBuffer;volume=.55;musicEnabled=true;lastImpact=0;
@@ -14,6 +15,20 @@ export class AudioSystem {
   update(b?:Body,paused=false){if(!this.context||!this.engineGain)return;const t=this.context.currentTime;if(!b||paused){this.engineGain.gain.setTargetAtTime(0,t,.06);this.skidGain!.gain.setTargetAtTime(0,t,.06);return;}const speed=Math.abs(b.forwardSpeed),gear=Math.floor(speed/115),rpm=50+(speed%115)*.5+gear*8,voice=b.spec.id==='volt'?1.8:b.spec.mass>1600?.72:1;this.engine!.frequency.setTargetAtTime(rpm*voice,t,.08);this.harmonic!.frequency.setTargetAtTime(rpm*1.5*voice,t,.08);this.filter!.frequency.setTargetAtTime(350+speed*1.5+(b.boosting?500:0),t,.12);this.engineGain.gain.setTargetAtTime(.035+Math.min(.06,speed/5000),t,.06);this.skidGain!.gain.setTargetAtTime(b.drifting?Math.min(.10,Math.abs(b.lateralSpeed)/1800):0,t,.12);}
   tone(freq:number,duration:number,type:OscillatorType='sine',volume=.15,end=freq){if(!this.context)return;const c=this.context,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(10,end),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.master!);o.start(t);o.stop(t+duration);}
   burst(duration:number,cutoff:number,volume=.25){if(!this.context||!this.noise)return;const c=this.context,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=this.noise;f.type='lowpass';f.frequency.value=cutoff;g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);n.connect(f);f.connect(g);g.connect(this.master!);n.start();n.stop(c.currentTime+duration);}
+  item(item:Item){
+    if(item==='gun'){for(let i=0;i<3;i++)setTimeout(()=>{this.burst(.08,4800,.1);this.tone(240,.06,'square',.035,80);},i*65);}
+    else if(item==='missile'||item==='multi'){this.burst(.38,2800,.16);this.tone(item==='multi'?180:130,.35,'sawtooth',.05,650);}
+    else if(item==='mine'){this.tone(440,.08,'square',.06);setTimeout(()=>this.tone(880,.13,'sine',.09),140);}
+    else if(item==='oil'){this.burst(.4,500,.14);this.tone(180,.3,'sine',.08,55);}
+    else if(item==='emp'){this.tone(1500,.65,'sawtooth',.08,45);this.burst(.2,6000,.06);}
+    else if(item==='shock'){this.tone(170,.55,'sine',.28,28);this.burst(.3,800,.16);}
+    else if(item==='shield'){this.tone(420,.55,'sine',.1,1200);this.tone(630,.5,'triangle',.05,1800);}
+    else if(item==='repair'){[660,830,990].forEach((n,i)=>setTimeout(()=>this.tone(n,.24,'sine',.08),i*100));}
+    else if(item==='jammer'){[900,370,1100,260].forEach((n,i)=>setTimeout(()=>this.tone(n,.12,'square',.035,n*.7),i*70));}
+    else if(item==='armor'||item==='ram'){this.burst(.15,1800,.14);this.tone(item==='ram'?95:240,.35,'triangle',.14,65);}
+    else if(item==='nitro')this.tone(380,.32,'triangle',.06,1000);
+    else if(item==='airstrike'){[0,180,360].forEach(ms=>setTimeout(()=>this.tone(740,.12,'triangle',.08,520),ms));}
+  }
   effect(type:string){if(type==='collision'){const now=performance.now();if(now-this.lastImpact<90)return;this.lastImpact=now;this.burst(.16,2200,.2);this.tone(100,.15,'triangle',.22,35);}if(type==='explosion'){this.burst(.75,1600,.4);this.tone(120,.6,'sine',.4,22);}if(type==='boost'){this.burst(.6,3500,.14);this.tone(160,.5,'sawtooth',.055,700);}if(type==='shot'){this.burst(.13,4500,.16);this.tone(420,.12,'square',.04,110);}if(type==='pickup'||type==='drift'){this.tone(720,.16,'sine',.12,1100);setTimeout(()=>this.tone(1100,.2,'sine',.1,1600),100);}if(type==='finish'){[523,659,784,1047].forEach((n,i)=>setTimeout(()=>this.tone(n,.6,'triangle',.18),i*140));}if(type==='emp')this.tone(1300,.5,'sawtooth',.1,55);}
 }
 export const sound=new AudioSystem();

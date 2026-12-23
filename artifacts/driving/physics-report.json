@@ -1,0 +1,34 @@
+{
+  "source": "Direct production physics simulation, not browser input",
+  "steering": [
+    {
+      "initialSpeed": 100,
+      "releaseDegrees": 7.795153573854485,
+      "yawAfterRelease": 0.0006653009870826289
+    },
+    {
+      "initialSpeed": 300,
+      "releaseDegrees": 6.678712940809557,
+      "yawAfterRelease": 0.000573078135370521
+    },
+    {
+      "initialSpeed": 500,
+      "releaseDegrees": 6.013270285355508,
+      "yawAfterRelease": 0.0005207124340674702
+    }
+  ],
+  "braking": [
+    {
+      "initialSpeed": 0,
+      "speed": 0,
+      "distance": 0,
+      "nitro": 65
+    },
+    {
+      "initialSpeed": 350,
+      "speed": 0,
+      "distance": 153.56383244820205,
+      "nitro": 65
+    }
+  ]
+}

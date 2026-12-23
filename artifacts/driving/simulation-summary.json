@@ -1,0 +1,81 @@
+{
+  "source": "npm run test:simulation; production race simulation, not browser input",
+  "date": "2026-12-23",
+  "races": 10,
+  "cars": 100,
+  "finished": 100,
+  "stuckRecoveries": 0,
+  "laps": 300,
+  "runs": [
+    {
+      "seed": 1,
+      "mode": "classic",
+      "time": 157.06,
+      "cars": 8,
+      "finished": 8
+    },
+    {
+      "seed": 2,
+      "mode": "combat",
+      "time": 156.93,
+      "cars": 8,
+      "finished": 8
+    },
+    {
+      "seed": 3,
+      "mode": "classic",
+      "time": 158.76,
+      "cars": 8,
+      "finished": 8
+    },
+    {
+      "seed": 4,
+      "mode": "combat",
+      "time": 156.26,
+      "cars": 8,
+      "finished": 8
+    },
+    {
+      "seed": 5,
+      "mode": "classic",
+      "time": 154.59,
+      "cars": 8,
+      "finished": 8
+    },
+    {
+      "seed": 6,
+      "mode": "combat",
+      "time": 160.06,
+      "cars": 12,
+      "finished": 12
+    },
+    {
+      "seed": 7,
+      "mode": "classic",
+      "time": 161.86,
+      "cars": 12,
+      "finished": 12
+    },
+    {
+      "seed": 8,
+      "mode": "combat",
+      "time": 164.76,
+      "cars": 12,
+      "finished": 12
+    },
+    {
+      "seed": 9,
+      "mode": "classic",
+      "time": 158.93,
+      "cars": 12,
+      "finished": 12
+    },
+    {
+      "seed": 10,
+      "mode": "combat",
+      "time": 157.93,
+      "cars": 12,
+      "finished": 12
+    }
+  ]
+}

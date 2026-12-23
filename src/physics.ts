@@ -2,7 +2,7 @@ import { angleDelta, clamp, type CarSpec, type Upgrades } from './data.ts';
 export interface Input { steer:number; throttle:number; brake:boolean; drift:boolean; boost:boolean; item:boolean }
 export const neutralInput = ():Input => ({steer:0,throttle:0,brake:false,drift:false,boost:false,item:false});
 export interface Body {
-  x:number; y:number; px:number; py:number; vx:number; vy:number; heading:number; angularVelocity:number;
+  x:number; y:number; px:number; py:number; vx:number; vy:number; heading:number; previousHeading:number; angularVelocity:number;
   forwardSpeed:number; lateralSpeed:number; acceleration:number; steeringAngle:number; driftAngle:number;
   traction:number; nitro:number; hp:number; maxHp:number; spec:CarSpec; upgrades:Upgrades;
   drifting:boolean; driftCharge:number; driftDistance:number; driftDirection:number; driftTime:number;
@@ -10,11 +10,11 @@ export interface Body {
   z:number; vz:number; jumpCooldown:number; oilTime:number; empTime:number; shieldTime:number; armorTime:number; ramTime:number; invincible:number; disrupted:number;
 }
 export function createBody(spec:CarSpec,upgrades:Upgrades,x:number,y:number,heading:number):Body {
-  return {x,y,px:x,py:y,vx:0,vy:0,heading,angularVelocity:0,forwardSpeed:0,lateralSpeed:0,acceleration:0,steeringAngle:0,driftAngle:0,traction:1,nitro:spec.nitro*.65,hp:spec.hp,maxHp:spec.hp,spec,upgrades,drifting:false,driftCharge:0,driftDistance:0,driftDirection:0,driftTime:0,boostTime:0,boosting:false,miniBoost:0,gripRecovery:1,wallCooldown:0,z:0,vz:0,jumpCooldown:0,oilTime:0,empTime:0,shieldTime:0,armorTime:0,ramTime:0,invincible:3,disrupted:0};
+  return {x,y,px:x,py:y,vx:0,vy:0,heading,previousHeading:heading,angularVelocity:0,forwardSpeed:0,lateralSpeed:0,acceleration:0,steeringAngle:0,driftAngle:0,traction:1,nitro:spec.nitro*.65,hp:spec.hp,maxHp:spec.hp,spec,upgrades,drifting:false,driftCharge:0,driftDistance:0,driftDirection:0,driftTime:0,boostTime:0,boosting:false,miniBoost:0,gripRecovery:1,wallCooldown:0,z:0,vz:0,jumpCooldown:0,oilTime:0,empTime:0,shieldTime:0,armorTime:0,ramTime:0,invincible:3,disrupted:0};
 }
 export function refillNitro(b:Body,amount:number){b.nitro=Math.min(b.spec.nitro,b.nitro+amount*(1+b.upgrades.nitro*.025));}
 export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:number) {
-  b.px=b.x; b.py=b.y;
+  b.px=b.x; b.py=b.y; b.previousHeading=b.heading;
   for(const key of ['miniBoost','boostTime','wallCooldown','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted'] as const)b[key]=Math.max(0,b[key]-dt);
   const speed=Math.hypot(b.vx,b.vy), wasDrifting=b.drifting;
   b.drifting=input.drift && speed>125 && (Math.abs(input.steer)>.12 || wasDrifting) && b.z<1;
@@ -24,10 +24,11 @@ export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:n
     b.gripRecovery=.1;
   }
   b.gripRecovery=Math.min(1,b.gripRecovery+dt*2.5);
-  b.steeringAngle+=(clamp(input.steer,-1,1)-b.steeringAngle)*Math.min(1,dt*9);
+  const steer=clamp(input.steer,-1,1),steerResponse=steer*b.steeringAngle<=0?24:14;
+  b.steeringAngle+=(steer-b.steeringAngle)*(1-Math.exp(-dt*steerResponse));
   const yawLimit=1.85/(1+speed/900), steerGain=b.drifting?1.4+b.upgrades.brakes*.006:1;
   const desiredYaw=b.steeringAngle*yawLimit*Math.min(1,speed/95)*steerGain*(b.z>1?.16:1);
-  b.angularVelocity+=(desiredYaw-b.angularVelocity)*Math.min(1,dt*(5+b.upgrades.suspension*.22));
+  b.angularVelocity+=(desiredYaw-b.angularVelocity)*(1-Math.exp(-dt*((b.drifting?9:18)+b.upgrades.suspension*.22)));
   b.angularVelocity=clamp(b.angularVelocity,-2.5,2.5);
   b.heading+=b.angularVelocity*dt;
   const fx=Math.cos(b.heading),fy=Math.sin(b.heading),rx=-fy,ry=fx;
@@ -43,18 +44,19 @@ export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:n
     if(quality){b.driftCharge=Math.min(3.2,b.driftCharge+dt*speed/330);b.driftDistance+=speed*dt;}
     else b.driftCharge=Math.max(0,b.driftCharge-dt*.45);
   }
-  const usingNitro=input.boost&&b.nitro>0&&b.empTime===0&&input.throttle>0;
-  b.boosting=usingNitro||b.miniBoost>0||b.boostTime>0;
+  const throttle=input.brake?0:clamp(input.throttle,0,1);
+  const usingNitro=input.boost&&b.nitro>0&&b.empTime===0&&throttle>0;
+  b.boosting=throttle>0&&(usingNitro||b.miniBoost>0||b.boostTime>0);
   if(usingNitro)b.nitro=Math.max(0,b.nitro-dt*23/(1+b.upgrades.turbo*.025));
   else if(b.spec.id==='volt')refillNitro(b,dt*1.7);
   if(usingNitro&&b.spec.id==='nightfall')b.shieldTime=Math.max(b.shieldTime,.12);
-  const maxSpeed=b.spec.speed*(b.boosting?1.4:1), throttle=clamp(input.throttle,0,1);
+  const maxSpeed=b.spec.speed*(b.boosting?1.4:1);
   const engine=b.spec.acceleration*throttle*Math.max(0,1-Math.max(0,forward-maxSpeed*.8)/(maxSpeed*.32))*(b.boosting?1.85:1)*(b.disrupted>0?.4:1);
   const drag=forward*Math.abs(forward)*.00023+forward*.026;
   const rolling=(surface<.8?(b.spec.id==='raptor'?18:70):5)*Math.sign(forward);
   b.acceleration=engine-drag-rolling-(input.brake?(370+b.upgrades.brakes*22)*Math.sign(forward):0);
-  forward+=b.acceleration*dt;
-  if(input.brake&&forward<0)forward=0;
+  const previousForward=forward;forward+=b.acceleration*dt;
+  if(throttle===0&&forward*previousForward<=0)forward=0;
   if(b.drifting)forward+=Math.min(65,Math.abs(lateral)*.4)*dt;
   forward=clamp(forward,-50,maxSpeed*1.09);
   b.forwardSpeed=forward;b.lateralSpeed=lateral;
