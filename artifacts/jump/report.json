@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Real ramp takeoff grows the car above 1.4x with unchanged proportions",
+    "Shadow shrinks and fades at altitude; ramp markings render below the car and shadow",
+    "Actual landing restores exact ground dimensions without residual scaling"
+  ],
+  "errors": [],
+  "peak": {
+    "z": 28.516666666666655,
+    "vz": 1.25,
+    "scale": 1.4752777777777772,
+    "aspect": 0.5608028335301062,
+    "shadow": 0.8098888888888891,
+    "alpha": 0.2289000000000001
+  },
+  "landing": {
+    "z": 0,
+    "vz": 0,
+    "scale": 1,
+    "aspect": 0.5608028335301063,
+    "shadow": 1,
+    "alpha": 0.4
+  },
+  "frames": 65,
+  "passed": true
+}

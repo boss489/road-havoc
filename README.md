@@ -73,6 +73,7 @@ npm run test:browser
 - `test:browser`: 화면 캡처, 튜닝·새로고침 저장, 실제 CDP 멀티터치, 실시간 3바퀴 경기 영상, 충돌/미사일/파괴/점프 장면, 결과 보상 저장.
 - `node tests/items.mjs`: 14종 아이템의 실제 E 키 사용, 보급 획득, 공습 3회 폭발, 효과 정리·재시작·LOW 효과 수 제한과 모바일 화면 검사. `artifacts/items/`에 캡처·영상·결과를 저장합니다.
 - `node tests/mobile-controls.mjs`: 실제 브라우저 CDP 터치로 조향·동시 입력·취소·일시정지·회전을 확인하고, 7개 화면 크기 × 3개 조작 모드 × 3개 버튼 크기 × 2개 높이를 검사합니다. `BASE_URL`로 배포 주소, `OUTPUT_DIR`로 결과 폴더를 지정할 수 있습니다. 개발 서버에서는 실제 주행 입력과 아이템 1회 사용도 확인합니다.
+- `node tests/jump.mjs`: 점프대 진입부터 착지까지 실제 물리·렌더링을 실행해 차체 확대·복귀, 그림자 축소·투명도, 바닥 표시의 그리기 순서를 확인합니다. 비교 화면과 결과는 `artifacts/jump/`에 저장합니다.
 - `node tests/deployment.mjs`: 공개 Pages 주소의 모바일 화면, 차량 로딩, 튜닝 저장, 실제 레이스, 일시정지, 오프라인 재접속 검사. 새 브라우저 컨텍스트를 사용합니다.
 
 결과와 제한은 [VALIDATION.md](./VALIDATION.md), 실제 구현 범위는 [FEATURES.md](./FEATURES.md)에 기록했습니다. 스크린샷은 `artifacts/screenshots/`, 연속 영상은 `artifacts/video/`에 있습니다.

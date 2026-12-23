@@ -11,14 +11,14 @@ import { drawItemEffect } from './item-effects.ts';
 interface CarView { body:Phaser.GameObjects.Image;shadow:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text }
 export class RoadScene extends Phaser.Scene {
   race?:Race;profile!:Profile;controls!:Controls;onFrame:(race:Race,fps:number)=>void=()=>{};onFinish:(race:Race)=>void=()=>{};onEvent:(event:RaceEvent)=>void=()=>{};onReady=()=>{};
-  views:CarView[]=[];world:Phaser.GameObjects.Image[]=[];graphics!:Phaser.GameObjects.Graphics;smoke!:Phaser.GameObjects.Particles.ParticleEmitter;sparks!:Phaser.GameObjects.Particles.ParticleEmitter;fire!:Phaser.GameObjects.Particles.ParticleEmitter;debris!:Phaser.GameObjects.Particles.ParticleEmitter;
+  views:CarView[]=[];world:Phaser.GameObjects.Image[]=[];graphics!:Phaser.GameObjects.Graphics;roadMarks!:Phaser.GameObjects.Graphics;smoke!:Phaser.GameObjects.Particles.ParticleEmitter;sparks!:Phaser.GameObjects.Particles.ParticleEmitter;fire!:Phaser.GameObjects.Particles.ParticleEmitter;debris!:Phaser.GameObjects.Particles.ParticleEmitter;
   accumulator=0;lastEffect=0;cameraAngle=0;cameraX=0;cameraY=0;resultDelay=0;finished=false;lastCountdown=-1;frameCount=0;skids=new Map<string,Phaser.GameObjects.RenderTexture>();stamp!:Phaser.GameObjects.Image;fps=60;
   pickupViews:Phaser.GameObjects.Image[]=[];itemEffects:{event:RaceEvent;started:number;heading:number}[]=[];
   ghost?:Ghost;ghostImage?:Phaser.GameObjects.Image;ghostIndex=0;
   constructor(){super('Road');}
   preload(){this.load.atlas('cars',`${import.meta.env.BASE_URL}assets/cars.png`,`${import.meta.env.BASE_URL}assets/cars.json`);this.load.image('environment',`${import.meta.env.BASE_URL}assets/environment.png`);}
   create(){
-    this.cameras.main.setBackgroundColor('#25575c');this.world=buildWorld(this,this.profile.settings.quality);effectTextures(this);createItemTextures(this);this.graphics=this.add.graphics().setDepth(15);
+    this.cameras.main.setBackgroundColor('#25575c');this.world=buildWorld(this,this.profile.settings.quality);effectTextures(this);createItemTextures(this);this.graphics=this.add.graphics().setDepth(15);this.roadMarks=this.add.graphics().setDepth(3);
     const low=this.profile.settings.quality==='low';
     this.smoke=this.add.particles(0,0,'fx',{frame:0,lifespan:{min:400,max:1100},speed:{min:5,max:35},scale:{start:.35,end:1.2},alpha:{start:.6,end:0},emitting:false,maxParticles:low?100:260}).setDepth(19);
     this.sparks=this.add.particles(0,0,'fx',{frame:2,lifespan:{min:150,max:450},speed:{min:90,max:250},scale:{start:.22,end:0},alpha:{start:1,end:0},rotate:{min:0,max:360},blendMode:'ADD',emitting:false,maxParticles:low?100:240}).setDepth(22);
@@ -82,18 +82,18 @@ export class RoadScene extends Phaser.Scene {
     const race=this.race!,b=r.body,v=this.views[r.id],visible=Math.hypot(b.x-this.cameraX,b.y-this.cameraY)<1500/this.cameras.main.zoom;
     v.body.setVisible(visible);v.shadow.setVisible(visible);v.label.setVisible(visible&&r.destroyed<=0);if(!visible)return;
     const t=clamp(this.accumulator/STEP,0,1),x=b.px+(b.x-b.px)*t,y=b.py+(b.y-b.py)*t,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t,rot=heading+Math.PI/2;
-    const wreck=r.destroyed>0,scale=1+b.z/250;
-    v.shadow.setPosition(x+14+b.z*.45,y+18+b.z*.45).setRotation(rot).setDisplaySize(b.spec.width*1.22,b.spec.length*1.1).setAlpha(wreck?.15:.4-b.z*.002);
-    v.body.setPosition(x,y-b.z*.5).setRotation(rot+(wreck?(2.2-r.destroyed)*4:0)).setDisplaySize(b.spec.width*1.25*scale,b.spec.length*1.1*scale);
+    const wreck=r.destroyed>0,lift=clamp(b.z/30,0,1),scale=1+lift*.5,shadowScale=1-lift*.2,bodyY=y-b.z*.5;
+    v.shadow.setPosition(x+14+b.z*.45,y+18+b.z*.45).setRotation(rot).setDisplaySize(b.spec.width*1.22*shadowScale,b.spec.length*1.1*shadowScale).setAlpha(wreck?.15:.4-lift*.18);
+    v.body.setPosition(x,bodyY).setRotation(rot+(wreck?(2.2-r.destroyed)*4:0)).setDisplaySize(b.spec.width*1.25*scale,b.spec.length*1.1*scale);
     v.body.setAlpha(wreck?.35:b.invincible>0&&r.respawns>0?.62+Math.sin(this.time.now*.025)*.25:1);
-    v.label.setPosition(x-Math.sin(this.cameraAngle)*58,y-Math.cos(this.cameraAngle)*58-b.z*.4).setRotation(-this.cameraAngle).setAlpha(r.id===0?1:.75);
+    v.label.setPosition(x-Math.sin(this.cameraAngle)*58*scale,y-Math.cos(this.cameraAngle)*58*scale-b.z*.4).setRotation(-this.cameraAngle).setAlpha(r.id===0?1:.75);
     const fx=Math.cos(heading),fy=Math.sin(heading),rx=-fy,ry=fx;
-    const point=(front:number,side:number)=>({x:x+fx*front+rx*side,y:y+fy*front+ry*side-b.z*.5});
+    const point=(front:number,side:number)=>({x:x+(fx*front+rx*side)*scale,y:bodyY+(fy*front+ry*side)*scale});
     const g=this.graphics,front=point(35,0),rear=point(-30,0);
     if(wreck)return;
     if(b.shieldTime>0){
-      const radius=52+Math.sin(race.time*5)*2,alpha=Math.min(1,b.shieldTime*2);g.fillStyle(0x55ddff,.07*alpha);g.fillCircle(x,y,radius);g.lineStyle(2,0xa5faff,.6*alpha);g.strokeCircle(x,y,radius);
-      for(let i=0;i<6;i++){const a=i*Math.PI/3+race.time*.4;g.lineStyle(4,0x62efff,.8*alpha);g.beginPath();g.arc(x,y,radius+4,a,a+.65);g.strokePath();}
+      const radius=(52+Math.sin(race.time*5)*2)*scale,alpha=Math.min(1,b.shieldTime*2);g.fillStyle(0x55ddff,.07*alpha);g.fillCircle(x,bodyY,radius);g.lineStyle(2,0xa5faff,.6*alpha);g.strokeCircle(x,bodyY,radius);
+      for(let i=0;i<6;i++){const a=i*Math.PI/3+race.time*.4;g.lineStyle(4,0x62efff,.8*alpha);g.beginPath();g.arc(x,bodyY,radius+4,a,a+.65);g.strokePath();}
     }else if(b.invincible>0&&r.respawns>0){g.lineStyle(1,0xe5d6ab,.65);g.strokeCircle(x,y,45);}
     if(b.armorTime>0)for(const side of [-1,1])for(const f of [-22,0,22]){const a=point(f-8,side*28),z=point(f+8,side*28);g.lineStyle(7,0x667874,.9);g.lineBetween(a.x,a.y,z.x,z.y);g.lineStyle(2,0xe3e9ac,Math.min(.85,b.armorTime));g.lineBetween(a.x,a.y,z.x,z.y);}
     if(b.empTime>0){g.lineStyle(2,0x85dfff,.8);for(const side of [-1,1]){const a=point(-30,side*26),z=point(30,side*26);g.beginPath();g.moveTo(a.x,a.y);for(let i=1;i<6;i++){const p=point(-30+i*10,side*(26+Math.sin(i*9+race.time*35)*9));g.lineTo(p.x,p.y);}g.lineTo(z.x,z.y);g.strokePath();}}
@@ -101,7 +101,7 @@ export class RoadScene extends Phaser.Scene {
     const cosmetics=r.id===0?this.profile.cosmetics[this.profile.selected]??[]:[];
     if(cosmetics.includes('glow')){g.lineStyle(7,0x4fe3cf,.22);g.strokeEllipse(x,y,73,73);}
     if(cosmetics.includes('stripe')){const a=point(-28,-4),z=point(28,-4);g.lineStyle(3,0xfff1ce,.7);g.lineBetween(a.x,a.y,z.x,z.y);}
-    if(cosmetics.includes('decal')){g.fillStyle(0xfff5de,.8);g.fillCircle(x,y,8);g.lineStyle(2,0x16272d);g.lineBetween(x-3,y-4,x+3,y+4);}
+    if(cosmetics.includes('decal')){const a=point(-3,-4),z=point(3,4);g.fillStyle(0xfff5de,.8);g.fillCircle(x,bodyY,8*scale);g.lineStyle(2,0x16272d);g.lineBetween(a.x,a.y,z.x,z.y);}
     if(cosmetics.includes('wing')){const a=point(-34,-24),z=point(-34,24);g.lineStyle(5,0x17252b);g.lineBetween(a.x,a.y,z.x,z.y);}
     if(cosmetics.includes('armor'))for(const side of [-1,1]){const a=point(-15,side*22),z=point(17,side*22);g.lineStyle(3,0x899da0);g.lineBetween(a.x,a.y,z.x,z.y);}
     if(cosmetics.includes('wheels'))for(const front of [-24,24])for(const side of [-1,1]){const a=point(front,side*22);g.fillStyle(0xe8c777);g.fillCircle(a.x,a.y,3);}
@@ -125,7 +125,7 @@ export class RoadScene extends Phaser.Scene {
     if(r.slip>.4&&r.id===0){g.lineStyle(1,0xb8f1da,.25);for(const side of [-1,1]){const a=point(25,side*28),z=point(-65,side*20);g.lineBetween(a.x,a.y,z.x,z.y);}}
   }
   drawTrackObjects(){
-    const race=this.race!,g=this.graphics;
+    const race=this.race!,g=this.graphics,marks=this.roadMarks;marks.clear();
     for(const [index,p] of race.pickups.entries()){
       const view=this.pickupViews[index],visible=p.cooldown<=0&&Math.hypot(p.x-this.cameraX,p.y-this.cameraY)<1300;
       view.setVisible(visible&&p.kind==='item'&&race.mode!=='time');if(!visible)continue;
@@ -137,7 +137,7 @@ export class RoadScene extends Phaser.Scene {
         g.fillStyle(0x09141f,.3);g.fillEllipse(p.x+6,p.y+10,49,23);g.lineStyle(2,color,.45);g.strokeEllipse(p.x,p.y,58,34);
         for(let j=0;j<3;j++){const a=race.time*1.5+j*Math.PI*2/3;g.fillStyle(color,.65);g.fillCircle(p.x+Math.cos(a)*33,p.y+Math.sin(a)*22,2.5);}
       }
-      else{for(let i=0;i<4;i++){const x=p.x+fx*(i*22-30),y=p.y+fy*(i*22-30),span=p.kind==='jump'?52:90;g.lineStyle(7,p.kind==='jump'?0xf8ab50:0x6fe6d1,.8);g.beginPath();g.moveTo(x+rx*span-fx*13,y+ry*span-fy*13);g.lineTo(x,y);g.lineTo(x-rx*span-fx*13,y-ry*span-fy*13);g.strokePath();}}
+      else{for(let i=0;i<4;i++){const x=p.x+fx*(i*22-30),y=p.y+fy*(i*22-30),span=p.kind==='jump'?52:90;marks.lineStyle(7,p.kind==='jump'?0xf8ab50:0x6fe6d1,.8);marks.beginPath();marks.moveTo(x+rx*span-fx*13,y+ry*span-fy*13);marks.lineTo(x,y);marks.lineTo(x-rx*span-fx*13,y-ry*span-fy*13);marks.strokePath();}}
     }
     for(const h of race.hazards){if(Math.hypot(h.x-this.cameraX,h.y-this.cameraY)>1300)continue;
       if(h.type==='crate'){g.fillStyle(0x342d26,.5);g.fillRect(h.x-19,h.y-14,49,49);g.fillStyle(0x9a7550);g.fillRect(h.x-24,h.y-24,43,43);g.lineStyle(3,0xd7ac6d);g.strokeRect(h.x-24,h.y-24,43,43);g.lineBetween(h.x-24,h.y-24,h.x+19,h.y+19);g.lineBetween(h.x-24,h.y+19,h.x+19,h.y-24);}
