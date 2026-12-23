@@ -12,6 +12,8 @@
 - 최종 생산 빌드를 `/road-havoc/` 경로로 실행하고, 21개 리소스의 새 오프라인 캐시와 네트워크 차단 후 레이스 실행을 확인했습니다. 이전 2D 아틀라스는 열린 구버전 클라이언트의 호환용으로만 서버에 남기고 새 캐시에서 제외했습니다.
 - 새 차고 차량 이미지가 홈의 레이스 시작 터치를 가리던 문제를 실제 모바일 검사로 발견해 수정했습니다.
 
+공개 Pages에서도 새 Three.js 번들, 8종 차고·강화 저장, 132 km/h 주행, 일시정지·재개, 21개 캐시·오프라인 재접속을 확인했습니다. HTTP 실패와 브라우저 예외는 0개였습니다. 3D 개편 배포: [성공한 Actions 실행](https://github.com/boss489/road-havoc/actions/runs/51346046767).
+
 새 검사 결과: `artifacts/quarter-view/report.json`, `artifacts/items/playwright-report.json`, `artifacts/mobile-controls/report.json`, `artifacts/jump/report.json`, `artifacts/interaction-report.json`.
 
 실제 Android/iPhone 하드웨어의 발열·배터리·GPU 성능은 측정하지 않았습니다. 아래는 이전 2D 버전의 검증 이력이며, 당시 FPS를 현재 3D 버전의 성능 수치로 사용하지 않습니다.

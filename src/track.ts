@@ -2,7 +2,7 @@ import { angleDelta, clamp } from './data.ts';
 export interface Point { x: number; y: number }
 export interface Sample extends Point { s: number; heading: number; curvature: number; width: number }
 export const WORLD = { width: 6200, height: 5800 };
-// Original clockwise coastal circuit: promenade, S bends, tunnel, docks, hairpin and bridge.
+// Original clockwise coastal circuit: promenade, S bends, park, docks, hairpin and skyline straight.
 export const CONTROL_POINTS: Point[] = [
   [1550,4400],[1550,3350],[1500,2300],[1800,1350],[2500,850],
   [3150,1050],[3300,1600],[3850,2000],[4450,1650],[5000,1650],
@@ -60,8 +60,8 @@ export class Track {
   section(s:number) {
     const t=((s%this.length)+this.length)%this.length/this.length;
     if(t<.13)return 'SUNSET PROMENADE'; if(t<.27)return 'COASTLINE S-BENDS';
-    if(t<.40)return 'LUMEN TUNNEL'; if(t<.55)return 'HARBOR JUMP';
-    if(t<.70)return 'CONTAINER YARD'; if(t<.82)return 'IRON HAIRPIN'; return 'SKYLINE BRIDGE';
+    if(t<.40)return 'LUMEN PARK'; if(t<.55)return 'HARBOR JUMP';
+    if(t<.70)return 'CONTAINER YARD'; if(t<.82)return 'IRON HAIRPIN'; return 'SKYLINE STRAIGHT';
   }
 }
 export const track = new Track();
