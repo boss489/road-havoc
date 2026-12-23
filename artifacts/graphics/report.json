@@ -1,0 +1,54 @@
+{
+  "checks": [
+    "Retina AUTO renders native 780 × 1688 pixels for a 390 × 844 mobile viewport",
+    "All recorded scenery footprints clear both main track and shortcut; all three stands have at least 1.5 world units of clearance",
+    "Tree canopies clear the actual container rectangles",
+    "168 item, collection and explosion effects release transient materials without growing GPU geometry or texture counts"
+  ],
+  "errors": [],
+  "quality": {
+    "ratio": 2,
+    "width": 780,
+    "height": 1688,
+    "shadows": 2048
+  },
+  "scenery": {
+    "count": 376,
+    "minimumClearance": 0.6220390997173384,
+    "grandstands": [
+      {
+        "kind": "grandstand",
+        "x": 48.38073002251057,
+        "z": 96.30147144209808,
+        "radius": 3.8,
+        "clearance": 2.399999619042142
+      },
+      {
+        "kind": "grandstand",
+        "x": 90.58280074049249,
+        "z": 32.130748519997404,
+        "radius": 3.8,
+        "clearance": 2.399990240641624
+      },
+      {
+        "kind": "grandstand",
+        "x": 114.26513249066548,
+        "z": 112.86417703103412,
+        "radius": 3.8,
+        "clearance": 2.399961742037072
+      }
+    ]
+  },
+  "resources": {
+    "before": {
+      "geometries": 230,
+      "textures": 32
+    },
+    "after": {
+      "geometries": 230,
+      "textures": 32
+    },
+    "active": 0
+  },
+  "passed": true
+}

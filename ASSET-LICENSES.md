@@ -12,6 +12,7 @@
 | `public/assets/source/environment.png` | 내장 imagegen 환경 일러스트 원본 |
 | `public/assets/source/environment-clean.png` | 이전 버전 imagegen 배경 제거 원본 보관 |
 | `src/world.ts` | 독자적인 3D 도로·연석·해안·나무·피트·관중석·항구·노면 텍스처 소스 |
+| `src/item-visuals.ts` | 독자 3D 아이템 모형·전기·수리·방어·폭발 효과와 부드러운 발광 텍스처 |
 | `src/track.ts` | 독자적인 SUNSET BAY 스플라인 트랙 |
 | `src/audio.ts` | 독자적인 Web Audio 엔진·효과음 합성 소스 |
 | `public/assets/night-drive.wav`, `scripts/music.mjs` | 직접 만든 144 BPM 26.67초 신스웨이브 루프와 생성 소스 |
@@ -24,7 +25,7 @@
 | 항목 | 라이선스 | 위치 |
 |---|---|---|
 | Rajdhani Medium / Bold | SIL Open Font License 1.1 | `public/assets/fonts/OFL.txt` |
-| Three.js 0.188.0 | MIT | `node_modules/three/LICENSE` |
+| Three.js 0.188.0 및 RoomEnvironment 반사 환경 | MIT | `node_modules/three/LICENSE` |
 | Vite | MIT | `node_modules/vite/LICENSE.md` |
 | TypeScript | Apache-2.0 | `node_modules/typescript/LICENSE.txt` |
 | Playwright | Apache-2.0 | `node_modules/playwright/LICENSE` |

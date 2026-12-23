@@ -1,0 +1,9 @@
+{
+  "source": "Chrome DevTools MCP, local macOS hardware GPU, 390x844 mobile emulation, DPR 2, AUTO, 12 racers",
+  "measurementSeconds": 12,
+  "warmupSeconds": 1,
+  "frames": 1223,
+  "meanFPS": 111.08789841315931,
+  "p95FrameMs": 9.900000000023283,
+  "limitation": "Desktop GPU with mobile viewport; not an iPhone or Android hardware measurement."
+}

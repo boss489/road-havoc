@@ -21,11 +21,12 @@ try{
     window.__prepareItem();
   });
   await page.waitForTimeout(800);await page.screenshot({path:`${directory}/supply-capsules.png`});
-  const pickup=await page.evaluate(async()=>{
+  await page.evaluate(()=>{
     const h=window.__havoc,r=h.race,p=r.pickups.find(p=>p.kind==='item'),b=r.player.body;
-    b.x=b.px=p.x;b.y=b.py=p.y;r.player.hint=-1;await new Promise(resolve=>setTimeout(resolve,120));
-    return {item:r.player.item,hidden:!h.scene.pickupViews[0].visible,charging:document.querySelector('.item-button').classList.contains('charging')};
-  });assert(pickup.item&&pickup.hidden&&pickup.charging);report.pickup=pickup;
+    b.x=b.px=p.x;b.y=b.py=p.y;r.player.hint=-1;
+  });
+  await page.waitForFunction(()=>window.__havoc.race.player.item&&!window.__havoc.scene.pickupViews[0].visible&&document.querySelector('.item-button').classList.contains('charging'));
+  const pickup=await page.evaluate(()=>({item:window.__havoc.race.player.item,hidden:!window.__havoc.scene.pickupViews[0].visible,charging:document.querySelector('.item-button').classList.contains('charging')}));assert(pickup.item&&pickup.hidden&&pickup.charging);report.pickup=pickup;
   const items=await page.evaluate(()=>window.__havoc.items);
   for(const item of items){
     await page.evaluate(item=>{window.__prepareItem();window.__havoc.setItem(item);},item);await page.waitForTimeout(80);
@@ -38,9 +39,9 @@ try{
   assert.equal(new Set(report.items.map(i=>i.hud.path)).size,14);
   // Run the actual delayed airstrike impacts and then verify transient cleanup.
   await page.evaluate(()=>{window.__prepareItem();const h=window.__havoc;h.setItem('airstrike');window.__impacts=0;const previous=h.scene.onEvent;h.scene.onEvent=e=>{if(e.type==='explosion'&&e.item==='airstrike')window.__impacts++;previous(e);};});
-  await page.keyboard.press('e');await page.waitForTimeout(2180);
+  await page.keyboard.press('e');await page.waitForFunction(()=>window.__impacts===3,{},{timeout:12000});
   assert.equal(await page.evaluate(()=>window.__impacts),3);await page.screenshot({path:`${directory}/airstrike-impact.png`});
-  await page.waitForTimeout(1300);assert.equal(await page.evaluate(()=>window.__havoc.scene.itemEffects.length),0);
+  await page.waitForFunction(()=>window.__havoc.scene.itemEffects.length===0,{},{timeout:10000});assert.equal(await page.evaluate(()=>window.__havoc.scene.itemEffects.length),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   report.airstrikeImpacts=3;report.cleanup=true;report.overflow=false;
   // LOW quality has a bounded effect queue, and a fresh race clears old effects and pickup sprites.

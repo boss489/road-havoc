@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const url = process.env.BASE_URL || 'https://boss489.github.io/road-havoc/';
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor:2, isMobile: true, hasTouch: true });
 const page = await context.newPage(), errors = [], failedResponses = [];
 const report = { url, browser: browser.version(), viewport: '390x844', checks: [], errors, failedResponses };
 page.on('pageerror', error => errors.push(error.message));
@@ -37,6 +37,8 @@ try {
   await page.getByRole('button', { name: '출발선으로' }).tap();
   await page.waitForFunction(() => Number(document.querySelector('#speed')?.textContent) > 100, null, { timeout: 30000 });
   report.speedKmh = Number(await page.locator('#speed').textContent());
+  report.canvas = await page.locator('#game canvas').evaluate(canvas=>({width:canvas.width,height:canvas.height}));
+  assert.deepEqual(report.canvas,{width:780,height:1688});
   await page.screenshot({ path: 'artifacts/screenshots/20-live-mobile-race.png' });
   await page.getByRole('button', { name: '일시정지', exact: true }).tap();
   const paused = await page.locator('#timer').textContent();
@@ -44,7 +46,7 @@ try {
   assert.equal(await page.locator('#timer').textContent(), paused);
   await page.getByRole('button', { name: '계속 달리기' }).tap();
   await page.waitForFunction(value => document.querySelector('#timer')?.textContent !== value, paused);
-  report.checks.push('Rendered live race above 100 km/h, pause and resume');
+  report.checks.push('Native DPR 2 rendering, live race above 100 km/h, pause and resume');
 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
