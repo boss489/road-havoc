@@ -13,9 +13,14 @@ export function illustrationTexture(file:string,frame=0,columns=1){
   const key=`${file}:${frame}`;let texture=illustrations.get(key);
   if(!texture){
     let source=illustrations.get(file);
-    if(!source){source=new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/${file}`);source.colorSpace=THREE.SRGBColorSpace;source.anisotropy=16;illustrations.set(file,source);}
+    if(!source){
+      source=new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/${file}`,loaded=>{for(const frame of illustrations.values())if(frame.source===loaded.source)frame.needsUpdate=true;});
+      source.colorSpace=THREE.SRGBColorSpace;source.anisotropy=16;illustrations.set(file,source);
+    }
     // Atlas frames share one pixel source and GPU upload on mobile.
-    texture=source.clone();
+    // Texture.clone() requests an upload immediately, even before its image exists.
+    texture=new THREE.Texture();texture.source=source.source;texture.colorSpace=source.colorSpace;texture.anisotropy=source.anisotropy;
+    if(source.image)texture.needsUpdate=true;
     texture.repeat.set((1-1/256)/columns,1);texture.offset.x=(frame+.5/256)/columns;
     illustrations.set(key,texture);
   }

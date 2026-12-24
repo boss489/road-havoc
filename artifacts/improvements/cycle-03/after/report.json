@@ -1,0 +1,21 @@
+{
+  "warnings": {},
+  "errors": [],
+  "atlas": {
+    "frames": 8,
+    "sources": 1,
+    "ready": true,
+    "calls": 109
+  },
+  "resources": {
+    "before": {
+      "geometries": 115,
+      "textures": 31
+    },
+    "after": {
+      "geometries": 114,
+      "textures": 31
+    }
+  },
+  "passed": true
+}

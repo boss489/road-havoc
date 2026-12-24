@@ -1,0 +1,24 @@
+{
+  "warnings": {
+    "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.": 1,
+    "THREE.WebGLRenderer: Texture marked for update but no image data found.": 94
+  },
+  "errors": [],
+  "atlas": {
+    "frames": 8,
+    "sources": 1,
+    "ready": true,
+    "calls": 109
+  },
+  "resources": {
+    "before": {
+      "geometries": 115,
+      "textures": 29
+    },
+    "after": {
+      "geometries": 115,
+      "textures": 30
+    }
+  },
+  "passed": true
+}

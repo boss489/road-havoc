@@ -48,3 +48,17 @@ Keep the existing quarter-view camera, painted 2D cars/scenery, settings, items,
 - 28 unit checks and production build pass. Native desktop Shift and mobile touch nitro checks pass, including item boost, brake cancellation, flame/dust/spark effects and retained camera settings (`artifacts/painted-nitro/`). No browser errors.
 
 **Next:** Inspect paired screenshots, verify continuous wheel trails and release reward, then resolve startup texture/shadow warnings.
+
+## Cycle 03 — clean first texture upload
+
+**Problem:** Cloning an unloaded atlas marks an empty image for GPU upload; Chrome repeatedly attempts the invalid upload before the download ends. The selected shadow mode is also removed in the installed Three.js version and falls back with a warning.
+
+**Scope:** Shared illustration texture initialization/load callback and supported shadow mode. Inspect the first load with a deliberately delayed atlas, then native driving and six restarts. Preserve the shared image/GPU source per atlas.
+
+**Change:** Atlas frames retain their shared pixel source but request an upload only after the real image exists. The source load callback updates all cached frames, including those created during download. Use the supported PCF shadow mode that Three.js was already falling back to.
+
+**Verified:** `tests/texture-review.mjs` delays the landmark atlas by 2.5 seconds, captures the same scene during/after loading, drives with native W and restarts six times. Before: **94 empty-texture warnings + 1 shadow warning**. After: **0 warnings, 0 errors**; all eight atlas frames load from one source; **109 draw calls** remain unchanged. GPU resources remain bounded (115 → 114 geometries, 31 → 31 textures); production build passes. Paired ready screenshots inspected in `artifacts/improvements/cycle-03/`.
+
+**Discarded experiment:** A transparent 1-pixel placeholder caused a GPU storage-size warning when the full atlas replaced it. That prototype was removed before commit; deferred upload is the verified implementation.
+
+**Next:** Run final desktop/mobile, online and offline regressions, inspect the release build, then publish verified commits.
