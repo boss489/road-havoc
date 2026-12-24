@@ -5,6 +5,7 @@
   "checks": [
     "Four drivers join and ready; fifth driver rejected; mobile lobby fits",
     "Native mobile gas moves only DRIVER 2 on host; native host keyboard moves DRIVER 1 on guests",
+    "One real car contact delivers both participant IDs and impact feedback to host and guest",
     "Guest native E consumes host-owned repair and synchronizes HP and effect",
     "Reset is authoritative; host background hold and resume propagate",
     "Four real checkpoint crossings finish; all clients agree on final order; saved credits unchanged",

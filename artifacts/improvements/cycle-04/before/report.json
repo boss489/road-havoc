@@ -1,0 +1,87 @@
+{
+  "runs": [
+    {
+      "localId": 0,
+      "speed": 100,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1545.2214243944186,
+            "y": 3749.6101472837227,
+            "value": 133.97551294970134,
+            "racer": 1
+          },
+          "shake": 0,
+          "particles": 10,
+          "time": 4.166666666666675
+        }
+      ],
+      "hp": 102.94220383452688,
+      "collisions": 1
+    },
+    {
+      "localId": 0,
+      "speed": 600,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1545.2260300999849,
+            "y": 3749.461846686416,
+            "value": 597.2576198967596,
+            "racer": 1
+          },
+          "shake": 0,
+          "particles": 10,
+          "time": 4.033333333333335
+        }
+      ],
+      "hp": 61.24681420929163,
+      "collisions": 1
+    },
+    {
+      "localId": 1,
+      "speed": 100,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1543.019334138633,
+            "y": 3820.51596085712,
+            "value": 133.97551294970134,
+            "racer": 1
+          },
+          "shake": 1,
+          "particles": 10,
+          "time": 4.175000000000009
+        }
+      ],
+      "hp": 102.94220383452688,
+      "collisions": 1
+    },
+    {
+      "localId": 1,
+      "speed": 600,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1543.0239398441993,
+            "y": 3820.3676602598134,
+            "value": 597.2576198967596,
+            "racer": 1
+          },
+          "shake": 1,
+          "particles": 10,
+          "time": 4.041666666666669
+        }
+      ],
+      "hp": 61.24681420929163,
+      "collisions": 1
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "passed": true
+}

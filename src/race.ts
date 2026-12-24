@@ -2,7 +2,7 @@ import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, cl
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { track } from './track.ts';
 export interface Racer { id:number; name:string; body:Body; input:Input; personality:Personality; s:number; previousS:number; progress:number; gate:number; lap:number; lastLap:number; laps:number[]; finished:number; hint:number; item:Item|null; itemCooldown:number; destroyed:number; recovery:number; lane:number; shortcut:boolean; kills:number; respawns:number; hits:number; nearMisses:number; boosts:number; wasBoosting:boolean; topSpeed:number; airTime:number; slip:number; nearestDistance:number;recoveries:number;wrecks:number;errorTime:number }
-export interface RaceEvent { type:'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; text?:string; item?:Item }
+export interface RaceEvent { type:'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item }
 export interface Projectile { id:number; x:number; y:number; px:number; py:number; heading:number; speed:number; owner:number; target:number; life:number; type:'missile'|'bullet'; damage:number }
 export interface Hazard { id:number; x:number; y:number; owner:number; life:number; arm:number; type:'mine'|'oil'|'airstrike'|'crate'; radius:number }
 export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jump'; cooldown:number }
@@ -30,7 +30,7 @@ export class Race {
   }
   get player(){return this.racers[this.localId];}
   get standings(){return [...this.racers].sort((a,b)=>a.finished&&b.finished?a.finished-b.finished:a.finished?-1:b.finished?1:b.progress-a.progress);}
-  emit(type:RaceEvent['type'],r:Racer,value=1,text?:string,x=r.body.x,y=r.body.y,item?:Item){this.events.push({type,x,y,value,racer:r.id,text,item});}
+  emit(type:RaceEvent['type'],r:Racer,value=1,text?:string,x=r.body.x,y=r.body.y,item?:Item){const event:RaceEvent={type,x,y,value,racer:r.id,text,item};this.events.push(event);return event;}
   ai(r:Racer) {
     const b=r.body,speed=Math.hypot(b.vx,b.vy),p=track.at(r.s),look=100+speed*.36;
     let target=track.at(r.s+look),lane=r.lane*.4,targetSpeed=b.spec.speed*1.04;
@@ -168,7 +168,7 @@ export class Race {
       for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)for(const other of cells.get(x+','+y)??[]){
         let hit=obbContact(b,other.body);
         if(!hit){const swept=sweptContact(b,other.body);if(swept){for(const body of [b,other.body]){body.x=body.px+(body.x-body.px)*swept.time;body.y=body.py+(body.y-body.py)*swept.time;}hit={nx:swept.nx,ny:swept.ny,depth:.1};}}
-        if(hit){const hp=b.hp,otherHp=other.body.hp,impact=resolveCollision(b,other.body,hit);this.takedown(other,r,hp);this.takedown(r,other,otherHp);if(impact>35&&b.wallCooldown===0){this.collisionCount++;r.hits++;other.hits++;b.wallCooldown=.25;this.emit('collision',r,impact);}}
+        if(hit){const hp=b.hp,otherHp=other.body.hp,impact=resolveCollision(b,other.body,hit);this.takedown(other,r,hp);this.takedown(r,other,otherHp);if(impact>35&&b.wallCooldown===0){this.collisionCount++;r.hits++;other.hits++;b.wallCooldown=.25;this.emit('collision',r,impact,undefined,(b.x+other.body.x)/2,(b.y+other.body.y)/2).other=other.id;}}
       }
       const key=cx+','+cy;if(!cells.has(key))cells.set(key,[]);cells.get(key)!.push(r);
     }

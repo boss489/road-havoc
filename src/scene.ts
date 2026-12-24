@@ -47,7 +47,7 @@ export class RoadScene {
   }
   resize(){if(!this.renderer)return;const q=this.profile.settings.quality;this.renderer.setPixelRatio(q==='low'?.8:Math.min(devicePixelRatio,q==='medium'?1.25:q==='high'?2.5:2));this.renderer.setSize(innerWidth,innerHeight);this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.renderer.shadowMap.enabled=q!=='low';const shadowSize=q==='low'||q==='medium'?1024:2048;if(this.sun.shadow.mapSize.x!==shadowSize){this.sun.shadow.mapSize.set(shadowSize,shadowSize);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}if(this.race){this.updateCamera(0,1,true);this.renderer.render(this.world,this.camera);}}
   startRace(race:Race,profile:Profile){
-    this.race=race;this.profile=profile;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.skidCount=0;this.skidMesh.count=0;
+    this.race=race;this.profile=profile;this.shake=0;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.skidCount=0;this.skidMesh.count=0;
     for(const v of this.views){release(v.body);release(v.shadow);release(v.label);}for(const p of this.pickupViews)release(p);for(const v of [...this.hazardViews.values(),...this.projectileViews.values()])release(v);for(const fx of this.itemEffects)release(fx.object);this.hazardViews.clear();this.projectileViews.clear();this.itemEffects=[];
     this.views=race.racers.map(r=>{
       const body=createCar(r.body.spec,!race.networked&&r.id===race.localId?profile.paints[profile.selected]||r.body.spec.color:r.body.spec.color,!race.networked&&r.id===race.localId?profile.cosmetics[profile.selected]:[]);
@@ -189,7 +189,12 @@ export class RoadScene {
   }
   effect(e:RaceEvent){
     const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000;if(near)sound.effect(e.type);
-    if(near&&(e.type==='collision'||e.type==='explosion')){this.emitParticles(e.x*UNIT,.3,e.y*UNIT,e.type==='explosion'?'#ffb755':'#ffe0a3',e.type==='explosion'?32:10,false,.13);if(e.type==='explosion')this.emitParticles(e.x*UNIT,.5,e.y*UNIT,'#657573',14,true,.3);if(e.racer===this.race!.localId)this.shake=Math.min(1,e.value);}
+    if(near&&(e.type==='collision'||e.type==='explosion')){
+      const strength=clamp(e.type==='collision'?e.value/420:e.value,0,1);
+      this.emitParticles(e.x*UNIT,.3,e.y*UNIT,e.type==='explosion'?'#ffb755':'#ffe0a3',e.type==='explosion'?32:Math.round(4+strength*14),false,.13);
+      if(e.type==='explosion')this.emitParticles(e.x*UNIT,.5,e.y*UNIT,'#657573',14,true,.3);
+      if(e.racer===this.race!.localId||e.other===this.race!.localId)this.shake=Math.max(this.shake,strength);
+    }
     if(near&&(e.item&&['item','pickup'].includes(e.type)||e.type==='explosion')){
       const item=e.item??'shock';if(e.type==='item')sound.item(item);
       const {object,animate}=createItemEffect(item,e.type,this.race!.racers[e.racer]?.body.heading??0,this.iconTextures.get(item)!);object.position.set(e.x*UNIT,.12,e.y*UNIT);animate(0);this.world.add(object);

@@ -17,3 +17,12 @@ test('Malformed peer messages and invalid player indices are rejected before app
   const base=snapshot(networkRace(members,'host',42),1,[]);assert(validSnapshot(base));
   for(const mutate of [(s:any)=>s.cars[0].b[0]=Infinity,(s:any)=>s.cars.pop(),(s:any)=>s.pickups=[],(s:any)=>s.humans=[99],(s:any)=>s.events=[{type:'item',x:0,y:0,value:1,racer:99,item:'emp'}],(s:any)=>s.projectiles=[[1,1,1,1,1,1,1,99,0,1,1,'missile']]]){const bad=structuredClone(base);mutate(bad);assert(!validSnapshot(bad));}
 });
+test('A single contact identifies both drivers and survives snapshot validation and delivery',()=>{
+  const host=networkRace(members,'host',42),guest=networkRace(members,'guest',42);
+  for(const [i,r] of host.racers.slice(0,2).entries()){const b=r.body;b.x=b.px=i*60;b.y=b.py=0;b.heading=b.previousHeading=0;b.vx=i===0?350:0;b.invincible=0;}
+  host.collisions();const contacts=host.events.filter(e=>e.type==='collision');
+  assert.equal(contacts.length,1);assert.deepEqual([contacts[0].racer,contacts[0].other].sort(),[0,1]);assert(contacts[0].x>0&&contacts[0].x<60);
+  const state=JSON.parse(JSON.stringify(snapshot(host,1,contacts)));assert(validSnapshot(state));applySnapshot(guest,state);assert.deepEqual(guest.events,JSON.parse(JSON.stringify(contacts)));
+  for(const other of [-1,8,1.5,NaN,'0',contacts[0].racer]){const bad=structuredClone(state);bad.events[0].other=other;assert(!validSnapshot(bad),'invalid second collision participant');}
+  const previous=structuredClone(state);delete previous.events[0].other;assert(validSnapshot(previous),'old optional-field-free events remain readable');
+});

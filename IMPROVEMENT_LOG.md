@@ -62,3 +62,20 @@ Keep the existing quarter-view camera, painted 2D cars/scenery, settings, items,
 **Discarded experiment:** A transparent 1-pixel placeholder caused a GPU storage-size warning when the full atlas replaced it. That prototype was removed before commit; deferred upload is the verified implementation.
 
 **Next:** Run final desktop/mobile, online and offline regressions, inspect the release build, then publish verified commits.
+
+## Cycle 04 — collision feedback for both drivers
+
+**Problem:** Car-to-car events name only one of the two participants, so the other local driver receives no camera feedback. Collision values are raw impact speeds, but the renderer clamps them directly to 1, making a small contact as strong as a major crash.
+
+**Scope:** Collision event participant metadata, bounded snapshot validation, severity-scaled particles/camera response. Keep one event per collision, existing damage/impulses and the saved shake setting. Verify both player indices with native driving at two approach speeds, then actual online sessions.
+
+**Change:** One collision event now carries both participant IDs and the contact midpoint. Camera feedback and spark count scale with impact speed; a smaller hit cannot overwrite a larger active shake. Restart clears residual shake, and disabling shake still holds the camera steady. The optional second participant is validated at the network boundary; existing events without it remain valid.
+
+**Verified:** Paired evidence: `artifacts/improvements/cycle-04/`; driver: `tests/impact-review.mjs`.
+
+- Native W approaches at 100 / 600 speed units, repeated for local driver indices 0 and 1. Previously driver 0 had **0 / 0** shake and driver 1 **1 / 1**. Both now receive **0.319 / 1.000**, with **8 / 18** sparks. Damage is identical before/after (remaining HP **102.94 / 61.25**); exactly one contact event is emitted.
+- Shake disabled: **0 camera displacement**. Restart: **0 residual shake**. No console warnings/errors.
+- 29 unit checks and production build pass, including serialization to the other participant and rejection of invalid participant IDs.
+- Actual public PeerJS signaling/WebRTC with four isolated installed-Chrome contexts passes: native host keyboard and guest touch, **both peers receiving the collision response**, repair, reset, background hold/resume, synchronized finish order, rematch, guest-to-AI handoff, host departure. Report: `artifacts/multiplayer/report.json`.
+
+**Next:** Final release regressions and deployment; remaining device-specific performance/input calibration requires physical phones.

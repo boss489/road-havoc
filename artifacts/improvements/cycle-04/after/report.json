@@ -1,0 +1,95 @@
+{
+  "runs": [
+    {
+      "localId": 0,
+      "speed": 100,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1544.1203792665258,
+            "y": 3785.0630540704215,
+            "value": 133.97551294970134,
+            "racer": 1,
+            "other": 0
+          },
+          "shake": 0.31898931654690793,
+          "particles": 8,
+          "time": 4.166666666666675
+        }
+      ],
+      "hp": 102.94220383452688,
+      "collisions": 1
+    },
+    {
+      "localId": 0,
+      "speed": 600,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1544.124984972092,
+            "y": 3784.9147534731146,
+            "value": 597.2576198967596,
+            "racer": 1,
+            "other": 0
+          },
+          "shake": 1,
+          "particles": 18,
+          "time": 4.033333333333335
+        }
+      ],
+      "hp": 61.24681420929163,
+      "collisions": 1
+    },
+    {
+      "localId": 1,
+      "speed": 100,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1544.1203792665258,
+            "y": 3785.0630540704215,
+            "value": 133.97551294970134,
+            "racer": 1,
+            "other": 0
+          },
+          "shake": 0.31898931654690793,
+          "particles": 8,
+          "time": 4.166666666666675
+        }
+      ],
+      "hp": 102.94220383452688,
+      "collisions": 1
+    },
+    {
+      "localId": 1,
+      "speed": 600,
+      "events": [
+        {
+          "event": {
+            "type": "collision",
+            "x": 1544.124984972092,
+            "y": 3784.9147534731146,
+            "value": 597.2576198967596,
+            "racer": 1,
+            "other": 0
+          },
+          "shake": 1,
+          "particles": 18,
+          "time": 4.033333333333335
+        }
+      ],
+      "hp": 61.24681420929163,
+      "collisions": 1
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "settings": {
+    "disabledMovement": 0,
+    "restartShake": 0
+  },
+  "passed": true
+}
