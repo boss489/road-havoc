@@ -1,0 +1,40 @@
+{
+  "runs": [
+    {
+      "rate": 30,
+      "done": true,
+      "frames": 30,
+      "smoke": 16,
+      "charge": 0.7414433527127486,
+      "elapsed": 1.0000000000000497,
+      "marks": 16,
+      "maximumGap": 0.9148178603764072,
+      "averageGap": 0.8015725300572604,
+      "drawCalls": 153,
+      "particles": 27,
+      "reward": {
+        "miniBoost": 0.4333333333333333,
+        "nitro": 69.56010346898924
+      }
+    },
+    {
+      "rate": 60,
+      "done": true,
+      "frames": 60,
+      "smoke": 32,
+      "charge": 0.7414433527127486,
+      "elapsed": 1.0000000000000497,
+      "marks": 32,
+      "maximumGap": 0.4078772850666651,
+      "averageGap": 0.2971430397947658,
+      "drawCalls": 153,
+      "particles": 51,
+      "reward": {
+        "miniBoost": 0.45,
+        "nitro": 69.56010346898924
+      }
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

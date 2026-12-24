@@ -20,7 +20,7 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+            "map": "http://127.0.0.1:5178/assets/cars/volt.png"
           },
           {
             "name": "painted-car",
@@ -30,47 +30,47 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/volt.png"
+            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
           }
         ],
         "scenery": 30
       },
       "active": {
-        "speed": 386.45533775616707,
-        "nitro": 79.68333333333374,
-        "fov": 44.988369099087784,
+        "speed": 341.79767042029283,
+        "nitro": 86.00833333333361,
+        "fov": 44.94955591838438,
         "flames": [
           {
             "visible": true,
-            "length": 2.720144343186916
+            "length": 2.713763065682011
           },
           {
             "visible": true,
-            "length": 2.593706968072605
+            "length": 2.219646647882879
           }
         ],
-        "dust": 111,
-        "sparks": 86,
+        "dust": 62,
+        "sparks": 43,
         "streaks": true,
         "rotation": 0.8
       }
@@ -90,27 +90,12 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
             "map": "http://127.0.0.1:5178/assets/cars/bulldog.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
+            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
           },
           {
             "name": "painted-car",
@@ -120,27 +105,42 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
+            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/bulldog.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
           }
         ],
         "scenery": 30
       },
       "active": {
-        "speed": 387.6543483549827,
-        "nitro": 79.49166666666707,
+        "speed": 388.2339325355603,
+        "nitro": 79.8750000000004,
         "fov": 44.988369099087784,
         "flames": [
           {
             "visible": true,
-            "length": 2.786322621031667
+            "length": 2.2989874013722855
           },
           {
             "visible": true,
-            "length": 2.2994193796514475
+            "length": 2.7861485280810703
           }
         ],
-        "dust": 109,
-        "sparks": 90,
+        "dust": 111,
+        "sparks": 95,
         "streaks": true,
         "rotation": 0.8
       }

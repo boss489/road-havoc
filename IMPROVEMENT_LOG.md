@@ -31,3 +31,20 @@ Keep the existing quarter-view camera, painted 2D cars/scenery, settings, items,
 - Production build passes. No profile or wire-format changes.
 
 **Next:** Examine drift feedback at low frame rates, followed by renderer startup warnings.
+
+## Cycle 02 — readable, continuous drift feedback
+
+**Problem:** Tire marks and smoke are emitted every third rendered frame. Lower frame rates leave disconnected dashes and less tire smoke despite the same maneuver.
+
+**Scope:** `RoadScene.drawCar`, per-car render state, restart clearing, bounded instanced marks/particles; live Chrome drift/reward checks at 30 and 60 fps. Physics, rewards and camera settings stay unchanged.
+
+**Change:** Each pair of tire marks connects the previous and current rear-wheel positions with a darker, bounded instanced segment. Smoke/sparks use elapsed time, with a lower emission budget for LOW quality and opponents. Airborne/non-drifting states clear the trail anchor; long position jumps cannot draw a stripe across the map.
+
+**Verified:** `tests/drift-review.mjs` uses native W/D/Space through the same park corner, limiting only the render callback; the normal live 120 Hz physics loop still drives the car.
+
+- Same maneuver at 30 / 60 fps: maximum separation between tire marks **0.915 / 0.408 → 0.020 / 0.020 world units** (the new 0.02 is intentional segment overlap). Paired screenshots inspected in `artifacts/improvements/cycle-02/`.
+- Peak smoke particles **16 / 32 → 47 / 46**; rendering remains **153 draw calls** in both views. The existing 1,200-mark and 400-particle caps remain in place.
+- Drift charge remains **0.74144** at both rates; release still earns the mini boost and nitro reward. Airborne/teleport trail checks pass.
+- 28 unit checks and production build pass. Native desktop Shift and mobile touch nitro checks pass, including item boost, brake cancellation, flame/dust/spark effects and retained camera settings (`artifacts/painted-nitro/`). No browser errors.
+
+**Next:** Inspect paired screenshots, verify continuous wheel trails and release reward, then resolve startup texture/shadow warnings.
