@@ -1,0 +1,33 @@
+# ROAD HAVOC — autonomous improvement review
+
+Baseline: `afa12cc` · 2026-12-24 · maximum 10 cycles.
+
+Keep the existing quarter-view camera, painted 2D cars/scenery, settings, items, AI and online play. Use Chrome DevTools for inspection and installed Chrome with native Playwright keyboard/touch input for repeatable driving. Fixtures set the starting location only; live browser frames advance the driving checks.
+
+## Initial inspection
+
+- Production build succeeds; all 26 existing unit tests pass.
+- Actual Chrome driving exposes a car crossing through a guardrail: collision waits until the **center** is outside the rendered barrier and ignores the rotated body footprint.
+- Console inspection also finds a deprecated shadow mode and repeated empty-texture warnings. Investigate after collision handling.
+- Drift marks are emitted by frame count; inspect consistency at different frame rates after the driving fix.
+
+## Cycle 01 — guardrail contact
+
+**Problem:** A visible rail cuts through the vehicle; angled and boosted approaches continue outside the road. The old center-distance boundary also does not describe the actual opening into the shortcut.
+
+**Scope:** Shared physical/rendered guardrail segments, fixed-body contact resolution, race integration; focused contact tests, live driving screenshots and existing AI/jump regressions. No saved profile or network message schema changes.
+
+**Before:** See `artifacts/improvements/cycle-01/before/`. `tests/driving-review.mjs` drives the same 45° approach at 450 and 850 physics units/sec using native W, then checks steering release, braking, pause and restart.
+
+**Change:** Rendering and physics now share 220 finite rail segments, including shortcut openings. Rotated vehicle rectangles resolve against the actual rails after car-to-car collisions, retaining tangential momentum. Collision sparks originate at the contact edge.
+
+**Verified:**
+
+- Installed Chrome, native W/D/S/Escape and restart: pass. Same section, 45° angle and fixed camera, initial speeds 450 / 850. Peak penetration **61.24 / 64.02 → -0.07 / -0.10** physics units (negative means separation). Before/after contact screenshots were visually inspected: the car stays on the road side of the rail.
+- Render calls at those views remain **95 / 99**. No browser errors; two pre-existing renderer warnings remain for cycle 03.
+- 28 unit tests pass, including all eight cars at three approach angles, glancing momentum, finite endpoints and airborne clearance. Existing AI pace thresholds remain unchanged and pass.
+- 10 seeded races, 100 cars, all finish three laps; **zero stuck recoveries**. Combat wreck respawns remain part of the existing rules. Results: `artifacts/simulation.json`.
+- Real browser ramp takeoff/landing passes: peak scale **1.38×**, ground scale returns to **1.00×**, both jump events occur. Results: `artifacts/jump/`.
+- Production build passes. No profile or wire-format changes.
+
+**Next:** Examine drift feedback at low frame rates, followed by renderer startup warnings.

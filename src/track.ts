@@ -1,6 +1,7 @@
 import { angleDelta, clamp } from './data.ts';
 export interface Point { x: number; y: number }
 export interface Sample extends Point { s: number; heading: number; curvature: number; width: number }
+export interface Barrier extends Point { heading:number; length:number; width:number }
 export const WORLD = { width: 6200, height: 5800 };
 // Original clockwise coastal circuit: promenade, S bends, park, docks, hairpin and skyline straight.
 export const CONTROL_POINTS: Point[] = [
@@ -17,6 +18,7 @@ function catmull(p0:Point,p1:Point,p2:Point,p3:Point,t:number):Point {
 export class Track {
   samples: Sample[]=[]; length=0; gates=16;
   shortcut: Sample[]=[]; shortcutStart=0; shortcutEnd=0;
+  barriers:Barrier[]=[];
   constructor() {
     const n=CONTROL_POINTS.length;
     for(let i=0;i<n;i++) for(let j=0;j<48;j++) {
@@ -37,6 +39,13 @@ export class Track {
     this.shortcutStart=this.samples[10*48].s; this.shortcutEnd=this.samples[12*48].s;
     const a=this.at(this.shortcutStart), b=this.at(this.shortcutEnd);
     for(let i=0;i<=60;i++) this.shortcut.push({x:lerp(a.x,b.x,i/60),y:lerp(a.y,b.y,i/60),s:lerp(a.s,b.s,i/60),heading:Math.atan2(b.y-a.y,b.x-a.x),curvature:0,width:125});
+    // Rendering and collisions use the same rails, including the open shortcut mouths.
+    for(let i=0;i<this.samples.length;i+=9)for(const side of [-1,1]){
+      const a=this.samples[i],b=this.samples[(i+1)%this.samples.length],end=this.samples[(i+9)%this.samples.length],edge=((a.width+b.width)/4+29)*side;
+      const ax=a.x-Math.sin(a.heading)*edge,ay=a.y+Math.cos(a.heading)*edge,bx=end.x-Math.sin(end.heading)*edge,by=end.y+Math.cos(end.heading)*edge;
+      if(this.shortcut.some(p=>Math.hypot(p.x-ax,p.y-ay)<72))continue;
+      this.barriers.push({x:(ax+bx)/2,y:(ay+by)/2,heading:Math.atan2(by-ay,bx-ax),length:Math.hypot(bx-ax,by-ay),width:5.6});
+    }
   }
   at(s:number):Sample {
     s=(s%this.length+this.length)%this.length;

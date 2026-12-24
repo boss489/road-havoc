@@ -74,7 +74,7 @@ export function buildWorld(scene:THREE.Scene){
   const gravelTexture=canvasTexture(512,512,c=>{c.fillStyle='#b7aa8b';c.fillRect(0,0,512,512);for(let i=0;i<14000;i++){c.fillStyle=i%2?'#ede0bd80':'#615e4c60';const size=1+random()*5;c.fillRect(random()*512,random()*512,size,size*.7);}});gravelTexture.wrapS=gravelTexture.wrapT=THREE.RepeatWrapping;gravelTexture.anisotropy=16;
   const gravel=new THREE.MeshBasicMaterial({map:gravelTexture,side:THREE.DoubleSide,toneMapped:false});const lineMat=new THREE.MeshStandardMaterial({color:'#fff5da',roughness:.85,side:THREE.DoubleSide});
   const points=[...track.samples,track.samples[0]];
-  // Width varies with the physics track; visual barriers sit beyond its collision edge.
+  // Curbs follow the varying road width; barriers share their geometry with physics.
   for(let i=0;i<points.length-1;i++){
     const a=points[i],b=points[i+1],mid=(a.width+b.width)/2;
     if(i===0||i%12===0){const slice=points.slice(i,Math.min(points.length,i+13));if(slice.length<2)continue;const width=slice.reduce((s,p)=>s+p.width,0)/slice.length;scene.add(ribbon(slice,0,width+54,.0,gravel));scene.add(ribbon(slice,0,width,.025,roadMat));for(const side of [-1,1])scene.add(ribbon(slice,side*(width/2-5),2,.032,lineMat));}
@@ -82,10 +82,11 @@ export function buildWorld(scene:THREE.Scene){
     for(const side of [-1,1]){
       const d=mid/2+7,x=(a.x-Math.sin(a.heading)*d*side)*UNIT,z=(a.y+Math.cos(a.heading)*d*side)*UNIT;
       const curb=ribbon(points.slice(i,Math.min(points.length,i+4)),side*d,14,.07,new THREE.MeshBasicMaterial({color:Math.floor(i/3)%2?'#f0e6c9':'#df6751'}));group(x,z).add(curb);
-      if(i%9===0){const edge=(mid/2+29)*side,bx=(a.x-Math.sin(a.heading)*edge)*UNIT,bz=(a.y+Math.cos(a.heading)*edge)*UNIT,next=points[Math.min(i+9,points.length-1)],ex=(next.x-Math.sin(next.heading)*edge)*UNIT,ez=(next.y+Math.cos(next.heading)*edge)*UNIT;
-        if(track.shortcut.some(p=>Math.hypot(p.x*UNIT-bx,p.y*UNIT-bz)<1.8))continue;const cx=(bx+ex)/2,cz=(bz+ez)/2,len=Math.hypot(ex-bx,ez-bz),yaw=-Math.atan2(ez-bz,ex-bx);box(group(cx,cz),'#315d63',cx,.36,cz,len,.38,.12,yaw);box(group(cx,cz),'#bdcdc0',cx,.58,cz,len,.055,.14,yaw);cylinder(group(bx,bz),'#718882',bx,.29,bz,.055,.6);}
-
     }
+  }
+  for(const rail of track.barriers){
+    const x=rail.x*UNIT,z=rail.y*UNIT,len=rail.length*UNIT,bx=x-Math.cos(rail.heading)*len/2,bz=z-Math.sin(rail.heading)*len/2;
+    box(group(x,z),'#315d63',x,.36,z,len,.38,.12,-rail.heading);box(group(x,z),'#bdcdc0',x,.58,z,len,.055,rail.width*UNIT,-rail.heading);cylinder(group(bx,bz),'#718882',bx,.29,bz,.055,.6);
   }
   scene.add(ribbon(track.shortcut,0,150,.04,gravel));scene.add(ribbon(track.shortcut,0,125,.06,roadMat));
   // Real inclined deck: the car leaves the yellow lip at the physics takeoff point.

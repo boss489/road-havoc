@@ -1,5 +1,5 @@
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
-import { createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
+import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { track } from './track.ts';
 export interface Racer { id:number; name:string; body:Body; input:Input; personality:Personality; s:number; previousS:number; progress:number; gate:number; lap:number; lastLap:number; laps:number[]; finished:number; hint:number; item:Item|null; itemCooldown:number; destroyed:number; recovery:number; lane:number; shortcut:boolean; kills:number; respawns:number; hits:number; nearMisses:number; boosts:number; wasBoosting:boolean; topSpeed:number; airTime:number; slip:number; nearestDistance:number;recoveries:number;wrecks:number;errorTime:number }
 export interface RaceEvent { type:'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; text?:string; item?:Item }
@@ -115,11 +115,6 @@ export class Race {
       if(prevZ>0&&b.z===0)this.emit('jump',r,1,'CLEAN LANDING');
       if(b.boosting&&!r.wasBoosting){r.boosts++;this.emit('boost',r);}r.wasBoosting=b.boosting;
       r.topSpeed=Math.max(r.topSpeed,Math.hypot(b.vx,b.vy));if(b.z>0)r.airTime+=dt;
-      if(near.distance>near.width*.5+45&&b.z<1){
-        const nx=(b.x-near.x)/Math.max(1,near.distance),ny=(b.y-near.y)/Math.max(1,near.distance),out=b.vx*nx+b.vy*ny;
-        b.x-=nx*Math.min(near.distance-near.width*.5-45,10);b.y-=ny*Math.min(near.distance-near.width*.5-45,10);
-        if(out>0){b.vx-=nx*out*1.15;b.vy-=ny*out*1.15;if(out>45&&b.wallCooldown===0){damage(b,out*.055);r.hits++;this.emit('collision',r,out);b.wallCooldown=.6;b.driftCharge=0;}}
-      }
       if(this.tick%4===0)this.progress(r,near.s,near.distance,near.width);
       if(r.input.item){this.useItem(r);r.input.item=false;}
       for(const pickup of this.pickups){
@@ -134,7 +129,7 @@ export class Race {
       if(r.recovery>7){r.recoveries++;this.reset(r);}
       if(this.tick%12===0)this.slipstream(r,dt*12);
     }
-    this.collisions();this.updateWeapons(dt);
+    this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
     const direction=track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
     if(!this.result&&this.player.finished)this.finish();
@@ -150,6 +145,21 @@ export class Race {
     }
     // Progress may never count a missed checkpoint as a completed lap.
     r.progress=Math.min(r.progress,r.gate*spacing+149);
+  }
+  wallCollisions(r:Racer){
+    const b=r.body;
+    for(const rail of track.barriers){
+      const hit=barrierContact(b,rail);if(!hit)continue;
+      const {nx,ny,depth}=hit,out=b.vx*nx+b.vy*ny;
+      b.x-=nx*(depth+.1);b.y-=ny*(depth+.1);
+      if(out>0){
+        b.vx-=nx*out*1.15;b.vy-=ny*out*1.15;
+        if(out>45&&b.wallCooldown===0){
+          const extent=(Math.abs(Math.cos(b.heading)*nx+Math.sin(b.heading)*ny)*b.spec.length+Math.abs(-Math.sin(b.heading)*nx+Math.cos(b.heading)*ny)*b.spec.width)/2;
+          damage(b,out*.055);r.hits++;this.emit('collision',r,out,undefined,b.x+nx*extent,b.y+ny*extent);b.wallCooldown=.6;b.driftCharge=0;
+        }
+      }
+    }
   }
   collisions(){
     const cells=new Map<string,Racer[]>();

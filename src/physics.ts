@@ -1,4 +1,5 @@
 import { angleDelta, clamp, type CarSpec, type Upgrades } from './data.ts';
+import type { Barrier } from './track.ts';
 export interface Input { steer:number; throttle:number; brake:boolean; drift:boolean; boost:boolean; item:boolean }
 export const neutralInput = ():Input => ({steer:0,throttle:0,brake:false,drift:false,boost:false,item:false});
 export interface Body {
@@ -72,6 +73,20 @@ export function damage(b:Body,amount:number) {
   b.hp=Math.max(0,b.hp-actual);return actual;
 }
 export interface Contact { nx:number; ny:number; depth:number }
+export function barrierContact(b:Body,rail:Barrier):Contact|null {
+  const dx=rail.x-b.x,dy=rail.y-b.y;
+  if(b.z>=1||dx*dx+dy*dy>(rail.length/2+(b.spec.length+b.spec.width)/2+rail.width)**2)return null;
+  const fx=Math.cos(b.heading),fy=Math.sin(b.heading),tx=Math.cos(rail.heading),ty=Math.sin(rail.heading);
+  let depth=Infinity,nx=0,ny=0;
+  for(const [ax,ay] of [[fx,fy],[-fy,fx],[tx,ty],[-ty,tx]]){
+    const car=(Math.abs(fx*ax+fy*ay)*b.spec.length+Math.abs(-fy*ax+fx*ay)*b.spec.width)/2;
+    const wall=(Math.abs(tx*ax+ty*ay)*rail.length+Math.abs(-ty*ax+tx*ay)*rail.width)/2;
+    const d=dx*ax+dy*ay,overlap=car+wall-Math.abs(d);
+    if(overlap<=0)return null;
+    if(overlap<depth){depth=overlap;nx=ax*Math.sign(d||1);ny=ay*Math.sign(d||1);}
+  }
+  return {nx,ny,depth};
+}
 export function obbContact(a:Body,b:Body):Contact|null {
   const dx=b.x-a.x,dy=b.y-a.y;
   if(Math.abs(dx)>100||Math.abs(dy)>100||Math.abs(a.z-b.z)>25)return null;
