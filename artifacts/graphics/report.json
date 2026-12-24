@@ -3,6 +3,7 @@
     "Retina AUTO renders native 780 × 1688 pixels for a 390 × 844 mobile viewport",
     "All recorded scenery footprints clear both main track and shortcut; all three stands have at least 1.5 world units of clearance",
     "Tree canopies clear the actual container rectangles",
+    "Eight new landmark frames and small scenery use flat 2D planes; every actual rotated corner clears both driving routes",
     "168 item, collection and explosion effects release transient materials without growing GPU geometry or texture counts"
   ],
   "errors": [],
@@ -13,8 +14,8 @@
     "shadows": 2048
   },
   "scenery": {
-    "count": 373,
-    "minimumClearance": 0.6112435340199789,
+    "count": 357,
+    "minimumClearance": 0.6170626373114104,
     "grandstands": [
       {
         "kind": "grandstand",
@@ -39,14 +40,48 @@
       }
     ]
   },
+  "backgrounds": {
+    "corners": 1428,
+    "clearance": 0.617409147215632,
+    "batches": 30,
+    "landmarkFrames": 8,
+    "landmarkSources": 1,
+    "kinds": [
+      "grandstand",
+      "parked car",
+      "billboard",
+      "bunting",
+      "building",
+      "container",
+      "crane",
+      "yacht",
+      "lighthouse",
+      "beach",
+      "market",
+      "paddock",
+      "cafe",
+      "hotel",
+      "homes",
+      "fountain",
+      "garden",
+      "warehouse",
+      "container yard",
+      "tanks",
+      "lamp",
+      "flower bed",
+      "spectators",
+      "tire stack",
+      "tree"
+    ]
+  },
   "resources": {
     "before": {
-      "geometries": 182,
-      "textures": 40
+      "geometries": 348,
+      "textures": 43
     },
     "after": {
-      "geometries": 182,
-      "textures": 40
+      "geometries": 348,
+      "textures": 43
     },
     "active": 0
   },

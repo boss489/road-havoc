@@ -10,7 +10,7 @@ try{
   await page.evaluate(async()=>{const {CARS}=await import('/src/data.ts');await Promise.all(CARS.map(car=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>image.naturalWidth===256&&image.naturalHeight===512?resolve():reject(Error(car.id));image.onerror=reject;image.src=`/assets/cars/${car.id}.png`;})));const h=window.__havoc;h.profile.settings.shake=false;await h.start();h.race.paused=true;h.race.countdown=0;h.race.time=4;h.goto(0);const b=h.race.player.body;b.forwardSpeed=400;b.nitro=b.spec.nitro;h.scene.updateCamera(.1,1,true);});
   await page.waitForFunction(()=>window.__havoc.scene.views.every(v=>v.body.getObjectByName('painted-car').material.map.image?.complete));
   const before=await page.evaluate(()=>{const h=window.__havoc,s=h.scene;for(const r of h.race.racers)s.drawCar(r,0,1);s.onFrame(h.race,s.fps);s.renderer.render(s.world,s.camera);return {fov:s.camera.fov,nitro:h.race.player.body.nitro,rotation:h.profile.settings.rotation,cars:s.views.map(v=>({name:v.body.children[0].name,geometry:v.body.children[0].geometry.type,map:v.body.children[0].material.map.image.src})),scenery:s.world.children.filter(o=>o.name==='painted-scenery').length};});
-  assert.equal(before.scenery,8);assert(before.cars.every(c=>c.name==='painted-car'&&c.geometry==='PlaneGeometry'&&c.map.includes('/assets/cars/')));
+  assert(before.scenery>=16);assert(before.cars.every(c=>c.name==='painted-car'&&c.geometry==='PlaneGeometry'&&c.map.includes('/assets/cars/')));
   await page.screenshot({path:`${directory}/${mobile?'mobile':'desktop'}-cruise.png`});
   await page.evaluate(()=>{window.__havoc.race.paused=false;});
   let cdp;
@@ -29,6 +29,6 @@ try{
   await page.evaluate(()=>{const h=window.__havoc;h.race.paused=true;h.race.player.body.boostTime=0;h.race.player.body.boosting=false;h.scene.drawCar(h.race.player,0,1);});
   report.views.push({mobile,before,active});await context.close();
  }
- report.checks.push('Original eight car textures and all eight environment atlas frames load in the quarter-view renderer','Native desktop Shift and native mobile touch produce sustained exhaust, dust, sparks, speed lines and a smooth wider lens','Nitro item activates the same effects; braking extinguishes flames; saved camera rotation remains unchanged');assert.deepEqual(report.errors,[]);report.passed=true;
+ report.checks.push('Original eight car textures and the expanded 2D environment atlases load in the quarter-view renderer','Native desktop Shift and native mobile touch produce sustained exhaust, dust, sparks, speed lines and a smooth wider lens','Nitro item activates the same effects; braking extinguishes flames; saved camera rotation remains unchanged');assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{await writeFile(`${directory}/report.json`,JSON.stringify(report,null,2));await browser.close();}
 console.log(JSON.stringify(report,null,2));

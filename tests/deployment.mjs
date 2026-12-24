@@ -59,6 +59,7 @@ try {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   report.cachedFiles = await page.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).length);
   assert(report.cachedFiles >= 21);
+  assert(await page.evaluate(async()=>!!await caches.match(new URL('assets/environment-details.webp',location.href).href)),'New 2D scenery atlas is cached on the production origin');
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: '레이스 시작', exact: true }).tap();

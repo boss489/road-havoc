@@ -1,6 +1,6 @@
 {
   "checks": [
-    "Original eight car textures and all eight environment atlas frames load in the quarter-view renderer",
+    "Original eight car textures and the expanded 2D environment atlases load in the quarter-view renderer",
     "Native desktop Shift and native mobile touch produce sustained exhaust, dust, sparks, speed lines and a smooth wider lens",
     "Nitro item activates the same effects; braking extinguishes flames; saved camera rotation remains unchanged"
   ],
@@ -20,57 +20,57 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/rhino.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
             "map": "http://127.0.0.1:5178/assets/cars/volt.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
+            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/raptor.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/volt.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/raptor.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/bulldog.png"
+            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
           }
         ],
-        "scenery": 8
+        "scenery": 30
       },
       "active": {
-        "speed": 384.93684628027637,
-        "nitro": 79.8750000000004,
+        "speed": 386.45533775616707,
+        "nitro": 79.68333333333374,
         "fov": 44.988369099087784,
         "flames": [
           {
             "visible": true,
-            "length": 2.295271412746734
+            "length": 2.720144343186916
           },
           {
             "visible": true,
-            "length": 2.7845930504310377
+            "length": 2.593706968072605
           }
         ],
-        "dust": 108,
-        "sparks": 91,
+        "dust": 111,
+        "sparks": 86,
         "streaks": true,
         "rotation": 0.8
       }
@@ -95,40 +95,40 @@
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/volt.png"
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/viper.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/bulldog.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
-          },
-          {
-            "name": "painted-car",
-            "geometry": "PlaneGeometry",
-            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
+            "map": "http://127.0.0.1:5178/assets/cars/drift.png"
           },
           {
             "name": "painted-car",
             "geometry": "PlaneGeometry",
             "map": "http://127.0.0.1:5178/assets/cars/bulldog.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/nightfall.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/raptor.png"
+          },
+          {
+            "name": "painted-car",
+            "geometry": "PlaneGeometry",
+            "map": "http://127.0.0.1:5178/assets/cars/phantom.png"
           }
         ],
-        "scenery": 8
+        "scenery": 30
       },
       "active": {
-        "speed": 387.00467567351234,
-        "nitro": 79.68333333333374,
-        "fov": 44.98835979064417,
+        "speed": 387.6543483549827,
+        "nitro": 79.49166666666707,
+        "fov": 44.988369099087784,
         "flames": [
           {
             "visible": true,
@@ -139,8 +139,8 @@
             "length": 2.2994193796514475
           }
         ],
-        "dust": 111,
-        "sparks": 92,
+        "dust": 109,
+        "sparks": 90,
         "streaks": true,
         "rotation": 0.8
       }

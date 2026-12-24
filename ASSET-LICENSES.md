@@ -53,7 +53,30 @@ Rajdhani는 [Google Fonts 원본 저장소](https://github.com/google/fonts/tree
 
 > Edit this atlas ONLY to remove ALL white, gray, cream paper background and the broad soft ground shadows. Preserve the eight original prop illustrations and their grid arrangement exactly. Output actual clean binary transparent alpha between each isolated object and everywhere outside object silhouettes. No semitransparent white haze or partially opaque white canvas. Transparent empty padding around every object. Keep each prop surface opaque and its texture intact. This is a sprite sheet to composite directly over a dark coastal game map: no visible white or gray rectangle around any object. Eight separate props, same 4x2 grid.
 
-## 온라인 통신
+## 추가 2D 배경 소품
+
+`public/assets/source/environment-details.png`는 내장 `image_gen`으로 제작한 8종 원본입니다. `scripts/assets.mjs`가 투명 여백을 포함한 512px 프레임 8개를 `public/assets/environment-details.webp`로 무손실 내보냅니다. CLI/API 키 방식은 사용하지 않았습니다. 참고 게임의 배경이나 캐릭터 이미지를 복제·배포하지 않았으며 구성 참고 기록은 [BACKGROUND-REFERENCES.md](BACKGROUND-REFERENCES.md)에 있습니다.
+
+### 생성 프롬프트
+
+> Create a single production sprite atlas for the original racing game ROAD HAVOC: EXACTLY EIGHT separate environmental landmark clusters in a strict FOUR COLUMN by TWO ROW equal-square grid. Landscape canvas 2048x1024 or highest landscape resolution. TRUE TRANSPARENT BACKGROUND with ample transparent margins around each cell, no overlap. Crisp detailed hand-painted 2D videogame sprites, warm coastal Mediterranean palette, soft warm sunlight upper left, vivid but tasteful terracotta, teal, sage green and cream. Near orthographic OVERHEAD TOP DOWN view (camera 80 degrees above ground, minimal front wall, chiefly rooftops), NOT isometric perspective. Match premium illustrated small top-down car sprites. No text, no letters, no logos, no roads, no large square base tiles, no cast shadow outside objects. Tight dark occlusion beneath objects only. Distinct silhouettes, clear fine detail, not blurry.
+> TOP ROW left to right:
+> 1: A compact coastal residential courtyard block: three adjoining cream stucco houses with terracotta tiled roofs, skylights, small teal shutters, courtyard with tiny leafy plants and a stone path. A whole cohesive building cluster, asymmetrical footprint.
+> 2: A circular landscaped town park fountain: turquoise circular pool with stone rim, central spray seen from overhead, four curved flower beds with red yellow flowers, two wooden benches, short clipped hedges. One isolated circular park vignette.
+> 3: Race team service paddock: two white and coral racing canopy tents side by side, one raised hood mechanic work area, tool trolley, four spare racing wheels and fuel cans. No legible brands. Objects packed into one cohesive small paddock cluster.
+> 4: Beach rest area: three striped turquoise cream and orange parasols seen from above, pairs of loungers, two surfboards and a small wooden lifeguard hut. No enclosing base, no sand rectangle.
+> BOTTOM ROW left to right:
+> 5: Industrial dock utility yard: two round cylindrical white storage tanks viewed from overhead with visible top pipes, adjacent pallet stacks and rust-red shipping drums, short yellow striped service slab fitting the silhouette.
+> 6: Seaside food market: two colorful food vans with orange and teal serving awnings, three small cafe tables with pale umbrellas, tiny overhead people and bunting linking the awnings. No readable writing.
+> 7: Coastal green rock garden: three varied broadleaf trees and one pine with clearly different dark and light green canopies, weathered pale boulders, small wildflowers. No palms. No rectangular grass patch.
+> 8: Small red-and-cream coastal lighthouse viewed from overhead, circular roof and adjoining keeper's cottage with blue-gray roof, short wooden boat jetty with mooring posts. Compact cohesive silhouette, no water or rectangular ground background.
+> All eight objects fully inside their separate cells with at least 24px clear padding. Use the whole cell for each cluster. True clean alpha outside painted objects, no white or checkerboard painted canvas. This is ONE coherent eight-frame game sprite atlas, not a presentation or screenshots.
+
+### 알파 수정 프롬프트
+
+> Edit ONLY the alpha/background of this eight-frame game sprite atlas. Remove ALL pale white, cream, gray paper-like background haze, pastel halos and ground shadows between and around the eight objects. The outer empty margins and the space between every object must be truly transparent alpha 0, not semitransparent white. Make all object surfaces fully opaque alpha 255, including roofs, white tents, umbrellas and tanks. Preserve the existing detailed artwork, colors, exact 4 columns by 2 rows layout and each object size. Do not add or remove any object. Clean crisp cutout silhouettes, genuine transparent background. No checkerboard pixels.
+
+## 온라인 통신 라이선스
 
 - PeerJS 1.5.5: MIT, https://github.com/peers/peerjs. 의존 패키지의 라이선스 고지는 `public/peerjs-licenses.txt`로 배포합니다.
 - PeerServer Cloud는 연결 설정에만 사용하며 게임 상태는 WebRTC 참가자 사이에서 전송합니다. 운영 조건과 네트워크 제한: https://peerjs.com/server/cloud 및 https://peerjs.com/client/faq.

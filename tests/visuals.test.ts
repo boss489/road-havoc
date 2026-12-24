@@ -1,10 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import sharp from 'sharp';
 import { grandstandSites, roadClearance } from '../src/world.ts';
 import { track } from '../src/track.ts';
 import { ITEMS } from '../src/data.ts';
 import { createItemModel, createItemEffect } from '../src/item-visuals.ts';
+
+test('The eight coastal landmark frames retain detail and transparent padding',async()=>{
+  const {data,info}=await sharp('public/assets/environment-details.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  assert.equal(info.width,4096);assert.equal(info.height,512);
+  for(let frame=0;frame<8;frame++){
+    let opaque=0;
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+      const alpha=data[(y*info.width+frame*512+x)*4+3];
+      if(x<8||x>=504||y<8||y>=504)assert.equal(alpha,0,'Padding prevents neighboring sprites bleeding through mipmaps');
+      if(alpha>240)opaque++;
+    }
+    assert(opaque>512*512*.25,'Each landmark contains a substantial opaque illustration');
+  }
+});
 
 test('All grandstand corners stay behind the verge, including nearby shortcut lanes',()=>{
   assert.equal(grandstandSites.length,3);

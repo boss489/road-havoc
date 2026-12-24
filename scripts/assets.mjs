@@ -17,3 +17,11 @@ console.log('Eight car sprites + atlas + garage + PWA icons exported',meta.width
 const environment='public/assets/source/environment-clean.png',e=await sharp(environment).metadata(),ew=Math.floor(e.width/4),eh=Math.floor(e.height/2),props=[];
 for(let i=0;i<8;i++){const cell=await sharp(environment).extract({left:i%4*ew,top:Math.floor(i/4)*eh,width:ew,height:eh}).png().toBuffer();const prop=await sharp(cell).trim({threshold:20}).resize(256,256,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();props.push({input:prop,left:i*256,top:0});}
 await sharp({create:{width:2048,height:256,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(props).png().toFile('public/assets/environment.png');
+const details='public/assets/source/environment-details.png',d=await sharp(details).metadata(),dw=Math.floor(d.width/4),dh=Math.floor(d.height/2),landmarks=[];
+for(let i=0;i<8;i++){
+  const cell=await sharp(details).extract({left:i%4*dw,top:Math.floor(i/4)*dh,width:dw,height:dh}).png().toBuffer();
+  const sprite=await sharp(cell).trim({threshold:20}).resize(496,496,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:8,bottom:8,left:8,right:8,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+  landmarks.push({input:sprite,left:i*512,top:0});
+}
+await sharp({create:{width:4096,height:512,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(landmarks).webp({lossless:true,effort:6}).toFile('public/assets/environment-details.webp');
+console.log('Eight coastal 2D landmarks exported');
