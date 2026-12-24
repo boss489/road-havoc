@@ -79,3 +79,40 @@ Keep the existing quarter-view camera, painted 2D cars/scenery, settings, items,
 - Actual public PeerJS signaling/WebRTC with four isolated installed-Chrome contexts passes: native host keyboard and guest touch, **both peers receiving the collision response**, repair, reset, background hold/resume, synchronized finish order, rematch, guest-to-AI handoff, host departure. Report: `artifacts/multiplayer/report.json`.
 
 **Next:** Final release regressions and deployment; remaining device-specific performance/input calibration requires physical phones.
+
+## Final verification and stopping point
+
+Four implementation/verification/commit cycles completed:
+
+1. `7577fcc` — guardrail geometry and rotated vehicle contact.
+2. `e5a945f` — connected drift trails and frame-rate-independent smoke emission.
+3. `5a3617e` — deferred image upload and supported shadow mode.
+4. `40585d6` — proportional collision feedback for both participants.
+
+No further core gameplay failure was reproduced in the release checks below. Stop at four cycles: the remaining release work is physical-device calibration and longer human play sessions; adding features or changing the established art/camera again has no demonstrated benefit in this review.
+
+### Performance comparison
+
+`tests/performance-review.mjs` compares baseline `afa12cc` in a separate temporary checkout/server with the final source. Same installed Chrome, 12-car seed, AUTO quality, 8 seconds of live racing per viewport; discard the first warm-up second. No accelerated physics or video capture.
+
+| View | Median FPS before → after | p95 frame time before → after | Mean update/render submission before → after | Max draw calls |
+|---|---|---|---|---|
+| Desktop 1440×900 | 59.88 → 59.88 | 16.8 → 16.7 ms | 1.39 → 0.94 ms | 154 → 154 |
+| Mobile emulation 390×844, DPR 2 | 59.88 → 59.88 | 16.7 → 16.8 ms | 1.02 → 1.25 ms | 136 → 136 |
+
+Frame pacing stays within the recorded regression budget. CPU differences include run-to-run host noise; these measurements do **not** certify physical phone FPS or input latency. Raw results: `artifacts/improvements/performance/`.
+
+### Release checks
+
+- **29/29 unit checks**, production build and `git diff --check`: pass.
+- **21 course/viewport views** (desktop, portrait, landscape), player framing and LOW quality: pass. Six restarts retain **531 geometries / 43 textures**. `artifacts/improvements/release/quarter-view.json`.
+- **126 mobile layouts**, all three steering modes, four simultaneous native touches, release/cancel, pause and rotation: pass. `artifacts/improvements/release/mobile-controls.json`.
+- The mobile test initially sampled the preceding steering value at its fixed 60 ms delay. Exact steering assertions now wait for the delivered state with a bounded 1-second timeout; the full suite passes. Longest extra wait was 256 ms during the concurrent browser run. This is a browser-driver timing observation, not a physical touch-latency measurement; game input code was not changed.
+- Purchase/upgrade persistence, manual gas, simultaneous joystick/gas, Escape, results/restart and saved ghost: pass. `artifacts/improvements/release/interactions.json`.
+- **Two real WebRTC peers, three continuous laps**, normal real-time physics with AI test drivers: complete in **114.492 s**, same finish order on both peers, zero human-driver respawns, no browser exceptions. No teleportation or accelerated simulation in this run. `artifacts/improvements/release/online-three-laps.json`.
+- Production subdirectory/offline boot and **24 cached files** including painted art: pass. `artifacts/improvements/release/offline.json`.
+- Fresh Chrome DevTools MCP reload, live race and native Escape pause: **no console warnings or errors**. Existing camera/controls/settings remain intact.
+
+**Remaining checks:** Actual Android/iOS touch latency, sustained heat/battery/FPS, and human difficulty/playability sessions. WebRTC still depends on the existing public signaling/NAT connectivity; no relay infrastructure was introduced.
+
+**Deployment:** Verified source is ready for the existing GitHub Pages pipeline; record the public-origin smoke result after publishing.

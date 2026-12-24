@@ -1,0 +1,14 @@
+{
+  "browser": "161.0.8219.4",
+  "path": "/road-havoc/",
+  "offlineReload": true,
+  "offlineRaceBoot": true,
+  "productionDebugHooks": false,
+  "caches": [
+    {
+      "key": "road-havoc-33b653a01c8a",
+      "files": 24
+    }
+  ],
+  "errors": []
+}

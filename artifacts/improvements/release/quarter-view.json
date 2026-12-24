@@ -1,0 +1,276 @@
+{
+  "sections": [
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0,
+      "position": [
+        -0.07134150623439268,
+        -0.23056275535781337,
+        0.993505388207287
+      ],
+      "calls": 127,
+      "triangles": 14933
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.18,
+      "position": [
+        -0.07134150623439206,
+        -0.23056275535781684,
+        0.9935053882072871
+      ],
+      "calls": 127,
+      "triangles": 21135
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.33,
+      "position": [
+        -0.07134150623439257,
+        -0.23056275535781628,
+        0.993505388207287
+      ],
+      "calls": 145,
+      "triangles": 18735
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.46,
+      "position": [
+        -0.07134150623439223,
+        -0.23056275535781628,
+        0.993505388207287
+      ],
+      "calls": 117,
+      "triangles": 17193
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.62,
+      "position": [
+        -0.07134150623439248,
+        -0.23056275535781487,
+        0.9935053882072871
+      ],
+      "calls": 190,
+      "triangles": 31511
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.76,
+      "position": [
+        -0.0713415062343907,
+        -0.23056275535781648,
+        0.9935053882072871
+      ],
+      "calls": 138,
+      "triangles": 24745
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "fraction": 0.9,
+      "position": [
+        -0.07134150623439253,
+        -0.2305627553578209,
+        0.9935053882072871
+      ],
+      "calls": 135,
+      "triangles": 24119
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0,
+      "position": [
+        -0.21587929781192347,
+        -0.20055048534761036,
+        0.9927712310626737
+      ],
+      "calls": 104,
+      "triangles": 14171
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.18,
+      "position": [
+        -0.21587929781192958,
+        -0.20055048534761039,
+        0.9927712310626737
+      ],
+      "calls": 79,
+      "triangles": 11791
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.33,
+      "position": [
+        -0.2158792978119217,
+        -0.2005504853476103,
+        0.9927712310626737
+      ],
+      "calls": 120,
+      "triangles": 17525
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.46,
+      "position": [
+        -0.21587929781192525,
+        -0.20055048534761197,
+        0.9927712310626737
+      ],
+      "calls": 88,
+      "triangles": 15263
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.62,
+      "position": [
+        -0.21587929781192433,
+        -0.20055048534761036,
+        0.9927712310626736
+      ],
+      "calls": 107,
+      "triangles": 18826
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.76,
+      "position": [
+        -0.21587929781192783,
+        -0.20055048534760875,
+        0.9927712310626737
+      ],
+      "calls": 89,
+      "triangles": 16613
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "fraction": 0.9,
+      "position": [
+        -0.215879297811921,
+        -0.2005504853476105,
+        0.9927712310626736
+      ],
+      "calls": 77,
+      "triangles": 13595
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0,
+      "position": [
+        -3.8281468227152714e-16,
+        0.0046583938966800595,
+        0.9925399900215003
+      ],
+      "calls": 123,
+      "triangles": 15285
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.18,
+      "position": [
+        0,
+        0.004658393896679645,
+        0.9925399900215002
+      ],
+      "calls": 111,
+      "triangles": 14229
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.33,
+      "position": [
+        2.8711101170364537e-16,
+        0.004658393896678402,
+        0.9925399900215001
+      ],
+      "calls": 131,
+      "triangles": 18255
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.46,
+      "position": [
+        0,
+        0.0046583938966784,
+        0.9925399900215002
+      ],
+      "calls": 123,
+      "triangles": 17337
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.62,
+      "position": [
+        -7.656293645430542e-16,
+        0.004658393896680059,
+        0.9925399900215002
+      ],
+      "calls": 172,
+      "triangles": 29729
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.76,
+      "position": [
+        1.5312587290861102e-15,
+        0.004658393896681721,
+        0.9925399900215003
+      ],
+      "calls": 141,
+      "triangles": 26159
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "fraction": 0.9,
+      "position": [
+        -7.656293645430538e-16,
+        0.004658393896678399,
+        0.9925399900215003
+      ],
+      "calls": 148,
+      "triangles": 24321
+    }
+  ],
+  "checks": [
+    "Paused viewport resize redraws the 3D scene",
+    "21 section/viewport renders: player framing, finite projection, bounded draw calls",
+    "Six race restarts release old meshes and textures",
+    "LOW reduces resolution and disables shadow rendering"
+  ],
+  "errors": [],
+  "restart": {
+    "before": {
+      "geometries": 531,
+      "textures": 43
+    },
+    "after": {
+      "geometries": 531,
+      "textures": 43
+    },
+    "cars": 8,
+    "pickups": 15
+  },
+  "passed": true
+}

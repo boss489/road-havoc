@@ -1,0 +1,26 @@
+{
+  "url": "http://127.0.0.1:5178",
+  "phase": "after",
+  "runs": [
+    {
+      "mobile": false,
+      "frames": 421,
+      "medianFps": 59.88023952095874,
+      "p95FrameMs": 16.700000000000728,
+      "meanUpdateMs": 0.9427553437951058,
+      "p95UpdateMs": 1.199999988079071,
+      "maximumCalls": 154
+    },
+    {
+      "mobile": true,
+      "frames": 417,
+      "medianFps": 59.880239520962,
+      "p95FrameMs": 16.799999999999272,
+      "meanUpdateMs": 1.2539568341893257,
+      "p95UpdateMs": 2.199999988079071,
+      "maximumCalls": 136
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

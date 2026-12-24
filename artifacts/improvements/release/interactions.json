@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Mobile championship navigation is accessible",
+    "Purchase changes ownership, selection and credits",
+    "Engine upgrade affects the selected car physics; manual throttle remains stopped",
+    "Joystick and manual throttle accept simultaneous touch streams",
+    "Escape pauses and resumes",
+    "Saved time trial ghost loads and renders in the next race",
+    "Vehicle and tuning survive reload"
+  ],
+  "errors": []
+}

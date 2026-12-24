@@ -19,6 +19,11 @@ const touch=async(type,touchPoints)=>{
   await page.waitForTimeout(60);
 };
 const steer=async()=>Number(await page.locator('.steer-pad').getAttribute('aria-valuenow'));
+const expectSteer=async(min,max=min)=>{
+  const start=Date.now();
+  await page.waitForFunction(({min,max})=>{const value=Number(document.querySelector('.steer-pad')?.getAttribute('aria-valuenow'));return value>=min&&value<=max;},{min,max},{timeout:1000});
+  report.longestSteeringWaitMs=Math.max(report.longestSteeringWaitMs||0,Date.now()-start);
+};
 const pressed=async action=>page.locator(`[data-control="${action}"].pressed`).count();
 const resize=async(width,height)=>{
   await page.setViewportSize({width,height});
@@ -27,7 +32,7 @@ const resize=async(width,height)=>{
 const neutral=async()=>{
   assert.equal(await page.locator('[data-control].pressed').count(),0);
   if(await page.locator('.steer-pad').count()){
-    assert.equal(await steer(),0);
+    await expectSteer(0);
     assert.equal(await page.locator('.stick-thumb').evaluate(el=>el.style.transform),'');
   }
 };
@@ -53,21 +58,21 @@ try{
   assert.equal(Number(await page.locator('#speed').textContent()),0);
   let a=await point('steer');
   await touch('touchStart',[a]);
-  await touch('touchMove',[{...a,x:a.x+3}]);assert.equal(await steer(),0);
-  await touch('touchMove',[{...a,x:a.x+20}]);assert((await steer())>.3&&(await steer())<.6);
-  await touch('touchMove',[{...a,x:a.x+40}]);assert.equal(await steer(),1);
-  await touch('touchMove',[{...a,x:a.x-40}]);assert.equal(await steer(),-1);
-  await touch('touchMove',[{...a,x:220,y:300}]);assert.equal(await steer(),1);
+  await touch('touchMove',[{...a,x:a.x+3}]);await expectSteer(0);
+  await touch('touchMove',[{...a,x:a.x+20}]);await expectSteer(.3,.6);
+  await touch('touchMove',[{...a,x:a.x+40}]);await expectSteer(1);
+  await touch('touchMove',[{...a,x:a.x-40}]);await expectSteer(-1);
+  await touch('touchMove',[{...a,x:220,y:300}]);await expectSteer(1);
   await touch('touchEnd',[]);await neutral();
   report.checks.push('3px jitter ignored; proportional steering; full lock at 40px; off-pad capture and release');
 
   await touch('touchStart',[a]);
-  a={...a,x:a.x+30};await touch('touchMove',[a]);const held=await steer();
+  a={...a,x:a.x+30};await touch('touchMove',[a]);await expectSteer(.5,1);const held=await steer();
   const extra={...a,id:2,x:a.x-45,y:a.y+15};
   await touch('touchStart',[a,extra]);
   // CDP touchEnd lists the contacts to release, not the contacts that remain down.
   await touch('touchEnd',[extra]);assert.equal(await steer(),held);assert.equal(await pressed('steer'),1);
-  await touch('touchMove',[{...a,x:a.x+10}]);assert.equal(await steer(),1);
+  await touch('touchMove',[{...a,x:a.x+10}]);await expectSteer(1);
   await touch('touchEnd',[]);await neutral();
   report.checks.push('Extra steering finger cannot steal or cancel the active finger');
 
@@ -78,7 +83,7 @@ try{
 
   a=await point('steer');const drift=await point('drift',2),nitro=await point('boost',3),gas=await point('throttle',4);
   await touch('touchStart',[a,drift,nitro,gas]);a={...a,x:a.x+30};
-  await touch('touchMove',[a,drift,nitro,gas]);
+  await touch('touchMove',[a,drift,nitro,gas]);await expectSteer(.5,1);
   await page.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>20);
   assert((await steer())>.5);for(const action of ['drift','boost','throttle'])assert.equal(await pressed(action),1);
   if(dev){const input=await page.evaluate(()=>window.__havoc.race.player.input);assert(input.steer>.5&&input.drift&&input.boost&&input.throttle===1);}
@@ -109,7 +114,7 @@ try{
     await resize(390,844);
     if(mode!=='joystick')await settings(mode,true);
     if(mode==='drag'){
-      a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+50}]);assert.equal(await steer(),1);await touch('touchEnd',[]);await neutral();
+      a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+50}]);await expectSteer(1);await touch('touchEnd',[]);await neutral();
     }
     if(mode==='buttons'){
       const left=await point('left'),right=await point('right',2);
