@@ -115,4 +115,8 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 
 **Remaining checks:** Actual Android/iOS touch latency, sustained heat/battery/FPS, and human difficulty/playability sessions. WebRTC still depends on the existing public signaling/NAT connectivity; no relay infrastructure was introduced.
 
-**Deployment:** Verified source is ready for the existing GitHub Pages pipeline; record the public-origin smoke result after publishing.
+**Deployment:** Source `422d238` published successfully through [GitHub Pages run 51480728522](https://github.com/boss489/road-havoc/actions/runs/51480728522). Public URL: https://boss489.github.io/road-havoc/.
+
+- Public browser smoke passes at 390×844, DPR 2: eight cars, saved upgrade persistence, native mobile nitro **287 km/h**, 780×1688 canvas, pause/resume and offline reload/play. **24 cache files**, no script exceptions or failed HTTP responses. `artifacts/improvements/release/production.json` and `production-mobile.png`.
+- Chrome DevTools MCP separately confirms live bundle `index-w1OOTqZ7.js`, no development hooks, actual mobile race/native Escape pause, and **no console warnings/errors**.
+- The final deployment receipt commit changes documentation/test evidence only; it skips a redundant build of the identical published game.

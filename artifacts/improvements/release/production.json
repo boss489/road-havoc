@@ -1,0 +1,22 @@
+{
+  "url": "https://boss489.github.io/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": "390x844",
+  "checks": [
+    "Public HTTPS home, mobile layout and production build",
+    "Eight car models and IndexedDB upgrade persistence on public origin",
+    "Original 256 × 512 painted car art and native mobile nitro input with visible speed lines",
+    "Native DPR 2 rendering, live race above 100 km/h, pause and resume",
+    "Public-origin offline reload and playable race"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "speedKmh": 110,
+  "canvas": {
+    "width": 780,
+    "height": 1688
+  },
+  "nitroSpeedKmh": 287,
+  "cachedFiles": 24,
+  "passed": true
+}
