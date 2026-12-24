@@ -50,15 +50,17 @@ export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:n
   if(usingNitro)b.nitro=Math.max(0,b.nitro-dt*23/(1+b.upgrades.turbo*.025));
   else if(b.spec.id==='volt')refillNitro(b,dt*1.7);
   if(usingNitro&&b.spec.id==='nightfall')b.shieldTime=Math.max(b.shieldTime,.12);
-  const maxSpeed=b.spec.speed*(b.boosting?1.4:1);
-  const engine=b.spec.acceleration*throttle*Math.max(0,1-Math.max(0,forward-maxSpeed*.8)/(maxSpeed*.32))*(b.boosting?1.85:1)*(b.disrupted>0?.4:1);
+  const powerBoost=throttle>0&&(usingNitro||b.boostTime>0);
+  const maxSpeed=b.spec.speed*(powerBoost?1.62:b.boosting?1.4:1);
+  const engine=b.spec.acceleration*throttle*Math.max(0,1-Math.max(0,forward-maxSpeed*.8)/(maxSpeed*.32))*(powerBoost?2.8:b.boosting?1.85:1)*(b.disrupted>0?.4:1);
   const drag=forward*Math.abs(forward)*.00023+forward*.026;
   const rolling=(surface<.8?(b.spec.id==='raptor'?18:70):5)*Math.sign(forward);
   b.acceleration=engine-drag-rolling-(input.brake?(370+b.upgrades.brakes*22)*Math.sign(forward):0);
   const previousForward=forward;forward+=b.acceleration*dt;
   if(throttle===0&&forward*previousForward<=0)forward=0;
   if(b.drifting)forward+=Math.min(65,Math.abs(lateral)*.4)*dt;
-  forward=clamp(forward,-50,maxSpeed*1.09);
+  // Releasing nitro sheds overspeed through drag/brakes, without snapping to the cruise cap.
+  forward=clamp(forward,-50,b.spec.speed*1.62*1.09);
   b.forwardSpeed=forward;b.lateralSpeed=lateral;
   b.vx=fx*forward+rx*lateral;b.vy=fy*forward+ry*lateral;
   b.x+=b.vx*dt;b.y+=b.vy*dt;

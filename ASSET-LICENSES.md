@@ -5,13 +5,13 @@
 | 경로 | 제작 방식 |
 |---|---|
 | `public/assets/source/vehicles.png` | 내장 imagegen으로 생성한 8종 독자 차량 원본 |
-| `public/assets/cars.png`, `cars.json`, `environment.png` | 이미 열린 이전 2D 클라이언트의 호환용 아틀라스; 새 3D 게임은 사용·캐시하지 않음 |
-| `src/models.ts`, `public/assets/cars/*.png` | 독자 3D 메시와 `scripts/render-cars.mjs`로 렌더한 차고 이미지 |
-| `public/assets/source/garage.png` | 이전 버전 imagegen 차고 원본 보관 |
-| `public/assets/garage.webp` | `scripts/render-cover.mjs`로 렌더한 실제 SUNSET BAY 3D 서킷 |
+| `public/assets/cars.png`, `cars.json`, `environment.png` | 기존 2D 원본 아틀라스. 환경은 현재 렌더러에서 사용하며 차량은 개별 PNG로 사용 |
+| `src/models.ts`, `public/assets/cars/*.png` | 기존 2D 차량 PNG와 쿼터뷰 공간에 배치하는 코드 |
+| `public/assets/source/garage.png` | 현재 차고 표지의 imagegen 원본 |
+| `public/assets/garage.webp` | 기존 imagegen 차고 원본의 WebP 내보내기 |
 | `public/assets/source/environment.png` | 내장 imagegen 환경 일러스트 원본 |
 | `public/assets/source/environment-clean.png` | 이전 버전 imagegen 배경 제거 원본 보관 |
-| `src/world.ts` | 독자적인 3D 도로·연석·해안·나무·피트·관중석·항구·노면 텍스처 소스 |
+| `src/world.ts` | 독자적인 도로·연석·해안·노면 텍스처와 기존 2D 환경 그림의 배치 |
 | `src/item-visuals.ts` | 독자 3D 아이템 모형·전기·수리·방어·폭발 효과와 부드러운 발광 텍스처 |
 | `src/track.ts` | 독자적인 SUNSET BAY 스플라인 트랙 |
 | `src/audio.ts` | 독자적인 Web Audio 엔진·효과음 합성 소스 |
@@ -25,7 +25,7 @@
 | 항목 | 라이선스 | 위치 |
 |---|---|---|
 | Rajdhani Medium / Bold | SIL Open Font License 1.1 | `public/assets/fonts/OFL.txt` |
-| Three.js 0.188.0 및 RoomEnvironment 반사 환경 | MIT | `node_modules/three/LICENSE` |
+| Three.js 0.188.0 | MIT | `node_modules/three/LICENSE` |
 | Vite | MIT | `node_modules/vite/LICENSE.md` |
 | TypeScript | Apache-2.0 | `node_modules/typescript/LICENSE.txt` |
 | Playwright | Apache-2.0 | `node_modules/playwright/LICENSE` |
@@ -35,7 +35,7 @@ Rajdhani는 [Google Fonts 원본 저장소](https://github.com/google/fonts/tree
 
 ## 이전 2D 버전의 이미지 생성 프롬프트
 
-현재 3D 모델은 프로젝트 코드로 제작했으며 Circuit Superstars의 이미지·모델·텍스처는 포함하지 않았습니다. 아래 원본은 이전 2D 버전에서 내장 `image_gen`을 사용했습니다. CLI/API 키 방식은 사용하지 않았습니다. 생성 원본은 위 경로에 보존되어 있습니다.
+현재 차량과 배경은 아래 내장 `image_gen` 원본을 다시 사용합니다. Circuit Superstars의 이미지·모델·텍스처는 포함하지 않았습니다. CLI/API 키 방식은 사용하지 않았습니다. 생성 원본은 위 경로에 보존되어 있습니다.
 
 ### 차량
 

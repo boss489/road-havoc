@@ -1,6 +1,6 @@
 # ROAD HAVOC
 
-모바일 세로·가로 화면을 지원하는 쿼터뷰 3D 액션 레이싱 게임입니다. 첫 번째 지역 **SUNSET BAY**에서 레이스 → 보상 → 차량 구매·튜닝 → 재도전 흐름을 플레이할 수 있습니다.
+모바일 세로·가로 화면을 지원하는 2D 일러스트와 쿼터뷰 시점을 결합한 액션 레이싱 게임입니다. 첫 번째 지역 **SUNSET BAY**에서 레이스 → 보상 → 차량 구매·튜닝 → 재도전 흐름을 플레이할 수 있습니다.
 
 **[게임 플레이](https://boss489.github.io/road-havoc/)** · [소스 저장소](https://github.com/boss489/road-havoc)
 
@@ -13,6 +13,12 @@
 - 첫 참가자 완주 후 최대 45초, 또는 경기 6분 후 결과를 표시합니다. 호스트가 같은 방에서 재경기를 열 수 있습니다.
 - 일반 참가자의 연결 종료는 AI가 인계합니다. 호스트 종료는 방 종료입니다. 호스트가 탭을 숨기면 전체 경기를 잠시 멈추고 복귀 시 재개합니다. 온라인 메뉴를 여는 동안에는 경기가 계속됩니다.
 - PeerJS 공개 연결 서버와 WebRTC를 사용합니다. 인터넷이 필요하며 일부 이동통신·회사·학교 방화벽에서는 P2P 연결이 불가능할 수 있습니다. 전용 TURN 중계 서버·자동 매칭·호스트 이관은 제공하지 않습니다.
+
+## 2D 그래픽과 니트로
+
+8종 차량·차고와 환경 아틀라스를 기존 2D 일러스트로 복원했습니다. 쿼터뷰 방향, 회전 추종 설정, 조작·성장·AI·온라인 기능은 유지합니다. 그림을 같은 공간에 배치하므로 점프 확대와 착지 그림자도 작동합니다.
+
+니트로 버튼·니트로 아이템·부스터 패드는 가속 배율 2.8배와 최고 속도 계수 1.62배를 사용합니다. 두 배기구의 긴 청백색/주황 불꽃, 점화 스파크, 지상 타이어 먼지, 가장자리 속도선, 부드러운 렌즈 확장과 제트 소리를 표시합니다. 브레이크가 부스터보다 우선하며 진동 끄기·OS 동작 줄이기를 존중합니다. 기존 미니 드리프트 부스터의 성능은 유지합니다.
 
 ## 실행
 
@@ -82,6 +88,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
+- `node tests/painted-nitro.mjs`: 2D 에셋, 실제 키보드·모바일 터치 니트로, 아이템/브레이크 전환, 렌즈·불꽃·먼지·속도선 검사.
 - `npm test`: 가속/제동/부스터, 드리프트와 직선 보너스 방지, OBB/연속 충돌, 저장 검증, 체크포인트, 전투·리스폰.
 - `node tests/multiplayer.mjs`: 실제 Chrome 4인 WebRTC, 모바일 입력·아이템·결과·재경기·이탈. macOS에서는 설치된 Google Chrome을 사용합니다.
 - `node tests/multiplayer-race.mjs`: 두 브라우저의 연속 3바퀴 온라인 경기.
@@ -118,19 +125,19 @@ src/physics.ts    120 Hz 차량 물리, OBB와 swept OBB, 피해
 src/race.ts       AI, 랩/순위, 전투, 아이템, 결과
 src/multiplayer.ts WebRTC 방/준비/조작/연결 종료
 src/net-state.ts  온라인 메시지 검증과 경기 상태 동기화
-src/world.ts      3D 도로·해안·관중석·피트·항구의 정적 청크 생성
-src/models.ts     차종별 3D 차체·유리·휠·장착 부품·환경 반사
+src/world.ts      도로·해안 텍스처와 2D 환경 아틀라스의 공간 배치
+src/models.ts     2D 차량 그림·도색·장착 부품과 공용 기하 도구
 src/item-visuals.ts  14종 3D 보급 모형과 아이템별 사용·획득·폭발 효과
 src/scene.ts      Three.js, 쿼터뷰 카메라, 그림자, 입자, 스키드
 src/input.ts      키보드·멀티터치·드래그
 src/audio.ts      실시간 엔진과 효과음
 src/storage.ts    저장 검증, IndexedDB, 고스트
 src/main.ts       메뉴·HUD·차고·튜닝·경기 흐름
-public/assets/   3D 차량 렌더·서킷 표지, 글꼴, 음악, 이전 원본 보관
-scripts/         3D 차량·서킷 렌더 내보내기, 음악 생성, 오프라인 캐시
+public/assets/   2D 차량·환경 그림·차고 표지, 글꼴, 음악, 생성 원본
+scripts/         2D 아틀라스 내보내기, 음악 생성, 오프라인 캐시
 tests/           코어·시뮬레이션·브라우저 검증
 ```
 
-개발 서버 실행 후 `node scripts/render-cars.mjs`와 `node scripts/render-cover.mjs`로 게임과 동일한 3D 모델에서 차고 이미지와 메인 표지를 다시 만듭니다. `node scripts/music.mjs`는 음악을 재생성합니다. 일반 빌드에는 재생성이 필요하지 않습니다.
+`node scripts/assets.mjs`로 보관한 원본에서 차량·환경 아틀라스와 차고 표지를 다시 내보냅니다. `node scripts/music.mjs`는 음악을 재생성합니다. 일반 빌드에는 재생성이 필요하지 않습니다.
 
 렌더링 API: [Three.js 공식 문서](https://threejs.org/docs/). 에셋 출처는 [ASSET-LICENSES.md](./ASSET-LICENSES.md)를 참조하세요. Circuit Superstars는 카메라와 미니어처 분위기의 시각 참고이며 해당 게임의 모델·텍스처를 사용하지 않았습니다.

@@ -120,3 +120,25 @@ test('A solo time trial completes and records a bounded continuous ghost',()=>{
   assert(race.result);assert.equal(race.result.position,1);assert(race.ghostFrames.length>1000&&race.ghostFrames.length<2500);
   assert(race.ghostFrames.every((frame,i)=>frame.every(Number.isFinite)&&(i===0||frame[0]>race.ghostFrames[i-1][0])));
 });
+
+test('Nitro surges within one second and respects brake/EMP',()=>{
+  for(const car of CARS){
+    const make=()=>{const b=createBody(car,emptyUpgrades(),0,0,0);b.vx=400;b.nitro=car.nitro;return b;};
+    const normal=make(),nitro=make(),item=make(),disabled=make();item.boostTime=3;disabled.empTime=3;
+    const gas={...neutralInput(),throttle:1};
+    for(let i=0;i<120;i++){stepBody(normal,gas,STEP,1,0);stepBody(nitro,{...gas,boost:true},STEP,1,0);stepBody(item,gas,STEP,1,0);stepBody(disabled,{...gas,boost:true},STEP,1,0);}
+    assert(nitro.forwardSpeed>normal.forwardSpeed*1.35,car.id+' one-second surge');
+    assert.equal(item.forwardSpeed,nitro.forwardSpeed);assert.equal(disabled.forwardSpeed,normal.forwardSpeed);
+    const speed=nitro.forwardSpeed,fuel=nitro.nitro;stepBody(nitro,{...gas,boost:true,brake:true},STEP,1,0);
+    assert(!nitro.boosting&&nitro.forwardSpeed<speed);assert(nitro.nitro>=fuel);
+  }
+});
+
+test('Releasing nitro lets drag remove excess speed without an instant velocity cut',()=>{
+  const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=820;b.nitro=100;
+  stepBody(b,{...neutralInput(),throttle:1,boost:true},STEP,1,0);const speed=b.forwardSpeed,fuel=b.nitro;
+  stepBody(b,{...neutralInput(),throttle:1},STEP,1,0);
+  assert(!b.boosting&&b.forwardSpeed<speed&&b.forwardSpeed>speed*.99);assert.equal(b.nitro,fuel);
+  for(let i=0;i<1200;i++)stepBody(b,{...neutralInput(),throttle:1},STEP,1,0);
+  assert(b.forwardSpeed<b.spec.speed*1.09);
+});

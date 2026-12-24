@@ -13,8 +13,8 @@
     "shadows": 2048
   },
   "scenery": {
-    "count": 376,
-    "minimumClearance": 0.6220390997173384,
+    "count": 373,
+    "minimumClearance": 0.6112435340199789,
     "grandstands": [
       {
         "kind": "grandstand",
@@ -41,12 +41,12 @@
   },
   "resources": {
     "before": {
-      "geometries": 230,
-      "textures": 32
+      "geometries": 182,
+      "textures": 40
     },
     "after": {
-      "geometries": 230,
-      "textures": 32
+      "geometries": 182,
+      "textures": 40
     },
     "active": 0
   },

@@ -22,7 +22,7 @@ try {
 
   await page.getByRole('button', { name: 'GARAGE', exact: true }).tap();
   assert.equal(await page.locator('.car-tile').count(), 8);
-  await page.waitForFunction(() => { const image = document.querySelector('.showcase-car'); return image?.complete && image.naturalWidth >= 256; });
+  await page.waitForFunction(() => { const image = document.querySelector('.showcase-car'); return image?.complete && image.naturalWidth === 256 && image.naturalHeight === 512; });
   await page.getByRole('button', { name: '성능 · 외형 튜닝' }).tap();
   await page.locator('[data-part="engine"]').tap();
   await page.waitForFunction(() => document.querySelector('.upgrade-row small')?.textContent === 'LEVEL 1 / 10');
@@ -39,7 +39,14 @@ try {
   report.speedKmh = Number(await page.locator('#speed').textContent());
   report.canvas = await page.locator('#game canvas').evaluate(canvas=>({width:canvas.width,height:canvas.height}));
   assert.deepEqual(report.canvas,{width:780,height:1688});
+  const cdp=await context.newCDPSession(page),boost=await page.locator('[data-control="boost"]').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:boost.x+boost.width/2,y:boost.y+boost.height/2,id:1}]});
+  await page.waitForFunction(()=>document.querySelector('.speed-lines')?.classList.contains('boosting')&&Number(document.querySelector('#speed')?.textContent)>200);
+  report.nitroSpeedKmh=Number(await page.locator('#speed').textContent());
   await page.screenshot({ path: 'artifacts/screenshots/20-live-mobile-race.png' });
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForFunction(()=>!document.querySelector('.speed-lines')?.classList.contains('boosting'));
+  report.checks.push('Original 256 × 512 painted car art and native mobile nitro input with visible speed lines');
   await page.getByRole('button', { name: '일시정지', exact: true }).tap();
   const paused = await page.locator('#timer').textContent();
   await page.waitForTimeout(400);
