@@ -1,0 +1,138 @@
+{
+  "phase": "after",
+  "url": "https://boss489.github.io/road-havoc/",
+  "browser": "159.0.8154.113",
+  "sizes": [
+    {
+      "width": 800,
+      "height": 1280,
+      "scale": 0.75,
+      "pad": 120,
+      "thumb": 51
+    },
+    {
+      "width": 800,
+      "height": 1280,
+      "scale": 1,
+      "pad": 160,
+      "thumb": 68
+    },
+    {
+      "width": 800,
+      "height": 1280,
+      "scale": 1.3,
+      "pad": 208,
+      "thumb": 88.390625
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scale": 0.75,
+      "pad": 120,
+      "thumb": 51
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scale": 1,
+      "pad": 160,
+      "thumb": 68
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scale": 1.3,
+      "pad": 208,
+      "thumb": 88.390625
+    },
+    {
+      "width": 600,
+      "height": 960,
+      "scale": 0.75,
+      "pad": 120,
+      "thumb": 51
+    },
+    {
+      "width": 600,
+      "height": 960,
+      "scale": 1,
+      "pad": 160,
+      "thumb": 68
+    },
+    {
+      "width": 600,
+      "height": 960,
+      "scale": 1.3,
+      "pad": 208,
+      "thumb": 88.390625
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "scale": 0.75,
+      "pad": 120,
+      "thumb": 51
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "scale": 1,
+      "pad": 160,
+      "thumb": 68
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "scale": 1.3,
+      "pad": 208,
+      "thumb": 88.390625
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scale": 0.75,
+      "pad": 84,
+      "thumb": 36
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scale": 1,
+      "pad": 95,
+      "thumb": 48
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scale": 1.3,
+      "pad": 123.5,
+      "thumb": 62.390625
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "scale": 0.75,
+      "pad": 84,
+      "thumb": 36
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "scale": 1,
+      "pad": 100,
+      "thumb": 48
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "scale": 1.3,
+      "pad": 130,
+      "thumb": 62.390625
+    }
+  ],
+  "driving": [],
+  "errors": [],
+  "warnings": [],
+  "persistedPad": 208,
+  "passed": true
+}

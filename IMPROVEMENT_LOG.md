@@ -171,3 +171,5 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Evidence: `artifacts/improvements/tablet-controls/{before,after,layouts}/`.
 
 **Next / limits:** Publish and verify the deployed tablet UI. Tests emulate CSS viewports and touch input in Chrome; physical Galaxy Tab hand reach, display scaling and touch latency remain unverified.
+
+**Published and checked:** `f5860e8` deployed successfully in [GitHub Pages run 51800331907](https://github.com/boss489/road-havoc/actions/runs/51800331907). The public tablet test passes all 18 viewport/scale measurements, native touch full-lock/cancel checks, and settings save/reload at **208 px**. No browser errors/warnings. Public screenshots/report: `artifacts/improvements/tablet-controls/public/`. Published bundles: `index-mV5YmRLG.js`, `index-OkUPGKRI.css`; offline cache version `road-havoc-7e77edd9f602`. Complete; physical Galaxy Tab calibration remains the stated limitation. This evidence-only receipt skips a redundant deployment.
