@@ -150,3 +150,24 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Production mobile smoke passes at 390×844/DPR 2: native nitro **258 km/h**, pause/resume, saved upgrades and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. `artifacts/improvements/mobile-feel/production.json` and `production-mobile.png`.
 - Chrome DevTools MCP independently confirms bundle `index-C8sUyOR-.js`, no development hooks, the corrected control/instrument positions, live race/pause and no console warnings/errors. Cache version: `road-havoc-7fae6acd5d6e`.
 - Work complete. The remaining validation is physical-phone ergonomics, latency and sustained performance. This receipt commit changes documentation/evidence only and skips rebuilding the already published game.
+
+## Tablet joystick sizing — 2026-12-25
+
+**Reported problem:** The joystick felt too small on a Galaxy Tab. Browser inspection reproduced a **95 px portrait / 100 px landscape** pad and **48 px** thumb at tablet viewports. The saved button-size setting had no effect on either element.
+
+**Changes:**
+
+- Touch-capable viewports with both dimensions at least 600 CSS pixels now use a **160 px joystick / 68 px thumb** and a larger drag pad. Phone default dimensions remain 95/100 px.
+- Reuse the existing saved size setting for the joystick, thumb and drag pad as well as the buttons. Tablet joystick range is **120–208 px** at 75–130%; rename the setting to **조작부 크기** and explain that it includes the joystick. No storage migration or extra setting.
+- Limit full-steering travel to **56 CSS pixels**, so increasing the target size does not demand an excessively long thumb movement. Preserve the 4 px jitter zone, proportional steering, pointer capture and release behavior.
+- Extend portrait instrument clearance through 720 px width to accommodate the enlarged drag pad on narrow tablets.
+
+**Verified:**
+
+- `tests/tablet-controls.mjs`: before/after size measurements at 600×960, 800×1280, 1280×800, 1600×1000, plus phone portrait/landscape, at 75/100/130% scale. Default tablet pad **95/100 → 160 px**, maximum saved size **95/100 → 208 px**, thumb **48 → 68 px** at default scale. Save through the actual settings form and reload: 208 px persists.
+- Native CDP touches verify jitter rejection, full left/right lock within 56 px, and cancellation across tablet sizes/scales. Live normal-frame cornering at the same .29 course section passes in both tablet orientations: full steering, active drift and **.74144 charge** before/after. No browser warnings or errors.
+- `tests/mobile-controls.mjs`: expanded to **216 layout combinations**, three control modes, phone/tablet portrait/landscape, size and height extremes. No overlapping/offscreen buttons or obscured narrow-portrait instruments; minimum 44 px touch targets. Existing multi-touch, action sliding, item use, pause and orientation-reset checks pass.
+- **29 unit tests**, production build and `git diff --check` pass. Chrome DevTools MCP independently confirms the 160/68 px tablet dimensions and no console warnings/errors.
+- Evidence: `artifacts/improvements/tablet-controls/{before,after,layouts}/`.
+
+**Next / limits:** Publish and verify the deployed tablet UI. Tests emulate CSS viewports and touch input in Chrome; physical Galaxy Tab hand reach, display scaling and touch latency remain unverified.

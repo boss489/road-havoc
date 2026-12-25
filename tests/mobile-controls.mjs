@@ -129,7 +129,7 @@ try{
   await resize(844,390);await neutral();await touch('touchEnd',[]);
   report.checks.push('Pause/resume and orientation resize clear input, thumb position and accessible slider value');
 
-  const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[667,375],[844,390]];
+  const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[667,375],[844,390],[600,960],[640,960],[800,1280],[1280,800],[1600,1000]];
   for(const mode of ['joystick','drag','buttons']){
     await resize(390,844);
     if(mode!=='joystick')await settings(mode,true);
@@ -151,11 +151,11 @@ try{
     for(const [width,height] of sizes){
       await resize(width,height);
       for(const scale of [.75,1,1.3])for(const lift of [0,100]){
-        // Exercise the same CSS values emitted by the saved settings without 126 form submissions.
+        // Exercise the same CSS values emitted by the saved settings without repeated form submissions.
         const problems=await page.evaluate(({scale,lift})=>{
           const controls=document.querySelector('.race-ui');controls.style.setProperty('--button-scale',scale);controls.style.setProperty('--control-height',`${lift}px`);
           const rects=[...document.querySelectorAll('[data-control],[data-action="pause"]')].map(el=>({action:el.dataset.control||el.dataset.action,...el.getBoundingClientRect().toJSON()})),problems=[];
-          if(innerWidth<=600&&innerHeight>innerWidth){
+          if(innerWidth<=720&&innerHeight>innerWidth){
             const meter=document.querySelector('.speedometer').getBoundingClientRect();
             for(const r of rects)if(Math.min(r.right,meter.right)>Math.max(r.left,meter.left)&&Math.min(r.bottom,meter.bottom)>Math.max(r.top,meter.top))problems.push(`instruments obscured by ${r.action}`);
           }
@@ -177,7 +177,7 @@ try{
     }
     await page.locator('.race-ui').evaluate(el=>{el.style.setProperty('--button-scale','1');el.style.setProperty('--control-height','0px');});
   }
-  report.checks.push('All three control modes: 126 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px');
+  report.checks.push('All three control modes: 216 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{
   await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();

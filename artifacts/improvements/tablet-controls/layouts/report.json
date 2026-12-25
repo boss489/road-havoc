@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:5178",
+  "browser": "161.0.8219.4",
+  "checks": [
+    "3px jitter ignored; proportional steering; full lock at 40px; off-pad capture and release",
+    "Extra steering finger cannot steal or cancel the active finger",
+    "Releasing one of two fingers on a button keeps the remaining press active",
+    "Two-thumb sliding switches drift/nitro/brake, ignores item crossing, releases in the gap and leaves no stuck buttons",
+    "Sliding and releasing one finger preserves another finger holding the original button",
+    "Four simultaneous touches steer, drift, boost and accelerate; selective release, brake and cancellation work",
+    "Item activates once while steering with a second finger",
+    "Pause/resume and orientation resize clear input, thumb position and accessible slider value",
+    "All three control modes: 216 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px"
+  ],
+  "layouts": 216,
+  "errors": [],
+  "longestSteeringWaitMs": 91,
+  "passed": true
+}

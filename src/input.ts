@@ -17,7 +17,8 @@ export class Controls {
       if(action==='item')this.itemPressed=true;
       if(action==='steer'){
         this.originX=e.clientX;this.dragPointer=e.pointerId;
-        this.dragRange=Math.max(8,target.clientWidth*.42);
+        // Larger tablet pads must still reach full lock within a comfortable thumb sweep.
+        this.dragRange=Math.max(8,Math.min(56,target.clientWidth*.42));
         this.thumbTravel=Math.max(0,(target.clientWidth-(target.querySelector<HTMLElement>('.stick-thumb')?.offsetWidth??48))/2-3);
       }
     });
