@@ -1,0 +1,288 @@
+{
+  "phase": "after",
+  "runs": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "gentle": {
+        "input": {
+          "steer": 0.2281802624073018,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.228180252960781,
+        "speed": 260.7733431574094,
+        "heading": -1.1183886471510678,
+        "maxOffset": 4.172626651121642,
+        "charge": 0,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 73,
+        "frameP95": 16.700000000000273
+      },
+      "drift": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999992349566463,
+        "speed": 197.29847069563291,
+        "heading": 2.160802761536627,
+        "maxOffset": 123.24685467785481,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 60,
+        "frameP95": 16.800000000000182
+      },
+      "slide": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "steeringAngle": 0.9999992349566463,
+        "speed": 197.29847069563291,
+        "heading": 2.160802761536627,
+        "maxOffset": 123.24685467785481,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 60,
+        "frameP95": 16.800000000000182
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "steeringAngle": 0.9999998670553996,
+        "speed": 183.99609142455654,
+        "heading": 2.343125118990713,
+        "maxOffset": 123.97408301135866,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.333333333333333,
+        "collisions": 0,
+        "frames": 68,
+        "frameP95": 16.800000000000182
+      },
+      "braking": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999998670553996,
+        "speed": 183.99609142455654,
+        "heading": 2.343125118990713,
+        "maxOffset": 123.97408301135866,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.333333333333333,
+        "collisions": 0,
+        "frames": 68,
+        "frameP95": 16.800000000000182
+      },
+      "braked": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999999959854209,
+        "speed": 89.89444227355494,
+        "heading": 2.689016394658881,
+        "maxOffset": 123.97408301135866,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.08333333333333279,
+        "collisions": 0,
+        "frames": 83,
+        "frameP95": 16.800000000000182
+      },
+      "crossingItem": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999999959854209,
+        "speed": 89.89444227355494,
+        "heading": 2.689016394658881,
+        "maxOffset": 123.97408301135866,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.08333333333333279,
+        "collisions": 0,
+        "frames": 83,
+        "frameP95": 16.800000000000182
+      },
+      "brakeOnRight": true
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "gentle": {
+        "input": {
+          "steer": 0.21528525296017226,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.21528524294459978,
+        "speed": 260.894086364322,
+        "heading": -1.1367342896795287,
+        "maxOffset": 7.845704596316997,
+        "charge": 0,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 72,
+        "frameP95": 16.799999999999272
+      },
+      "drift": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999992349566463,
+        "speed": 197.29847069563291,
+        "heading": 2.160802761536627,
+        "maxOffset": 123.24685467785481,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 60,
+        "frameP95": 16.800000000000182
+      },
+      "slide": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "steeringAngle": 0.9999992349566463,
+        "speed": 197.29847069563291,
+        "heading": 2.160802761536627,
+        "maxOffset": 123.24685467785481,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "collisions": 0,
+        "frames": 60,
+        "frameP95": 16.800000000000182
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "steeringAngle": 0.9999998816950235,
+        "speed": 183.54631291508232,
+        "heading": 2.354234774726667,
+        "maxOffset": 124.04091061296585,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.3249999999999996,
+        "collisions": 0,
+        "frames": 68,
+        "frameP95": 16.700000000000728
+      },
+      "braking": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999998816950235,
+        "speed": 183.54631291508232,
+        "heading": 2.354234774726667,
+        "maxOffset": 124.04091061296585,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.3249999999999996,
+        "collisions": 0,
+        "frames": 68,
+        "frameP95": 16.700000000000728
+      },
+      "braked": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999999964274993,
+        "speed": 91.10018212112092,
+        "heading": 2.6997019067345716,
+        "maxOffset": 124.04091061296585,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.07499999999999946,
+        "collisions": 0,
+        "frames": 83,
+        "frameP95": 16.800000000000182
+      },
+      "crossingItem": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "steeringAngle": 0.9999999964274993,
+        "speed": 91.10018212112092,
+        "heading": 2.6997019067345716,
+        "maxOffset": 124.04091061296585,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.07499999999999946,
+        "collisions": 0,
+        "frames": 83,
+        "frameP95": 16.800000000000182
+      },
+      "brakeOnRight": true
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "passed": true
+}

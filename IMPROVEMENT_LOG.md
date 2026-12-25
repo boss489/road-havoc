@@ -120,3 +120,26 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Public browser smoke passes at 390×844, DPR 2: eight cars, saved upgrade persistence, native mobile nitro **287 km/h**, 780×1688 canvas, pause/resume and offline reload/play. **24 cache files**, no script exceptions or failed HTTP responses. `artifacts/improvements/release/production.json` and `production-mobile.png`.
 - Chrome DevTools MCP separately confirms live bundle `index-w1OOTqZ7.js`, no development hooks, actual mobile race/native Escape pause, and **no console warnings/errors**.
 - The final deployment receipt commit changes documentation/test evidence only; it skips a redundant build of the identical published game.
+
+## Mobile controls follow-up — 2026-12-25
+
+**Problem reproduced:** In the default automatic-throttle layout, brake was above the left steering pad: two-thumb corner braking required moving the steering thumb. Captured button touches also remained on their original action when the right thumb moved from DRIFT to NITRO or BRAKE. Native touch driving reproduced both issues in portrait and landscape. Small steering corrections already behaved consistently, so the existing steering curve and physics were retained.
+
+**Changes:**
+
+- Move brake above DRIFT in the right action cluster, with a visible BRAKE label and a larger normal touch target (57×58 CSS pixels on phones). Manual gas retains its separate left-side button.
+- Let a held touch slide between continuous driving buttons, including left/right buttons. Gaps release the current action; returning to a button presses it again. Sliding over ITEM never consumes an item: it still requires a separate tap.
+- Track each pointer independently so release/cancel and two fingers on one button leave no stuck input. Keyboard and mouse behavior are preserved.
+- Keep portrait instruments above the action cluster as button size/height changes. Constrain the top-row button widths to prevent overlap on 320-pixel screens using large buttons. Add a short explanation in the control settings.
+
+**Verification and comparison:**
+
+- `tests/mobile-feel-review.mjs` runs native CDP touches in installed Chrome, DPR 2, at **390×844 and 844×390**. Same seeded car, course fractions .14/.29, initial speeds and camera setup before/after; driving uses real animation frames and the normal 120 Hz physics. Initial placement and paused input setup are test fixtures, not a full human-driven lap.
+- Gentle 12-pixel steering at approximately 261 km/h: maximum centerline offset remains **4.17 / 7.85 world units** in portrait/landscape, before and after. Release settles the wheel below .01 within .2 seconds. No sensitivity retuning was necessary.
+- With the left steering touch held, the right touch now switches **DRIFT → NITRO → BRAKE**. Before, all three positions kept DRIFT active. After, each exclusive action is correct and the earned drift mini-boost releases (.325–.333 seconds still remaining at the exit sample). Braking reduces speed while steering remains held; no collision events in the corner fixture.
+- Paired screenshots and raw reports: `artifacts/improvements/mobile-feel/{before,after}/`. The short driving samples have **16.7–16.8 ms p95 frame times**, with no browser warnings/errors; this is desktop mobile emulation, not phone performance certification.
+- Expanded `tests/mobile-controls.mjs`: **126 layouts pass**, all three steering modes, 320–844-pixel widths, .75–1.3 button scales and 0/100 height settings. Controls remain on screen, touch targets ≥44 pixels, no button overlap or obscured portrait instruments. Native multi-touch, sliding through gaps, selective release, cancellation, item-once, pause/resume and orientation clearing pass. Report: `artifacts/improvements/mobile-feel/layouts/report.json`.
+- Existing native keyboard acceleration/steering/braking, two guardrail approaches, pause and restart pass with no warnings/errors. Report: `artifacts/improvements/mobile-feel/keyboard-regression.json`.
+- **29/29 unit checks**, production build and whitespace checks pass. Fresh Chrome DevTools MCP inspection confirms a 12-pixel portrait gap between the instruments and upper action buttons, with no console errors/warnings.
+
+**Next / limits:** Deploy and verify the public mobile build. Physical Android/iOS thumb ergonomics, touch latency and sustained thermal performance still require actual phones. No new dependencies, gameplay features or saved-setting migrations were introduced.

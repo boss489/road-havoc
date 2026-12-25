@@ -13,7 +13,7 @@ export class Controls {
       const target=(e.target as HTMLElement).closest<HTMLElement>('[data-control]');if(!target)return;
       e.preventDefault();const action=target.dataset.control!;
       if(action==='steer'&&this.dragPointer!==-1)return;
-      target.setPointerCapture(e.pointerId);this.pointers.set(e.pointerId,action);target.classList.add('pressed');
+      target.setPointerCapture(e.pointerId);this.setAction(e.pointerId,action);
       if(action==='item')this.itemPressed=true;
       if(action==='steer'){
         this.originX=e.clientX;this.dragPointer=e.pointerId;
@@ -22,18 +22,29 @@ export class Controls {
       }
     });
     document.addEventListener('pointermove',e=>{
-      if(e.pointerId!==this.dragPointer)return;
-      const dx=e.clientX-this.originX;
-      // Ignore small thumb movements while keeping full steering inside the visible pad.
-      this.drag=Math.sign(dx)*clamp((Math.abs(dx)-4)/(this.dragRange-4),0,1);this.showSteer();
+      if(!this.pointers.has(e.pointerId))return;
+      if(e.pointerId===this.dragPointer){
+        const dx=e.clientX-this.originX;
+        // Ignore small thumb movements while keeping full steering inside the visible pad.
+        this.drag=Math.sign(dx)*clamp((Math.abs(dx)-4)/(this.dragRange-4),0,1);this.showSteer();
+      }else if(e.pointerType!=='mouse'&&this.pointers.get(e.pointerId)!=='item'){
+        // A captured thumb can slide between driving buttons; items require a fresh tap.
+        const action=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-control]')?.dataset.control??'';
+        this.setAction(e.pointerId,['left','right','brake','throttle','drift','boost'].includes(action)?action:'');
+      }
     });
     const release=(e:PointerEvent)=>{
-      const action=this.pointers.get(e.pointerId);if(!action)return;
-      this.pointers.delete(e.pointerId);
-      if(![...this.pointers.values()].includes(action))(e.target as HTMLElement).closest('[data-control]')?.classList.remove('pressed');
+      if(!this.pointers.has(e.pointerId))return;
+      this.setAction(e.pointerId,'');this.pointers.delete(e.pointerId);
       if(e.pointerId===this.dragPointer){this.dragPointer=-1;this.drag=0;this.showSteer();}
     };
     document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);document.addEventListener('lostpointercapture',release);
+  }
+  setAction(pointerId:number,action:string){
+    const previous=this.pointers.get(pointerId);if(previous===action)return;
+    this.pointers.set(pointerId,action);
+    if(previous&&!Array.from(this.pointers.values()).includes(previous))document.querySelector(`[data-control="${previous}"]`)?.classList.remove('pressed');
+    if(action)document.querySelector(`[data-control="${action}"]`)?.classList.add('pressed');
   }
   showSteer(){
     const thumb=document.querySelector<HTMLElement>('.stick-thumb');

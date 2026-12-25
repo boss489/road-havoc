@@ -81,6 +81,26 @@ try{
   assert.equal(await pressed('boost'),1);await touch('touchEnd',[]);await neutral();
   report.checks.push('Releasing one of two fingers on a button keeps the remaining press active');
 
+  a=await point('steer');const slideDrift=await point('drift',2),slideBoost=await point('boost',2),slideBrake=await point('brake',2),slideItem=await point('item',2);
+  await touch('touchStart',[a,slideDrift]);a={...a,x:a.x+30};
+  for(const [finger,action] of [[slideBoost,'boost'],[slideBrake,'brake'],[slideDrift,'drift']]){
+    await touch('touchMove',[a,finger]);await expectSteer(.5,1);
+    for(const name of ['drift','boost','brake'])assert.equal(await pressed(name),Number(name===action));
+  }
+  await touch('touchMove',[a,slideItem]);
+  for(const action of ['drift','boost','brake','item'])assert.equal(await pressed(action),0);
+  await touch('touchMove',[a,slideBoost]);assert.equal(await pressed('boost'),1);
+  const d=await page.locator('[data-control="drift"]').boundingBox(),b=await page.locator('[data-control="boost"]').boundingBox();
+  await touch('touchMove',[a,{...slideBoost,x:(d.x+d.width+b.x)/2}]);assert.equal(await pressed('boost'),0);
+  await touch('touchEnd',[]);await neutral();
+  report.checks.push('Two-thumb sliding switches drift/nitro/brake, ignores item crossing, releases in the gap and leaves no stuck buttons');
+
+  await touch('touchStart',[boost,secondBoost]);const movingDrift=await point('drift',2);
+  await touch('touchMove',[boost,movingDrift]);assert.equal(await pressed('boost'),1);assert.equal(await pressed('drift'),1);
+  await touch('touchEnd',[movingDrift]);assert.equal(await pressed('boost'),1);assert.equal(await pressed('drift'),0);
+  await touch('touchCancel',[]);await neutral();
+  report.checks.push('Sliding and releasing one finger preserves another finger holding the original button');
+
   a=await point('steer');const drift=await point('drift',2),nitro=await point('boost',3),gas=await point('throttle',4);
   await touch('touchStart',[a,drift,nitro,gas]);a={...a,x:a.x+30};
   await touch('touchMove',[a,drift,nitro,gas]);await expectSteer(.5,1);
@@ -123,14 +143,22 @@ try{
       await touch('touchEnd',[left]);assert.equal(await pressed('right'),1);
       if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),1);
       await touch('touchEnd',[]);await neutral();
+      await touch('touchStart',[left]);await touch('touchMove',[{...right,id:left.id}]);
+      assert.equal(await pressed('left'),0);assert.equal(await pressed('right'),1);
+      if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),1);
+      await touch('touchEnd',[]);await neutral();
     }
     for(const [width,height] of sizes){
       await resize(width,height);
       for(const scale of [.75,1,1.3])for(const lift of [0,100]){
         // Exercise the same CSS values emitted by the saved settings without 126 form submissions.
         const problems=await page.evaluate(({scale,lift})=>{
-          const controls=document.querySelector('.touch-controls');controls.style.setProperty('--button-scale',scale);controls.style.setProperty('--control-height',`${lift}px`);
+          const controls=document.querySelector('.race-ui');controls.style.setProperty('--button-scale',scale);controls.style.setProperty('--control-height',`${lift}px`);
           const rects=[...document.querySelectorAll('[data-control],[data-action="pause"]')].map(el=>({action:el.dataset.control||el.dataset.action,...el.getBoundingClientRect().toJSON()})),problems=[];
+          if(innerWidth<=600&&innerHeight>innerWidth){
+            const meter=document.querySelector('.speedometer').getBoundingClientRect();
+            for(const r of rects)if(Math.min(r.right,meter.right)>Math.max(r.left,meter.left)&&Math.min(r.bottom,meter.bottom)>Math.max(r.top,meter.top))problems.push(`instruments obscured by ${r.action}`);
+          }
           for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
             const a=rects[i],b=rects[j];if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+.5&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+.5)problems.push(`overlap ${a.action}/${b.action}`);
           }
@@ -147,9 +175,9 @@ try{
         if(scale===1&&lift===0&&mode==='joystick'&&(width===390||width===844))await page.screenshot({path:`${output}/${width}x${height}.png`});
       }
     }
-    await page.locator('.touch-controls').evaluate(el=>{el.style.setProperty('--button-scale','1');el.style.setProperty('--control-height','0px');});
+    await page.locator('.race-ui').evaluate(el=>{el.style.setProperty('--button-scale','1');el.style.setProperty('--control-height','0px');});
   }
-  report.checks.push('All three control modes: 126 viewport/scale/height combinations; no overlapping or offscreen controls; targets at least 44px');
+  report.checks.push('All three control modes: 126 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{
   await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();
