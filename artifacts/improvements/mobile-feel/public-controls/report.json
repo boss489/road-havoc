@@ -1,0 +1,18 @@
+{
+  "url": "https://boss489.github.io/road-havoc/",
+  "browser": "161.0.8219.4",
+  "checks": [
+    "3px jitter ignored; proportional steering; full lock at 40px; off-pad capture and release",
+    "Extra steering finger cannot steal or cancel the active finger",
+    "Releasing one of two fingers on a button keeps the remaining press active",
+    "Two-thumb sliding switches drift/nitro/brake, ignores item crossing, releases in the gap and leaves no stuck buttons",
+    "Sliding and releasing one finger preserves another finger holding the original button",
+    "Four simultaneous touches steer, drift, boost and accelerate; selective release, brake and cancellation work",
+    "Pause/resume and orientation resize clear input, thumb position and accessible slider value",
+    "All three control modes: 126 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px"
+  ],
+  "layouts": 126,
+  "errors": [],
+  "longestSteeringWaitMs": 372,
+  "passed": true
+}

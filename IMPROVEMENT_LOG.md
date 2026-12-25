@@ -143,3 +143,10 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - **29/29 unit checks**, production build and whitespace checks pass. Fresh Chrome DevTools MCP inspection confirms a 12-pixel portrait gap between the instruments and upper action buttons, with no console errors/warnings.
 
 **Next / limits:** Deploy and verify the public mobile build. Physical Android/iOS thumb ergonomics, touch latency and sustained thermal performance still require actual phones. No new dependencies, gameplay features or saved-setting migrations were introduced.
+
+**Public release verified:** Commit `7487282` deployed successfully in [GitHub Pages run 51798249388](https://github.com/boss489/road-havoc/actions/runs/51798249388). Public URL: https://boss489.github.io/road-havoc/.
+
+- The expanded mobile control suite also passes on the public build: all **126 layouts**, sliding between actions, multi-touch and input cleanup. `artifacts/improvements/mobile-feel/public-controls/report.json`.
+- Production mobile smoke passes at 390×844/DPR 2: native nitro **258 km/h**, pause/resume, saved upgrades and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. `artifacts/improvements/mobile-feel/production.json` and `production-mobile.png`.
+- Chrome DevTools MCP independently confirms bundle `index-C8sUyOR-.js`, no development hooks, the corrected control/instrument positions, live race/pause and no console warnings/errors. Cache version: `road-havoc-7fae6acd5d6e`.
+- Work complete. The remaining validation is physical-phone ergonomics, latency and sustained performance. This receipt commit changes documentation/evidence only and skips rebuilding the already published game.
