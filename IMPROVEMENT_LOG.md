@@ -231,3 +231,10 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Evidence: `artifacts/improvements/edge-steering/{before,after,layouts}/`. No dependencies, input-protocol or saved-data changes.
 
 **Next:** Publish and verify the production screen-edge interactions. Physical Galaxy Tab ergonomics, latency and operating-system edge gestures remain unverified; browser touch emulation does not certify those.
+
+
+**Published and verified:** Source `746622b` deployed successfully through [GitHub Pages run 52108649763](https://github.com/boss489/road-havoc/actions/runs/52108649763). Public URL: https://boss489.github.io/road-havoc/.
+
+- Production native-touch smoke at 390×844/DPR 2 passes both outer-edge presses and cancellation, reverse and forward recovery, nitro **254 km/h**, pause/resume, saved upgrade persistence and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. Evidence: `artifacts/improvements/edge-steering/public/{report.json,reverse.jpg}`.
+- Chrome DevTools MCP separately confirms two **448×800** tablet steering regions, correct left/right hits 8 px from the viewport edges, the production bundle and no console warnings/errors. Published files: `index-BW710plY.js`, `index-dXE2AgLS.css`; cache `road-havoc-7be185e5f96c`.
+- Complete. Existing Tap profiles use the new regions after refresh. Physical tablet ergonomics, latency and operating-system edge gestures remain unverified. This documentation/evidence receipt skips rebuilding the identical published game.
