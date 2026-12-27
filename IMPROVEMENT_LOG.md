@@ -173,3 +173,32 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 **Next / limits:** Publish and verify the deployed tablet UI. Tests emulate CSS viewports and touch input in Chrome; physical Galaxy Tab hand reach, display scaling and touch latency remain unverified.
 
 **Published and checked:** `f5860e8` deployed successfully in [GitHub Pages run 51800331907](https://github.com/boss489/road-havoc/actions/runs/51800331907). The public tablet test passes all 18 viewport/scale measurements, native touch full-lock/cancel checks, and settings save/reload at **208 px**. No browser errors/warnings. Public screenshots/report: `artifacts/improvements/tablet-controls/public/`. Published bundles: `index-mV5YmRLG.js`, `index-OkUPGKRI.css`; offline cache version `road-havoc-7e77edd9f602`. Complete; physical Galaxy Tab calibration remains the stated limitation. This evidence-only receipt skips a redundant deployment.
+
+
+## Tap to Steer and reverse — 2026-12-27
+
+**Request:** Replace the default mobile joystick with Tap to Steer and add reverse for recovering from obstacles.
+
+**Changes:**
+
+- Reuse the existing left/right button mode as **Tap to Steer**, now the default for fresh profiles. Hold either direction to steer, slide between them, and release to center; the right thumb retains drift, nitro, brake and items. Existing saved steering preferences, progress and other settings are preserved. Existing players can select **설정 → 터치 조향 → Tap to Steer · 좌우 터치**.
+- Increase the normal phone steering targets from 57×65 to **74×88 CSS px**; tablet targets are **104×112 landscape / 106×112 portrait** at default scale. The existing size setting and constrained narrow-screen layout still apply.
+- Hold **BRAKE / R** or **S / ↓** to stop, then keep holding near rest for **0.4 seconds** to reverse. Reverse is limited to 100 world units/s (48 km/h maximum), reverses yaw correctly, and cannot use nitro/drift. Release returns to forward propulsion with automatic throttle; manual throttle still requires GAS/W/↑.
+- Reuse signed throttle for human reverse intent. Ordinary nonnegative AI braking still holds a stopped car; cancelling reverse intent or resetting clears the reverse hold. Show **R · KM/H** and highlight BRAKE / R while reversing. Update settings/help instructions.
+- Serialize the reverse hold and validate signed input in multiplayer. Increment the wire protocol to **2** so mixed builds cannot misread the changed snapshot layout; all room participants need the current build.
+
+**Browser comparison:**
+
+- `tests/tap-reverse.mjs` uses installed Chrome and native CDP touch input, DPR 2, at **390×844, 844×390, 800×1280 and 1280×800**. Before captures run against source `e345988` in an isolated temporary checkout; after captures use the working tree. Initial placement is a fixture; movement runs through normal animation frames and 120 Hz physics.
+- At the same .29 corner, two-thumb steering/drift earns **0.741–0.745 charge**, releases the mini-boost and switches to nitro in both builds, without collision. Steering settles below .01 after release. Short samples retain **16.7–16.8 ms p95** frame times; these are desktop emulation measurements.
+- At the same .14 guardrail fixture, a short .2-second brake holds still. Continuing the hold previously left the car stationary; now it backs away **87–90 world units**, reaches about **46 km/h in reverse**, shows R and does not boost. Reverse right steering rotates the nose left; cancellation restores forward travel. Pause/resume and reset checks pass.
+- Evidence: `artifacts/improvements/tap-reverse/{before,after}/` contains paired ready, corner, wall and reverse screenshots and raw reports.
+- `tests/mobile-controls.mjs`: **216 layouts** across all three steering modes and scale/height extremes, no overlap/offscreen controls or obscured narrow-portrait instruments, targets at least 44 px. Multi-touch, left/right sliding, drift/nitro/brake transitions, item-once, pause and orientation cleanup pass. `artifacts/improvements/tap-reverse/layouts/report.json`.
+- **32/32 unit checks**, production build and whitespace checks pass. Unit checks cover all eight cars on road/offroad, stop-before-reverse, no reverse boost, direction changes, hold cancellation/reset, normal AI braking, signed peer validation and reverse snapshots. Chrome DevTools MCP independently confirms the 104×112 tablet controls and no console warnings/errors.
+
+**Additional regression checks:**
+
+- Native keyboard W/D/S: acceleration, steering release, stopping despite W held, continued S hold into reverse and forward recovery on S release all pass. Two live 45° guardrail approaches at 450/850 world units/s retain correct contacts, with no penetration; pause/restart restores the grid. No warnings/errors. `artifacts/improvements/tap-reverse/keyboard/report.json`.
+- Four isolated Chrome peers through public PeerJS signaling and real WebRTC pass native guest reverse, R display, reverse steering and cancellation on host/guest. Existing collision feedback, repair, authoritative reset, host hold/resume, finish order, rematch and disconnect-to-AI checks pass. `artifacts/improvements/tap-reverse/multiplayer/report.json`. The reverse fixture stays near the following contact fixture so artificial teleport interpolation does not suppress proximity-based effects.
+
+**Next:** Publish and check the public build. Physical Galaxy Tab thumb reach, display scaling and touch latency remain unverified.

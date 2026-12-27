@@ -56,6 +56,7 @@ export class Controls {
   read(settings:Settings):Input {
     if(!this.enabled)return neutralInput();const values=[...this.pointers.values()],has=(key:string)=>values.includes(key);
     const left=this.keys.has('KeyA')||this.keys.has('ArrowLeft')||has('left'),right=this.keys.has('KeyD')||this.keys.has('ArrowRight')||has('right');
-    const input={steer:clamp(Number(right)-Number(left)+this.drag,-1,1),throttle:settings.autoThrottle||this.keys.has('KeyW')||this.keys.has('ArrowUp')||has('throttle')?1:0,brake:this.keys.has('KeyS')||this.keys.has('ArrowDown')||has('brake'),drift:this.keys.has('Space')||has('drift'),boost:this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||has('boost'),item:this.itemPressed};this.itemPressed=false;return input;
+    const brake=this.keys.has('KeyS')||this.keys.has('ArrowDown')||has('brake');
+    const input={steer:clamp(Number(right)-Number(left)+this.drag,-1,1),throttle:brake?-1:settings.autoThrottle||this.keys.has('KeyW')||this.keys.has('ArrowUp')||has('throttle')?1:0,brake,drift:this.keys.has('Space')||has('drift'),boost:this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||has('boost'),item:this.itemPressed};this.itemPressed=false;return input;
   }
 }

@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 
-const phase=process.env.REVIEW_PHASE||'after',directory=`artifacts/improvements/cycle-01/${phase}`;
+const phase=process.env.REVIEW_PHASE||'after',directory=process.env.OUTPUT_DIR||`artifacts/improvements/cycle-01/${phase}`;
 await mkdir(directory,{recursive:true});
 const browser=await chromium.launch({headless:process.env.HEADFUL!=='1',channel:process.platform==='darwin'?'chrome':undefined});
 const page=await browser.newPage({viewport:{width:1440,height:900}}),report={checks:[],runs:[],errors:[],warnings:[]};
@@ -54,12 +54,12 @@ try{
   await page.keyboard.down('d');await page.waitForFunction(()=>window.__havoc.race.player.body.angularVelocity>.7);
   await page.keyboard.up('d');await page.waitForTimeout(500);
   assert(Math.abs(await page.evaluate(()=>window.__havoc.race.player.body.angularVelocity))<.05,'Steering must settle after release');
-  await page.keyboard.down('s');await page.waitForFunction(()=>window.__havoc.race.player.body.forwardSpeed===0);await page.keyboard.up('s');await page.keyboard.up('w');
+  await page.keyboard.down('s');await page.waitForFunction(()=>window.__havoc.race.player.body.forwardSpeed===0);if(phase!=='before'){await page.waitForFunction(()=>window.__havoc.race.player.body.forwardSpeed< -40);assert.equal(await page.locator('#drive-direction').textContent(),'R · KM/H');}await page.keyboard.up('s');if(phase!=='before')await page.waitForFunction(()=>window.__havoc.race.player.body.forwardSpeed>40);await page.keyboard.up('w');
   await page.keyboard.press('Escape');await page.locator('.pause-dialog').waitFor();
   await page.locator('[data-action="restart"]').click();await page.waitForFunction(()=>window.__havoc.race.time===0&&window.__havoc.race.countdown>1);
   assert.equal(await page.evaluate(()=>window.__havoc.race.player.body.hp===window.__havoc.race.player.body.maxHp),true);
   await page.screenshot({path:`${directory}/restart.webp`,type:'webp',quality:85});
-  report.checks.push(`Native W accelerates above ${Math.round(acceleration*.48)} km/h; D turns and settles on release; S stops despite W held; Escape and restart restore the grid`,'Two live guardrail approaches share the same section, camera, initial speed and angle');
+  report.checks.push(`Native W accelerates above ${Math.round(acceleration*.48)} km/h; D turns and settles on release; S stops then reverses despite W held; releasing S resumes forward; Escape and restart restore the grid`,'Two live guardrail approaches share the same section, camera, initial speed and angle');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{await writeFile(`${directory}/report.json`,JSON.stringify(report,null,2));await browser.close();}
 console.log(JSON.stringify({...report,runs:report.runs.map(({samples,...r})=>({...r,frames:samples.length}))},null,2));

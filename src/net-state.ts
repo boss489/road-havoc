@@ -2,9 +2,9 @@ import { CARS, ITEMS, emptyUpgrades, type Item } from './data.ts';
 import { Race, type Racer, type RaceEvent, type Projectile, type Hazard } from './race.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
-export const NET_VERSION=1;
+export const NET_VERSION=2;
 export interface Member {peer:string;car:string;ready:boolean}
-export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted'] as const satisfies readonly (keyof Body)[];
+export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];
 const projectileKeys=['id','x','y','px','py','heading','speed','owner','target','life','damage'] as const;
 const hazardKeys=['id','x','y','owner','life','arm','radius'] as const;
@@ -15,7 +15,7 @@ const numbers=(v:unknown,n:number):v is number[]=>Array.isArray(v)&&v.length===n
 export function validMembers(v:unknown):v is Member[]{return Array.isArray(v)&&v.length>=1&&v.length<=4&&v.every(m=>m&&typeof m.peer==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(m.peer)&&CARS.some(c=>c.id===m.car)&&typeof m.ready==='boolean')&&new Set(v.map(m=>m.peer)).size===v.length;}
 export function validInput(v:unknown):v is Input {
   if(!v||typeof v!=='object')return false;const i=v as Input;
-  return finite(i.steer)&&Math.abs(i.steer)<=1&&finite(i.throttle)&&i.throttle>=0&&i.throttle<=1&&['brake','drift','boost','item'].every(k=>typeof i[k as keyof Input]==='boolean');
+  return finite(i.steer)&&Math.abs(i.steer)<=1&&finite(i.throttle)&&i.throttle>=-1&&i.throttle<=1&&['brake','drift','boost','item'].every(k=>typeof i[k as keyof Input]==='boolean');
 }
 export function networkRace(members:Member[],localPeer:string,seed:number){
   const race=new Race('viper',emptyUpgrades(),'classic',seed,8);race.networked=true;race.localId=members.findIndex(m=>m.peer===localPeer);if(race.localId<0)throw Error('방 참가 정보를 확인하지 못했습니다.');

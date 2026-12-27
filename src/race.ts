@@ -86,7 +86,7 @@ export class Race {
   }
   reset(r:Racer,penalty=true) {
     const safeS=Math.min(r.progress, r.gate*track.length/track.gates)-65,p=track.at(safeS);
-    r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.z=0;r.body.vz=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
+    r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.reverseTime=0;r.body.z=0;r.body.vz=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
     r.s=p.s;r.previousS=p.s;r.progress=safeS;r.hint=-1;r.recovery=0;
     if(penalty){r.respawns++;r.body.nitro=Math.max(0,r.body.nitro-12);}
   }

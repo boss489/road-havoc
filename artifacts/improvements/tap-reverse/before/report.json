@@ -1,0 +1,285 @@
+{
+  "phase": "before",
+  "runs": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "size": {
+        "x": 18,
+        "y": 742,
+        "width": 57,
+        "height": 65
+      },
+      "corner": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "speed": 140.17569666783456,
+        "headingDelta": 1.4908122583250987,
+        "distance": 391.5247727339141,
+        "steering": 0.9999993192018656,
+        "charge": 0.7451933527127487,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.700000000000273
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "speed": 153.95247067453647,
+        "headingDelta": 1.6955055526567655,
+        "distance": 424.6466019657655,
+        "steering": 0.9999999063155235,
+        "charge": 0.7451933527127487,
+        "miniBoost": 0.31666666666666626,
+        "boosting": true,
+        "collisions": 0,
+        "frameP95": 16.700000000000273
+      },
+      "reverse": {
+        "input": {
+          "steer": 0,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "speed": 0,
+        "headingDelta": 0,
+        "distance": 0,
+        "steering": 0,
+        "charge": 0,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.800000000000182
+      }
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "size": {
+        "x": 25,
+        "y": 286,
+        "width": 72,
+        "height": 72
+      },
+      "corner": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "speed": 141.22295919579963,
+        "headingDelta": 1.476117751703975,
+        "distance": 388.94160177686973,
+        "steering": 0.9999992349566463,
+        "charge": 0.7451933527127487,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.699999999999818
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "speed": 153.87788992007094,
+        "headingDelta": 1.6695497648940152,
+        "distance": 421.28460294494806,
+        "steering": 0.9999998816950235,
+        "charge": 0.7451933527127487,
+        "miniBoost": 0.3249999999999996,
+        "boosting": true,
+        "collisions": 0,
+        "frameP95": 16.700000000000728
+      },
+      "reverse": {
+        "input": {
+          "steer": 0,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "speed": 0,
+        "headingDelta": 0,
+        "distance": 0,
+        "steering": 0,
+        "charge": 0,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.799999999999272
+      }
+    },
+    {
+      "viewport": {
+        "width": 800,
+        "height": 1280
+      },
+      "size": {
+        "x": 18,
+        "y": 1178,
+        "width": 57,
+        "height": 65
+      },
+      "corner": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "speed": 141.22295919579963,
+        "headingDelta": 1.476117751703975,
+        "distance": 388.94160177686973,
+        "steering": 0.9999992349566463,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.700000000000728
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "speed": 153.87788992007094,
+        "headingDelta": 1.6695497648940152,
+        "distance": 421.28460294494806,
+        "steering": 0.9999998816950235,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.3249999999999996,
+        "boosting": true,
+        "collisions": 0,
+        "frameP95": 16.700000000000728
+      },
+      "reverse": {
+        "input": {
+          "steer": 0,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "speed": 0,
+        "headingDelta": 0,
+        "distance": 0,
+        "steering": 0,
+        "charge": 0,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.700000000000728
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "size": {
+        "x": 25,
+        "y": 690,
+        "width": 72,
+        "height": 72
+      },
+      "corner": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": true,
+          "boost": false,
+          "item": false
+        },
+        "speed": 141.22295919579963,
+        "headingDelta": 1.476117751703975,
+        "distance": 388.94160177686973,
+        "steering": 0.9999992349566463,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.80000000000109
+      },
+      "exit": {
+        "input": {
+          "steer": 1,
+          "throttle": 1,
+          "brake": false,
+          "drift": false,
+          "boost": true,
+          "item": false
+        },
+        "speed": 153.87788992007094,
+        "headingDelta": 1.6695497648940152,
+        "distance": 421.28460294494806,
+        "steering": 0.9999998816950235,
+        "charge": 0.7414433527127486,
+        "miniBoost": 0.3249999999999996,
+        "boosting": true,
+        "collisions": 0,
+        "frameP95": 16.799999999999272
+      },
+      "reverse": {
+        "input": {
+          "steer": 0,
+          "throttle": 1,
+          "brake": true,
+          "drift": false,
+          "boost": false,
+          "item": false
+        },
+        "speed": 0,
+        "headingDelta": 0,
+        "distance": 0,
+        "steering": 0,
+        "charge": 0,
+        "miniBoost": 0,
+        "boosting": false,
+        "collisions": 0,
+        "frameP95": 16.700000000000728
+      }
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "defaultControl": "joystick",
+  "passed": true
+}

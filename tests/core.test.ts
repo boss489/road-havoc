@@ -5,12 +5,12 @@ import { createBody, neutralInput, stepBody, obbContact, resolveCollision, swept
 import { Race } from '../src/race.ts';
 import { track } from '../src/track.ts';
 import { defaults, validateProfile } from '../src/storage.ts';
-test('Touch devices default to joystick without replacing saved steering preferences',()=>{
+test('Tap to Steer is the default without replacing saved steering preferences',()=>{
   const original=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
   try{
     Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:(query:string)=>({matches:query==='(pointer: coarse)'})});
-    assert.equal(defaults().settings.controls,'joystick');
-    assert.equal(validateProfile({settings:{controls:'invalid'}}).settings.controls,'joystick');
+    assert.equal(defaults().settings.controls,'buttons');
+    assert.equal(validateProfile({settings:{controls:'invalid'}}).settings.controls,'buttons');
     for(const controls of ['buttons','drag','joystick'])assert.equal(validateProfile({settings:{controls}}).settings.controls,controls);
     Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:()=>({matches:false})});
     assert.equal(defaults().settings.controls,'buttons');
@@ -43,6 +43,32 @@ test('Releasing and reversing steering responds without a second long rotation d
     if(next===0){assert.ok((b.heading-heading)*180/Math.PI<10,`release at ${speed}`);assert.ok(Math.abs(b.angularVelocity)<.02);}
     else assert.ok(b.angularVelocity<0,`countersteer at ${speed}`);
   }
+});
+test('Human brake stops first, then reverses slowly; releasing resumes forward without reverse nitro',()=>{
+  for(const spec of CARS)for(const surface of [1,.54]){
+    const b=createBody(spec,emptyUpgrades(),0,0,0);b.vx=350;
+    const reverse={...neutralInput(),throttle:-1,brake:true,boost:true,drift:true},fuel=b.nitro;
+    for(let i=0;i<36;i++)stepBody(b,reverse,STEP,surface,0);
+    assert(b.forwardSpeed>0);assert.equal(b.reverseTime,0,'No reverse countdown at racing speed');
+    for(let i=0;i<480;i++)stepBody(b,reverse,STEP,surface,0);
+    assert(b.forwardSpeed<-40&&b.forwardSpeed>=-100,spec.id);assert(!b.boosting&&!b.drifting);assert(b.nitro>=fuel);
+    assert.equal(b.reverseTime,.4);
+    for(let i=0;i<240;i++)stepBody(b,{...neutralInput(),throttle:1},STEP,surface,0);
+    assert(b.forwardSpeed>100);assert.equal(b.reverseTime,0);
+  }
+});
+test('Reverse hold cancels on release and reset; reverse steering follows wheel direction',()=>{
+  const reverse={...neutralInput(),throttle:-1,brake:true};
+  const b=createBody(CARS[0],emptyUpgrades(),0,0,0);
+  for(let i=0;i<24;i++)stepBody(b,reverse,STEP,1,0);
+  assert.equal(b.x,0);assert(b.reverseTime>0&&b.reverseTime<.4);
+  stepBody(b,neutralInput(),STEP,1,0);assert.equal(b.reverseTime,0);
+  for(let i=0;i<24;i++)stepBody(b,reverse,STEP,1,0);assert.equal(b.x,0);
+  for(let i=0;i<120;i++)stepBody(b,reverse,STEP,1,0);
+  for(let i=0;i<60;i++)stepBody(b,{...reverse,steer:1},STEP,1,0);
+  assert(b.heading<-.1);assert(b.angularVelocity<0);
+  const race=new Race('viper',emptyUpgrades(),'time',42);race.player.body=b;race.reset(race.player);
+  assert.equal(b.reverseTime,0);assert.equal(b.forwardSpeed,100);
 });
 test('Coasting comes to rest without rolling resistance reversing the car',()=>{
   const b=createBody(CARS[0],emptyUpgrades(),0,0,0);b.vx=.02;

@@ -39,3 +39,12 @@
 .touch-controls .brake-button,.touch-controls .item-button{max-width:calc((100% - 8px)/2)}
 
 @media(any-pointer:coarse) and (min-width:600px) and (min-height:600px){.steer-pad{--pad-width:210px;--pad-height:120px;--stick-size:160px;--thumb-size:68px}.steer-pad small{font-size:10px}.stick-thumb .icon{width:30px}}
+
+.steering.tap-steering{flex:1;min-width:100px;max-width:calc(176px * var(--button-scale) + 12px)}
+.tap-steering button[data-control="left"],.tap-steering button[data-control="right"]{flex:1;height:calc(88px * var(--button-scale))}
+.tap-steering button:not(.throttle-button) .icon{width:34px;height:34px}
+.touch-controls .brake-button span{font-size:8px;letter-spacing:.3px;white-space:nowrap}
+.touch-controls .brake-button.reversing{border-color:#ffd280;color:#ffe6aa;background:#685020d9}
+@media(max-width:800px){.steering.tap-steering{min-width:96px;max-width:calc(148px * var(--button-scale) + 8px)}}
+@media(max-width:400px){.touch-controls{gap:12px}}
+@media(any-pointer:coarse) and (min-width:600px) and (min-height:600px){.steering.tap-steering{max-width:calc(208px * var(--button-scale) + 12px)}.tap-steering button[data-control="left"],.tap-steering button[data-control="right"]{height:calc(112px * var(--button-scale))}.tap-steering button:not(.throttle-button) .icon{width:42px;height:42px}}
