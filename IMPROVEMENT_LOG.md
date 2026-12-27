@@ -202,3 +202,10 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Four isolated Chrome peers through public PeerJS signaling and real WebRTC pass native guest reverse, R display, reverse steering and cancellation on host/guest. Existing collision feedback, repair, authoritative reset, host hold/resume, finish order, rematch and disconnect-to-AI checks pass. `artifacts/improvements/tap-reverse/multiplayer/report.json`. The reverse fixture stays near the following contact fixture so artificial teleport interpolation does not suppress proximity-based effects.
 
 **Next:** Publish and check the public build. Physical Galaxy Tab thumb reach, display scaling and touch latency remain unverified.
+
+
+**Published and verified:** Source `9106a65` deployed successfully in [GitHub Pages run 52028488617](https://github.com/boss489/road-havoc/actions/runs/52028488617). Public game: https://boss489.github.io/road-havoc/.
+
+- Public Chrome smoke at 390×844 / DPR 2 confirms fresh-profile Tap to Steer, native brake hold into reverse with R display, cancellation back to automatic forward, native nitro **260 km/h**, pause/resume, eight cars and saved upgrade persistence. Offline reload/play succeeds with **24 cached files**. No script exceptions or failed HTTP responses. `artifacts/improvements/tap-reverse/public/{report.json,reverse.jpg}`.
+- Public HTML serves `index-BJxDN3em.js` and `index-DentpEnT.css`; offline cache is `road-havoc-4c9a8cae0d2a`. Chrome DevTools MCP independently confirms the production bundle, no development hooks, 104×112 tablet steering buttons and no console warnings/errors.
+- Complete. Existing saved steering preferences remain intact; select Tap to Steer in settings to switch an existing joystick profile. Physical Galaxy Tab ergonomics/latency remain the stated limitation; online room participants must all refresh to the current protocol. This evidence-only receipt skips a redundant deployment.
