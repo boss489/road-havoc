@@ -259,3 +259,9 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Evidence: `artifacts/improvements/fence-continuity/{before,after,keyboard}/`; browser replay: `node tests/fence-review.mjs`.
 
 **Next / limits:** Publish and verify the public build. Physical phone/tablet driving was not tested; browser results cover these reproducible routes, not every possible collision angle.
+
+**Published and verified:** Source `541bfad` deployed successfully in [GitHub Pages run 52117243961](https://github.com/boss489/road-havoc/actions/runs/52117243961). Public game: https://boss489.github.io/road-havoc/.
+
+- The public JavaScript, CSS, Three.js bundle and service worker match the locally tested production files byte for byte: `index-BF9JfbJ3.js`, `index-D4JZLx1D.css`, `three-DJVy89Kb.js`; cache `road-havoc-7a1800538ac0`.
+- Public mobile Chrome at 390×844 / DPR 2 passes native screen-edge steering, nitro **295 km/h**, the current drift double-tap brake/reverse gesture, forward recovery, pause/resume, saved upgrades and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. Evidence: `artifacts/improvements/fence-continuity/public/`.
+- Chrome DevTools MCP independently confirms the production bundle and clean console. Complete; physical-device driving remains untested. This evidence-only receipt skips a redundant deployment.
