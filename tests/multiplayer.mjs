@@ -29,7 +29,9 @@ try{
   await host.keyboard.down('w');await wait(host,()=>window.__havoc.race.player.input.throttle===1);await wait(guest,()=>window.__havoc.race.racers[0].body.forwardSpeed>100);await host.keyboard.up('w');
   report.checks.push('Native mobile gas moves only DRIVER 2 on host; native host keyboard moves DRIVER 1 on guests');
   await host.evaluate(async()=>{const {track}=await import('/src/track.ts'),{createBody}=await import('/src/physics.ts'),r=window.__havoc.race.racers[1],p=track.at(track.length*.035);Object.assign(r.body,createBody(r.body.spec,r.body.upgrades,p.x,p.y,p.heading));r.hint=-1;});
-  const brake=await guest.locator('[data-control="brake"]').boundingBox(),reverseTouch={id:1,x:brake.x+brake.width/2,y:brake.y+brake.height/2};
+  const brake=await guest.locator('[data-control="drift"]').boundingBox(),reverseTouch={id:1,x:brake.x+brake.width/2,y:brake.y+brake.height/2};
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[reverseTouch]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[reverseTouch]});
   await wait(host,()=>window.__havoc.race.racers[1].body.forwardSpeed< -40);await wait(guest,()=>window.__havoc.race.player.body.forwardSpeed< -40);
   assert.equal(await guest.locator('#drive-direction').textContent(),'R · KM/H');
@@ -38,7 +40,7 @@ try{
   await wait(host,()=>window.__havoc.race.racers[1].body.angularVelocity< -.3);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
   await wait(host,()=>window.__havoc.race.racers[1].body.reverseTime===0);await wait(guest,()=>window.__havoc.race.player.body.reverseTime===0);
-  report.checks.push('Native guest brake hold reverses on host and guest; R indicator, reverse steering and cancellation synchronize');
+  report.checks.push('Native guest drift double-tap and hold reverses on host and guest; R indicator, reverse steering and cancellation synchronize');
   for(const p of [host,guest])await p.evaluate(()=>{const s=window.__havoc.scene,original=s.onEvent;window.onlineImpacts=[];s.onEvent=e=>{if(e.type==='collision'&&[e.racer,e.other].includes(0)&&[e.racer,e.other].includes(1))window.onlineImpacts.push({other:e.other,racer:e.racer,shake:s.shake});original(e);};});
   await host.evaluate(async()=>{const {track}=await import('/src/track.ts'),race=window.__havoc.race,p=track.at(track.length*.035);for(const r of race.racers.slice(0,2)){const b=r.body,d=r.id===0?0:90,speed=r.id===0?600:0;b.x=b.px=p.x+Math.cos(p.heading)*d;b.y=b.py=p.y+Math.sin(p.heading)*d;b.heading=b.previousHeading=p.heading;b.vx=Math.cos(p.heading)*speed;b.vy=Math.sin(p.heading)*speed;b.forwardSpeed=speed;b.z=b.vz=b.angularVelocity=b.steeringAngle=b.wallCooldown=b.invincible=0;b.hp=b.maxHp;r.hint=-1;}});
   await host.keyboard.down('w');for(const p of [host,guest]){await wait(p,()=>window.onlineImpacts.length>0);assert((await p.evaluate(()=>window.onlineImpacts[0].shake))>0,'Both peers receive their collision response');}await host.keyboard.up('w');

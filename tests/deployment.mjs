@@ -57,14 +57,16 @@ try {
     await page.waitForFunction(()=>!document.querySelector('[data-control].pressed'));
   }
   report.checks.push('Both screen edges receive native touches above the driving buttons, with release/cancel clearing the highlight');
-  const brake=await page.locator('[data-control="brake"]').boundingBox();
+  const brake=await page.locator('[data-control="drift"]').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:brake.x+brake.width/2,y:brake.y+brake.height/2,id:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:brake.x+brake.width/2,y:brake.y+brake.height/2,id:1}]});
   await page.waitForFunction(()=>document.querySelector('#drive-direction')?.textContent==='R · KM/H'&&Number(document.querySelector('#speed')?.textContent)>10,null,{timeout:15000});
   assert(!await page.locator('.speed-lines').evaluate(el=>el.classList.contains('boosting')));
   await page.screenshot({path:'artifacts/screenshots/21-live-mobile-reverse.jpg',type:'jpeg',quality:80});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
   await page.waitForFunction(()=>document.querySelector('#drive-direction')?.textContent==='KM/H'&&Number(document.querySelector('#speed')?.textContent)>30);
-  report.checks.push('Tap to Steer default; native brake hold stops then reverses, shows R, and cancellation restores automatic forward drive');
+  report.checks.push('Tap to Steer default; native drift double-tap and hold stops then reverses, shows R, and cancellation restores automatic forward drive');
   await page.getByRole('button', { name: '일시정지', exact: true }).tap();
   const paused = await page.locator('#timer').textContent();
   await page.waitForTimeout(400);

@@ -24,7 +24,8 @@ const expectSteer=async(min,max=min)=>{
   await page.waitForFunction(({min,max})=>{const value=Number(document.querySelector('.steer-pad')?.getAttribute('aria-valuenow'));return value>=min&&value<=max;},{min,max},{timeout:1000});
   report.longestSteeringWaitMs=Math.max(report.longestSteeringWaitMs||0,Date.now()-start);
 };
-const pressed=async action=>page.locator(`[data-control="${action}"].pressed`).count();
+const pressed=async action=>page.locator(`[data-control="${action==='brake'?'drift':action==='item'?'boost':action}"].pressed${['brake','item'].includes(action)?'.secondary-pressed':':not(.secondary-pressed)'}`).count();
+const doubleHold=async(action,held=[],id=2)=>{const p=await point(action,id);await touch('touchStart',[...held,p]);await touch('touchEnd',[p]);await touch('touchStart',[...held,p]);return p;};
 const resize=async(width,height)=>{
   await page.setViewportSize({width,height});
   await page.waitForFunction(()=>{const b=document.querySelector('#game canvas').getBoundingClientRect();return Math.abs(b.width-innerWidth)<2&&Math.abs(b.height-innerHeight)<2;});
@@ -81,19 +82,18 @@ try{
   assert.equal(await pressed('boost'),1);await touch('touchEnd',[]);await neutral();
   report.checks.push('Releasing one of two fingers on a button keeps the remaining press active');
 
-  a=await point('steer');const slideDrift=await point('drift',2),slideBoost=await point('boost',2),slideBrake=await point('brake',2),slideItem=await point('item',2);
+  a=await point('steer');const slideDrift=await point('drift',2),slideBoost=await point('boost',2);
   await touch('touchStart',[a,slideDrift]);a={...a,x:a.x+30};
-  for(const [finger,action] of [[slideBoost,'boost'],[slideBrake,'brake'],[slideDrift,'drift']]){
+  for(const [finger,action] of [[slideBoost,'boost'],[slideDrift,'drift']]){
     await touch('touchMove',[a,finger]);await expectSteer(.5,1);
-    for(const name of ['drift','boost','brake'])assert.equal(await pressed(name),Number(name===action));
+    await page.waitForFunction(action=>document.querySelector(`[data-control="${action}"]`)?.classList.contains('pressed'),action,{timeout:1000});
+    for(const name of ['drift','boost','brake'])assert.equal(await pressed(name),Number(name===action),`${action}/${name}`);
   }
-  await touch('touchMove',[a,slideItem]);
-  for(const action of ['drift','boost','brake','item'])assert.equal(await pressed(action),0);
   await touch('touchMove',[a,slideBoost]);assert.equal(await pressed('boost'),1);
   const d=await page.locator('[data-control="drift"]').boundingBox(),b=await page.locator('[data-control="boost"]').boundingBox();
   await touch('touchMove',[a,{...slideBoost,x:(d.x+d.width+b.x)/2}]);assert.equal(await pressed('boost'),0);
   await touch('touchEnd',[]);await neutral();
-  report.checks.push('Two-thumb sliding switches drift/nitro/brake, ignores item crossing, releases in the gap and leaves no stuck buttons');
+  report.checks.push('Two-thumb sliding switches drift/nitro, never triggers a secondary action, releases in the gap and leaves no stuck buttons');
 
   await touch('touchStart',[boost,secondBoost]);const movingDrift=await point('drift',2);
   await touch('touchMove',[boost,movingDrift]);assert.equal(await pressed('boost'),1);assert.equal(await pressed('drift'),1);
@@ -108,7 +108,7 @@ try{
   assert((await steer())>.5);for(const action of ['drift','boost','throttle'])assert.equal(await pressed(action),1);
   if(dev){const input=await page.evaluate(()=>window.__havoc.race.player.input);assert(input.steer>.5&&input.drift&&input.boost&&input.throttle===1);}
   await touch('touchEnd',[nitro]);assert.equal(await pressed('boost'),0);assert.equal(await pressed('drift'),1);assert((await steer())>.5);
-  const brake=await point('brake',5);await touch('touchStart',[a,drift,gas,brake]);
+  await touch('touchEnd',[drift]);await doubleHold('drift',[a,gas],5);
   assert.equal(await pressed('brake'),1);
   if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.brake),true);
   await touch('touchCancel',[]);await neutral();
@@ -116,10 +116,10 @@ try{
 
   if(dev){
     await page.evaluate(()=>{window.__havoc.setItem('repair');window.itemUses=0;const scene=window.__havoc.scene,original=scene.onEvent;scene.onEvent=e=>{if(e.type==='item'&&e.racer===0)window.itemUses++;original(e);};});
-    const item=await point('item',2);a=await point('steer');
-    await touch('touchStart',[a,item]);await touch('touchMove',[{...a,x:a.x+30},item]);
+    a=await point('steer');await touch('touchStart',[a]);a={...a,x:a.x+30};await touch('touchMove',[a]);await doubleHold('boost',[a]);
+    assert.equal(await pressed('boost'),0);assert.equal(await pressed('item'),1);
     await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.itemUses),1);assert((await steer())>.5);
-    await touch('touchEnd',[]);report.checks.push('Item activates once while steering with a second finger');
+    await touch('touchEnd',[]);report.checks.push('Double-tap nitro uses an item once while steering with another finger');
   }
 
   a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+30}]);
@@ -153,7 +153,7 @@ try{
       const drift=await point('drift');await touch('touchMove',[drift]);assert.equal(await pressed('drift'),1);
       if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),0);
       await touch('touchCancel',[]);await neutral();
-      for(const action of ['brake','boost','item','throttle']){
+      for(const action of ['drift','boost','throttle']){
         await touch('touchStart',[await point(action)]);assert.equal(await pressed(action),1);
         if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),0,`${action} must override the steering region underneath`);
         await touch('touchEnd',[]);await neutral();

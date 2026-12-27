@@ -65,7 +65,7 @@ try{
     await touch('touchEnd',[]);await drive(.25);assert(Math.abs((await state()).steering)<.01);
 
     await setup(.14,0,true);await page.screenshot({path:`${output}/${viewport.width}-wall.jpg`,type:'jpeg',quality:80});
-    const brake=await point('brake');await touch('touchStart',[brake]);await drive(.2);assert.equal((await state()).speed,0,'Short brake holds still');
+    const brake=await point('drift');await touch('touchStart',[brake]);await touch('touchEnd',[]);await touch('touchStart',[brake]);await drive(.2);assert.equal((await state()).speed,0,'Short brake holds still');
     await drive(1.5);const reverse=await state();await page.screenshot({path:`${output}/${viewport.width}-reverse.jpg`,type:'jpeg',quality:80});
     if(phase!=='before'){
       assert(reverse.speed<-20&&reverse.speed>=-48&&reverse.distance<-60,'Holding brake backs away from the wall');

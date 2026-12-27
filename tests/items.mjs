@@ -25,12 +25,12 @@ try{
     const h=window.__havoc,r=h.race,p=r.pickups.find(p=>p.kind==='item'),b=r.player.body;
     b.x=b.px=p.x;b.y=b.py=p.y;r.player.hint=-1;
   });
-  await page.waitForFunction(()=>window.__havoc.race.player.item&&!window.__havoc.scene.pickupViews[0].visible&&document.querySelector('.item-button').classList.contains('charging'));
-  const pickup=await page.evaluate(()=>({item:window.__havoc.race.player.item,hidden:!window.__havoc.scene.pickupViews[0].visible,charging:document.querySelector('.item-button').classList.contains('charging')}));assert(pickup.item&&pickup.hidden&&pickup.charging);report.pickup=pickup;
+  await page.waitForFunction(()=>window.__havoc.race.player.item&&!window.__havoc.scene.pickupViews[0].visible&&document.querySelector('.item-status').classList.contains('charging'));
+  const pickup=await page.evaluate(()=>({item:window.__havoc.race.player.item,hidden:!window.__havoc.scene.pickupViews[0].visible,charging:document.querySelector('.item-status').classList.contains('charging')}));assert(pickup.item&&pickup.hidden&&pickup.charging);report.pickup=pickup;
   const items=await page.evaluate(()=>window.__havoc.items);
   for(const item of items){
     await page.evaluate(item=>{window.__prepareItem();window.__havoc.setItem(item);},item);await page.waitForTimeout(80);
-    const hud=await page.locator('.item-button').evaluate(el=>({label:el.getAttribute('aria-label'),path:el.querySelector('path').getAttribute('d'),color:el.style.getPropertyValue('--item-color')}));
+    const hud=await page.locator('.item-status').evaluate(el=>({label:el.getAttribute('aria-label'),path:el.querySelector('path').getAttribute('d'),color:el.style.getPropertyValue('--item-color')}));
     await page.keyboard.press('e');await page.waitForTimeout(item==='emp'||item==='shock'?300:180);
     const state=await page.evaluate(item=>{const h=window.__havoc;h.race.paused=true;return {consumed:h.race.player.item===null,active:h.scene.itemEffects.some(f=>f.event.type==='item'&&f.event.item===item)};},item);
     assert(state.consumed&&state.active,item);assert(hud.label&&hud.path&&hud.color);report.items.push({item,...state,hud});
