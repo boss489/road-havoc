@@ -147,6 +147,21 @@ try{
       assert.equal(await pressed('left'),0);assert.equal(await pressed('right'),1);
       if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),1);
       await touch('touchEnd',[]);await neutral();
+      await touch('touchStart',[left]);await touch('touchMove',[{id:left.id,x:195,y:380}]);
+      assert.equal(await pressed('left'),0);assert.equal(await pressed('right'),0);
+      if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),0);
+      const drift=await point('drift');await touch('touchMove',[drift]);assert.equal(await pressed('drift'),1);
+      if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),0);
+      await touch('touchCancel',[]);await neutral();
+      for(const action of ['brake','boost','item','throttle']){
+        await touch('touchStart',[await point(action)]);assert.equal(await pressed(action),1);
+        if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),0,`${action} must override the steering region underneath`);
+        await touch('touchEnd',[]);await neutral();
+      }
+      await touch('touchStart',[left]);await page.locator('[data-action="pause"]').tap();await neutral();
+      await touch('touchEnd',[]);await page.locator('[data-action="resume"]').tap();await neutral();
+      await touch('touchStart',[await point('right')]);await resize(844,390);await neutral();await touch('touchCancel',[]);
+      report.checks.push('Screen edges steer; center releases; foreground actions do not steer; pause/orientation clear edge highlights and input');
     }
     for(const [width,height] of sizes){
       await resize(width,height);
@@ -154,19 +169,21 @@ try{
         // Exercise the same CSS values emitted by the saved settings without repeated form submissions.
         const problems=await page.evaluate(({scale,lift})=>{
           const controls=document.querySelector('.race-ui');controls.style.setProperty('--button-scale',scale);controls.style.setProperty('--control-height',`${lift}px`);
-          const rects=[...document.querySelectorAll('[data-control],[data-action="pause"]')].map(el=>({action:el.dataset.control||el.dataset.action,...el.getBoundingClientRect().toJSON()})),problems=[];
+          const rects=[...document.querySelectorAll('[data-control],[data-action="pause"],[data-action="reset"]')].map(el=>({action:el.dataset.control||el.dataset.action,zone:el.classList.contains('edge-steer'),...el.getBoundingClientRect().toJSON()})),problems=[];
           if(innerWidth<=720&&innerHeight>innerWidth){
             const meter=document.querySelector('.speedometer').getBoundingClientRect();
-            for(const r of rects)if(Math.min(r.right,meter.right)>Math.max(r.left,meter.left)&&Math.min(r.bottom,meter.bottom)>Math.max(r.top,meter.top))problems.push(`instruments obscured by ${r.action}`);
+            for(const r of rects)if(!r.zone&&Math.min(r.right,meter.right)>Math.max(r.left,meter.left)&&Math.min(r.bottom,meter.bottom)>Math.max(r.top,meter.top))problems.push(`instruments obscured by ${r.action}`);
           }
           for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
-            const a=rects[i],b=rects[j];if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+.5&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+.5)problems.push(`overlap ${a.action}/${b.action}`);
+            const a=rects[i],b=rects[j];if(a.zone!==b.zone)continue;
+            if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+.5&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+.5)problems.push(`overlap ${a.action}/${b.action}`);
           }
           for(const r of rects){
-            if(r.width<44||r.height<44)problems.push(`small ${r.action}`);
+            if(r.action!=='reset'&&(r.width<44||r.height<44))problems.push(`small ${r.action}`);
+            if(r.zone&&(Math.abs(r.width-innerWidth*.35)>.5||r.height!==innerHeight||r.top!==0||(r.action==='left'?r.left!==0:r.right!==innerWidth)))problems.push(`incorrect screen region ${r.action}`);
             if(r.left<0||r.right>innerWidth+.5||r.top<0||r.bottom>innerHeight)problems.push(`offscreen ${r.action}`);
-            const target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-            const hit=target?.closest('[data-control],[data-action="pause"]');
+            const target=document.elementFromPoint(r.zone?(r.action==='left'?8:innerWidth-8):r.x+r.width/2,r.y+r.height/2);
+            const hit=target?.closest('[data-control],[data-action="pause"],[data-action="reset"]');
             if((hit?.dataset.control||hit?.dataset.action)!==r.action)problems.push(`blocked ${r.action} by ${target?.className}`);
           }
           return problems;
@@ -174,10 +191,15 @@ try{
         assert.deepEqual(problems,[],JSON.stringify({width,height,mode,scale,lift}));report.layouts++;
         if(scale===1&&lift===0&&mode==='joystick'&&(width===390||width===844))await page.screenshot({path:`${output}/${width}x${height}.png`});
       }
+      if(mode==='buttons')for(const y of [height*.28,height*.55,height*.84])for(const [x,action] of [[8,'left'],[width-8,'right']]){
+        await touch('touchStart',[{id:1,x,y}]);assert.equal(await pressed(action),1,`${width}×${height} ${action} at ${x},${y}`);
+        if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.steer),action==='left'?-1:1);
+        await touch('touchEnd',[]);await neutral();
+      }
     }
     await page.locator('.race-ui').evaluate(el=>{el.style.setProperty('--button-scale','1');el.style.setProperty('--control-height','0px');});
   }
-  report.checks.push('All three control modes: 216 viewport/scale/height combinations; no overlapping or offscreen controls, portrait instruments unobscured; targets at least 44px');
+  report.checks.push('All three control modes: 216 layouts; no overlapping foreground controls or offscreen targets; transparent steering zones span each outer 35%; 72 native edge probes pass; pause/reset/actions stay clickable above the zones');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{
   await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();

@@ -209,3 +209,25 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Public Chrome smoke at 390×844 / DPR 2 confirms fresh-profile Tap to Steer, native brake hold into reverse with R display, cancellation back to automatic forward, native nitro **260 km/h**, pause/resume, eight cars and saved upgrade persistence. Offline reload/play succeeds with **24 cached files**. No script exceptions or failed HTTP responses. `artifacts/improvements/tap-reverse/public/{report.json,reverse.jpg}`.
 - Public HTML serves `index-BJxDN3em.js` and `index-DentpEnT.css`; offline cache is `road-havoc-4c9a8cae0d2a`. Chrome DevTools MCP independently confirms the production bundle, no development hooks, 104×112 tablet steering buttons and no console warnings/errors.
 - Complete. Existing saved steering preferences remain intact; select Tap to Steer in settings to switch an existing joystick profile. Physical Galaxy Tab ergonomics/latency remain the stated limitation; online room participants must all refresh to the current protocol. This evidence-only receipt skips a redundant deployment.
+
+
+## Tap to Steer correction: screen-edge regions — 2026-12-27
+
+**Correction:** The user meant touching the left/right sides of the screen. The previous release grouped two direction buttons on the left; that did not match the intended interaction.
+
+**Changes:**
+
+- Replace the grouped direction buttons with transparent, full-height steering regions covering the outer **35% on each side**. Left holds steer left, right holds steer right, moving into the empty central 30% releases steering. Subtle edge chevrons and a tint show the held side.
+- Keep visible actions above the steering regions so pressing an action never also steers. In Tap mode, drift/brake sit at the lower left and nitro/item at the lower right; manual gas remains beside drift. Pause and track reset also retain priority.
+- Reuse the existing per-pointer input and capture/release handling. Expand input cleanup to include the new steering regions so pause, resize and cancellation remove their pressed states.
+- Update settings/help text to **Tap to Steer · 화면 양끝**. Reuse the saved `buttons` value so existing Tap profiles adopt the correction automatically. Joystick/drag preferences, reverse, physics and networking are unchanged.
+
+**Verified:**
+
+- `tests/tap-reverse.mjs`: paired captures before source edits (HEAD `4be92c4`) and after, at **390×844, 844×390, 800×1280, 1280×800**, DPR 2, installed Chrome/native CDP touches. Same initial .29 corner and .14 wall fixture, with movement through normal frames and 120 Hz physics.
+- Steering targets change from 74×88 / 88×88 phone buttons and 106×112 / 104×112 tablet buttons to **136.5×844 / 295.39×390 / 280×1280 / 448×800** screen regions. Right steering plus left drift earns **.741–.745 charge**, nitro transition works, and release centers steering. Reverse escape and reverse steering still pass. Driving samples retain **16.7–16.8 ms p95** frame times with no warnings/errors.
+- `tests/mobile-controls.mjs`: **216 layouts**, all three modes, size/height extremes, phone/tablet orientations. Foreground controls remain on screen and separate; transparent zones intentionally lie underneath them. Center release, action priority, multi-touch, item handling, pause and orientation cleanup pass. **72 native probes** near both screen edges at three heights confirm interaction outside the small chevron glyphs. Pause/reset/action hit targets remain above the zones.
+- **32 unit tests**, production build and whitespace checks pass. Chrome DevTools MCP independently confirms 448×800 tablet regions, separate action positions, and no console warnings/errors.
+- Evidence: `artifacts/improvements/edge-steering/{before,after,layouts}/`. No dependencies, input-protocol or saved-data changes.
+
+**Next:** Publish and verify the production screen-edge interactions. Physical Galaxy Tab ergonomics, latency and operating-system edge gestures remain unverified; browser touch emulation does not certify those.

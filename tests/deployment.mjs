@@ -48,6 +48,15 @@ try {
   await page.waitForFunction(()=>!document.querySelector('.speed-lines')?.classList.contains('boosting'));
   report.checks.push('Original 256 × 512 painted car art and native mobile nitro input with visible speed lines');
   assert.equal(await page.locator('[data-control="left"]').count(),1,'Fresh profiles default to Tap to Steer');
+  for(const [action,x] of [['left',8],['right',382]]){
+    const zone=await page.locator(`[data-control="${action}"]`).boundingBox();
+    assert(zone.width>=390*.3&&zone.height===844,'Steering must cover the screen edge, not a small button');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:380,id:1}]});
+    await page.waitForFunction(action=>document.querySelector(`[data-control="${action}"]`)?.classList.contains('pressed'),action);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await page.waitForFunction(()=>!document.querySelector('[data-control].pressed'));
+  }
+  report.checks.push('Both screen edges receive native touches above the driving buttons, with release/cancel clearing the highlight');
   const brake=await page.locator('[data-control="brake"]').boundingBox();
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:brake.x+brake.width/2,y:brake.y+brake.height/2,id:1}]});
   await page.waitForFunction(()=>document.querySelector('#drive-direction')?.textContent==='R · KM/H'&&Number(document.querySelector('#speed')?.textContent)>10,null,{timeout:15000});

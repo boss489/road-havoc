@@ -52,7 +52,7 @@ export class Controls {
     if(thumb)thumb.style.transform=this.drag?`translateX(${this.drag*this.thumbTravel}px)`:'';
     document.querySelector('.steer-pad')?.setAttribute('aria-valuenow',String(Number(this.drag.toFixed(2))));
   }
-  clear(){this.keys.clear();this.pointers.clear();this.drag=0;this.dragPointer=-1;this.itemPressed=false;this.showSteer();document.querySelectorAll('.touch-controls .pressed').forEach(el=>el.classList.remove('pressed'));}
+  clear(){this.keys.clear();this.pointers.clear();this.drag=0;this.dragPointer=-1;this.itemPressed=false;this.showSteer();document.querySelectorAll('.race-ui [data-control].pressed').forEach(el=>el.classList.remove('pressed'));}
   read(settings:Settings):Input {
     if(!this.enabled)return neutralInput();const values=[...this.pointers.values()],has=(key:string)=>values.includes(key);
     const left=this.keys.has('KeyA')||this.keys.has('ArrowLeft')||has('left'),right=this.keys.has('KeyD')||this.keys.has('ArrowRight')||has('right');

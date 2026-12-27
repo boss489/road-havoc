@@ -40,11 +40,23 @@
 
 @media(any-pointer:coarse) and (min-width:600px) and (min-height:600px){.steer-pad{--pad-width:210px;--pad-height:120px;--stick-size:160px;--thumb-size:68px}.steer-pad small{font-size:10px}.stick-thumb .icon{width:30px}}
 
-.steering.tap-steering{flex:1;min-width:100px;max-width:calc(176px * var(--button-scale) + 12px)}
-.tap-steering button[data-control="left"],.tap-steering button[data-control="right"]{flex:1;height:calc(88px * var(--button-scale))}
-.tap-steering button:not(.throttle-button) .icon{width:34px;height:34px}
 .touch-controls .brake-button span{font-size:8px;letter-spacing:.3px;white-space:nowrap}
 .touch-controls .brake-button.reversing{border-color:#ffd280;color:#ffe6aa;background:#685020d9}
-@media(max-width:800px){.steering.tap-steering{min-width:96px;max-width:calc(148px * var(--button-scale) + 8px)}}
 @media(max-width:400px){.touch-controls{gap:12px}}
-@media(any-pointer:coarse) and (min-width:600px) and (min-height:600px){.steering.tap-steering{max-width:calc(208px * var(--button-scale) + 12px)}.tap-steering button[data-control="left"],.tap-steering button[data-control="right"]{height:calc(112px * var(--button-scale))}.tap-steering button:not(.throttle-button) .icon{width:42px;height:42px}}
+
+/* Foreground actions win over the full-height steering areas underneath. */
+.tap-zones{position:absolute;inset:0;pointer-events:none}
+.race-ui .edge-steer{position:absolute;top:0;bottom:0;left:0;width:35%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:none}
+.race-ui .edge-steer[data-control="right"]{left:auto;right:0}
+.edge-steer .icon{position:absolute;top:55%;left:max(18px,env(safe-area-inset-left));width:28px;height:28px;color:#d4f4e4;opacity:.4}
+.edge-steer[data-control="right"] .icon{left:auto;right:max(18px,env(safe-area-inset-right))}
+.edge-steer.pressed{background:linear-gradient(90deg,#bdffe21c,transparent)}
+.edge-steer[data-control="right"].pressed{background:linear-gradient(270deg,#bdffe21c,transparent)}
+.edge-steer.pressed .icon{opacity:1;filter:drop-shadow(0 0 8px #baffd4)}
+.edge-steer:focus-visible{outline:2px solid #baffd4;outline-offset:-3px}
+.race-top,.race-footer,.touch-controls{z-index:1}
+.edge-mode .actions{display:contents}
+.edge-mode .drift-button{position:absolute;left:0;bottom:0}
+.edge-mode .boost-button{position:absolute;right:0;bottom:0}
+.edge-mode .brake-button,.edge-mode .item-button{max-width:none}
+.edge-mode .throttle-button{bottom:0;left:calc(max(44px,82px * var(--button-scale)) + 12px)}
