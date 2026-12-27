@@ -238,3 +238,24 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - Production native-touch smoke at 390×844/DPR 2 passes both outer-edge presses and cancellation, reverse and forward recovery, nitro **254 km/h**, pause/resume, saved upgrade persistence and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. Evidence: `artifacts/improvements/edge-steering/public/{report.json,reverse.jpg}`.
 - Chrome DevTools MCP separately confirms two **448×800** tablet steering regions, correct left/right hits 8 px from the viewport edges, the production bundle and no console warnings/errors. Published files: `index-BW710plY.js`, `index-dXE2AgLS.css`; cache `road-havoc-7be185e5f96c`.
 - Complete. Existing Tap profiles use the new regions after refresh. Physical tablet ergonomics, latency and operating-system edge gestures remain unverified. This documentation/evidence receipt skips rebuilding the identical published game.
+
+## Fence gaps and snagging — 2026-12-27
+
+**Problem reproduced:** Four unintended 25-world-unit fence gaps at the two road-width transitions (approximately 38.5% and 47.5% around the circuit). A segment used its starting width for both ends, so the next segment began at a different position. Native browser W input along either narrowing fence caught the exposed end cap: after one second the car had advanced only 58–64 units and slowed to 1.6–4.8 units/s. The shortcut entrance also had a rail protruding into the ramp because the opening check considered only each rail's first point.
+
+**Changes:**
+
+- Compute each fence endpoint from the width at that endpoint. Adjacent segments now meet exactly, with a gradual connection across the width change.
+- Clip complete fence segments against the straight shortcut lane plus its verge. Retain the intentional entrance and exit, with all four exposed endpoints at the verge; remove the rail crossing the ramp.
+- Fix the shared `track.barriers` geometry used by drawing and collisions. No changes to controls, vehicle physics, saved profiles, networking or assets. Preserve the preceding two-button mobile gesture changes in source `43ef501`.
+
+**Verified:**
+
+- Added three regression checks; all three fail against the original source and pass after the fix. Every circuit joint is closed except the four intended shortcut endpoints. All eight cars clear three lateral positions across all 61 shortcut samples. All eight cars pass both narrowing joints at 300 and 900 units/s without snagging.
+- `tests/fence-review.mjs`: six paired native Chrome driving runs, including both sides of both width transitions, a fast narrowing approach and full shortcut travel. Identical initial positions, headings, speeds and camera setup before/after; actual movement uses keyboard input and normal animation frames. The three previously stuck runs now advance **327 / 330 / 543 units**, retaining **404 / 362 / 505 units/s**. Shortcut wall hits **1 → 0**, with both takeoff and clean landing. Paired screenshots inspected; gaps and the fence across the ramp are visibly removed.
+- Browser p95 frame times remain **16.7–16.8 ms** in the short paired samples. Rail count **220 → 221**. No browser exceptions or console warnings/errors. Chrome DevTools MCP separately confirms the repaired visible joints and clean console.
+- `tests/driving-review.mjs`: native acceleration, cornering, steering release, braking/reverse, forward recovery, pause and restart pass. Both 450/850-unit/s angled wall impacts retain collision response with no penetration.
+- **42/42 unit tests**, including all eight AI cars finishing within the existing pace/collision budgets, production build and `git diff --check` pass.
+- Evidence: `artifacts/improvements/fence-continuity/{before,after,keyboard}/`; browser replay: `node tests/fence-review.mjs`.
+
+**Next / limits:** Publish and verify the public build. Physical phone/tablet driving was not tested; browser results cover these reproducible routes, not every possible collision angle.

@@ -27,3 +27,35 @@ test('Guardrail contact uses finite endpoints and permits airborne clearance',()
   assert(barrierContact(b,rail));b.z=10;assert.equal(barrierContact(b,rail),null);
   b.z=0;b.x=150;assert.equal(barrierContact(b,rail),null,'no invisible wall beyond the opening');
 });
+
+test('Every fence joint is closed except the four ends bordering the shortcut mouths',()=>{
+  const endpoints=track.barriers.flatMap((r,index)=>[-1,1].map(side=>({index,x:r.x+Math.cos(r.heading)*r.length/2*side,y:r.y+Math.sin(r.heading)*r.length/2*side})));
+  const open=endpoints.filter(p=>!endpoints.some(q=>p.index!==q.index&&Math.hypot(p.x-q.x,p.y-q.y)<1e-6));
+  assert.equal(open.length,4,'Only the two intentional shortcut openings have free ends');
+  const a=track.shortcut[0],b=track.shortcut.at(-1)!,length=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/length,ty=(b.y-a.y)/length;
+  for(const p of open){
+    const along=(p.x-a.x)*tx+(p.y-a.y)*ty,across=-(p.x-a.x)*ty+(p.y-a.y)*tx;
+    assert(along>0&&along<length);
+    assert(Math.abs(Math.abs(across)-(a.width/2+29))<1e-6,'Fence ends meet the shortcut verge');
+  }
+});
+
+test('All cars can use the full shortcut lane without a fence across the ramp or exit',()=>{
+  for(const car of CARS)for(const p of track.shortcut)for(const lane of [-40,0,40]){
+    const b=createBody(car,emptyUpgrades(),p.x-Math.sin(p.heading)*lane,p.y+Math.cos(p.heading)*lane,p.heading);
+    assert(track.barriers.every(rail=>!barrierContact(b,rail)),`${car.id}: blocked shortcut lane ${lane} at ${p.s}`);
+  }
+});
+
+test('All stock cars slide past both narrowing fence joints without catching an end cap',()=>{
+  for(const car of CARS)for(const side of [-1,1])for(const speed of [300,900]){
+    const a=track.samples[342],end=track.samples[351],edge=(a.width/2+29)*side;
+    const ax=a.x-Math.sin(a.heading)*edge,ay=a.y+Math.cos(a.heading)*edge;
+    const bx=end.x-Math.sin(end.heading)*edge,by=end.y+Math.cos(end.heading)*edge,heading=Math.atan2(by-ay,bx-ax),tx=Math.cos(heading),ty=Math.sin(heading);
+    const race=new Race(car.id,emptyUpgrades(),'time',42),r=race.player;
+    const b=r.body=createBody(car,emptyUpgrades(),bx-tx*100+ty*side*24,by-ty*100-tx*side*24,heading);
+    b.vx=tx*speed;b.vy=ty*speed;b.invincible=0;r.input.throttle=1;race.countdown=0;const x=b.x,y=b.y;
+    for(let i=0;i<120;i++){race.update(STEP);race.events=[];}
+    assert(b.forwardSpeed>150&&((b.x-x)*tx+(b.y-y)*ty)>200,`${car.id}: joint snag on side ${side} at ${speed}`);
+  }
+});

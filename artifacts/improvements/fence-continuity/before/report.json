@@ -1,0 +1,127 @@
+{
+  "phase": "before",
+  "runs": [
+    {
+      "name": "narrow-left",
+      "index": 342,
+      "side": -1,
+      "speed": 1.592783791363184,
+      "initialSpeed": 300,
+      "travel": 63.92299319107505,
+      "time": 1.0000000000000497,
+      "hits": 1,
+      "hp": 97.18724039818638,
+      "height": 0,
+      "peakHeight": 0,
+      "events": [
+        {
+          "type": "collision"
+        }
+      ],
+      "frameP95": 16.799999999999955
+    },
+    {
+      "name": "narrow-right",
+      "index": 342,
+      "side": 1,
+      "speed": 1.5927837917933352,
+      "initialSpeed": 300,
+      "travel": 57.765772113415785,
+      "time": 1.0166666666667172,
+      "hits": 1,
+      "hp": 97.29054918575628,
+      "height": 0,
+      "peakHeight": 0,
+      "events": [
+        {
+          "type": "collision"
+        }
+      ],
+      "frameP95": 16.799999999999727
+    },
+    {
+      "name": "narrow-fast",
+      "index": 342,
+      "side": 1,
+      "speed": 4.808642744334447,
+      "initialSpeed": 650,
+      "travel": 57.85240145531827,
+      "time": 1.0000000000000497,
+      "hits": 2,
+      "hp": 76.50474940885253,
+      "height": 0,
+      "peakHeight": 0,
+      "events": [
+        {
+          "type": "collision"
+        },
+        {
+          "type": "collision"
+        }
+      ],
+      "frameP95": 16.700000000000273
+    },
+    {
+      "name": "wide-left",
+      "index": 450,
+      "side": -1,
+      "speed": 310.2409813788847,
+      "initialSpeed": 300,
+      "travel": 353.4390181950582,
+      "time": 1.0166666666667172,
+      "hits": 1,
+      "hp": 107.18757662088805,
+      "height": 0,
+      "peakHeight": 0,
+      "events": [
+        {
+          "type": "collision"
+        }
+      ],
+      "frameP95": 16.800000000000182
+    },
+    {
+      "name": "wide-right",
+      "index": 450,
+      "side": 1,
+      "speed": 453.2012640453525,
+      "initialSpeed": 300,
+      "travel": 383.4956267263376,
+      "time": 1.0083333333333835,
+      "hits": 0,
+      "hp": 115,
+      "height": 0,
+      "peakHeight": 0,
+      "events": [],
+      "frameP95": 16.800000000000182
+    },
+    {
+      "name": "shortcut",
+      "speed": 519.0405939760615,
+      "initialSpeed": 300,
+      "travel": 1253.239158749352,
+      "time": 3.308333333333498,
+      "hits": 1,
+      "hp": 103.4483266903048,
+      "height": 0,
+      "peakHeight": 28.508333333333322,
+      "events": [
+        {
+          "type": "collision"
+        },
+        {
+          "type": "jump",
+          "text": "HARBOR JUMP"
+        },
+        {
+          "type": "jump",
+          "text": "CLEAN LANDING"
+        }
+      ],
+      "frameP95": 16.700000000000728
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "passed": true
+}

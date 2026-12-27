@@ -39,12 +39,26 @@ export class Track {
     this.shortcutStart=this.samples[10*48].s; this.shortcutEnd=this.samples[12*48].s;
     const a=this.at(this.shortcutStart), b=this.at(this.shortcutEnd);
     for(let i=0;i<=60;i++) this.shortcut.push({x:lerp(a.x,b.x,i/60),y:lerp(a.y,b.y,i/60),s:lerp(a.s,b.s,i/60),heading:Math.atan2(b.y-a.y,b.x-a.x),curvature:0,width:125});
+    const shortcutLength=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/shortcutLength,ty=(b.y-a.y)/shortcutLength,clearance=this.shortcut[0].width/2+29;
     // Rendering and collisions use the same rails, including the open shortcut mouths.
     for(let i=0;i<this.samples.length;i+=9)for(const side of [-1,1]){
-      const a=this.samples[i],b=this.samples[(i+1)%this.samples.length],end=this.samples[(i+9)%this.samples.length],edge=((a.width+b.width)/4+29)*side;
-      const ax=a.x-Math.sin(a.heading)*edge,ay=a.y+Math.cos(a.heading)*edge,bx=end.x-Math.sin(end.heading)*edge,by=end.y+Math.cos(end.heading)*edge;
-      if(this.shortcut.some(p=>Math.hypot(p.x-ax,p.y-ay)<72))continue;
-      this.barriers.push({x:(ax+bx)/2,y:(ay+by)/2,heading:Math.atan2(by-ay,bx-ax),length:Math.hypot(bx-ax,by-ay),width:5.6});
+      const start=this.samples[i],end=this.samples[(i+9)%this.samples.length];
+      // Each shared endpoint uses its own width, so narrowing cannot leave an exposed end cap.
+      const ax=start.x-Math.sin(start.heading)*(start.width/2+29)*side,ay=start.y+Math.cos(start.heading)*(start.width/2+29)*side;
+      const bx=end.x-Math.sin(end.heading)*(end.width/2+29)*side,by=end.y+Math.cos(end.heading)*(end.width/2+29)*side,dx=bx-ax,dy=by-ay;
+      // Clip the entire segment against the shortcut lane and verge, not just its first point.
+      let enter=0,leave=1;
+      for(const [position,velocity,min,max] of [
+        [(ax-a.x)*tx+(ay-a.y)*ty,dx*tx+dy*ty,0,shortcutLength],
+        [-(ax-a.x)*ty+(ay-a.y)*tx,-dx*ty+dy*tx,-clearance,clearance]
+      ]){
+        if(Math.abs(velocity)<1e-8){if(position<min||position>max){enter=1;leave=0;break;}}
+        else {const u=(min-position)/velocity,v=(max-position)/velocity;enter=Math.max(enter,Math.min(u,v));leave=Math.min(leave,Math.max(u,v));}
+      }
+      for(const [from,to] of enter<leave?[[0,enter],[leave,1]]:[[0,1]]){
+        if(to-from<1e-6)continue;
+        this.barriers.push({x:ax+dx*(from+to)/2,y:ay+dy*(from+to)/2,heading:Math.atan2(dy,dx),length:Math.hypot(dx,dy)*(to-from),width:5.6});
+      }
     }
   }
   at(s:number):Sample {
