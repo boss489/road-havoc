@@ -24,7 +24,7 @@ test('Angled stock cars stop at the visible rail at boosted speed, retaining the
 
 test('Guardrail contact uses finite endpoints and permits airborne clearance',()=>{
   const rail={x:0,y:0,heading:0,length:200,width:5.6},b=createBody(CARS[0],emptyUpgrades(),0,20,0);
-  assert(barrierContact(b,rail));b.z=10;assert.equal(barrierContact(b,rail),null);
+  assert(barrierContact(b,rail));b.z=6;b.jumpCooldown=.4;assert(barrierContact(b,rail),'A low road hop cannot pass through a guardrail');b.z=10;b.jumpCooldown=2;assert.equal(barrierContact(b,rail),null);
   b.z=0;b.x=150;assert.equal(barrierContact(b,rail),null,'no invisible wall beyond the opening');
 });
 

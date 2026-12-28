@@ -1,5 +1,5 @@
 import { angleDelta, clamp, type CarSpec, type Upgrades } from './data.ts';
-import type { Barrier } from './track.ts';
+import type { Barrier, Track } from './track.ts';
 export interface Input { steer:number; throttle:number; brake:boolean; drift:boolean; boost:boolean; item:boolean }
 export const neutralInput = ():Input => ({steer:0,throttle:0,brake:false,drift:false,boost:false,item:false});
 export interface Body {
@@ -8,13 +8,15 @@ export interface Body {
   traction:number; nitro:number; hp:number; maxHp:number; spec:CarSpec; upgrades:Upgrades;
   drifting:boolean; driftCharge:number; driftDistance:number; driftDirection:number; driftTime:number;
   boostTime:number; boosting:boolean; miniBoost:number; gripRecovery:number; wallCooldown:number;
+  groundHeight:number; suspension:number; suspensionVelocity:number; roadSlope:number;
   z:number; vz:number; jumpCooldown:number; oilTime:number; empTime:number; shieldTime:number; armorTime:number; ramTime:number; invincible:number; disrupted:number;
 }
 export function createBody(spec:CarSpec,upgrades:Upgrades,x:number,y:number,heading:number):Body {
-  return {x,y,px:x,py:y,vx:0,vy:0,heading,previousHeading:heading,angularVelocity:0,forwardSpeed:0,lateralSpeed:0,acceleration:0,steeringAngle:0,driftAngle:0,reverseTime:0,traction:1,nitro:spec.nitro*.65,hp:spec.hp,maxHp:spec.hp,spec,upgrades,drifting:false,driftCharge:0,driftDistance:0,driftDirection:0,driftTime:0,boostTime:0,boosting:false,miniBoost:0,gripRecovery:1,wallCooldown:0,z:0,vz:0,jumpCooldown:0,oilTime:0,empTime:0,shieldTime:0,armorTime:0,ramTime:0,invincible:3,disrupted:0};
+  return {x,y,px:x,py:y,vx:0,vy:0,heading,previousHeading:heading,angularVelocity:0,forwardSpeed:0,lateralSpeed:0,acceleration:0,steeringAngle:0,driftAngle:0,reverseTime:0,traction:1,nitro:spec.nitro*.65,hp:spec.hp,maxHp:spec.hp,spec,upgrades,drifting:false,driftCharge:0,driftDistance:0,driftDirection:0,driftTime:0,boostTime:0,boosting:false,miniBoost:0,gripRecovery:1,wallCooldown:0,groundHeight:0,suspension:0,suspensionVelocity:0,roadSlope:0,z:0,vz:0,jumpCooldown:0,oilTime:0,empTime:0,shieldTime:0,armorTime:0,ramTime:0,invincible:3,disrupted:0};
 }
 export function refillNitro(b:Body,amount:number){b.nitro=Math.min(b.spec.nitro,b.nitro+amount*(1+b.upgrades.nitro*.025));}
-export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:number) {
+export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:number,road?:Track) {
+  const terrain=road?.surfaceAt(b.x,b.y);surface*=terrain?.grip??1;
   b.px=b.x; b.py=b.y; b.previousHeading=b.heading;
   for(const key of ['miniBoost','boostTime','wallCooldown','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted'] as const)b[key]=Math.max(0,b[key]-dt);
   const speed=Math.hypot(b.vx,b.vy),longitudinal=b.vx*Math.cos(b.heading)+b.vy*Math.sin(b.heading),wasDrifting=b.drifting;
@@ -69,7 +71,21 @@ export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:n
   b.forwardSpeed=forward;b.lateralSpeed=lateral;
   b.vx=fx*forward+rx*lateral;b.vy=fy*forward+ry*lateral;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
-  if(b.z>0||b.vz>0){b.vz-=270*dt;b.z+=b.vz*dt;if(b.z<=0){b.z=0;b.vz=0;if(b.spec.id!=='raptor'){const landing=.93+b.upgrades.suspension*.004;b.vx*=landing;b.vy*=landing;}refillNitro(b,9);}}
+  if(road){
+    const height=road.heightAt(b.x,b.y),rise=height-b.groundHeight,travel=Math.hypot(b.vx,b.vy)*dt;
+    const slope=travel>.01?rise/travel:0,stiffness=180+b.upgrades.suspension*42+(b.spec.id==='raptor'?160:0),damping=Math.sqrt(stiffness)*1.15;
+    // A damped body follows the road; the same crest can lift a fast car clear of it.
+    if(b.z===0){
+      b.suspension-=rise;
+      b.suspensionVelocity+=(-stiffness*b.suspension-damping*b.suspensionVelocity)*dt;
+      b.suspension=clamp(b.suspension+b.suspensionVelocity*dt,-2,3);
+      if(b.roadSlope>0&&slope<=0&&height>5&&travel/dt>440&&b.jumpCooldown===0){
+        b.z=.1;b.vz=Math.min(32,travel/dt*.038)/(1+b.upgrades.suspension*.025);b.jumpCooldown=.8;
+      }
+    }else {b.z=Math.max(.001,b.z-rise);b.suspension*=Math.exp(-dt*12);b.suspensionVelocity=0;}
+    b.roadSlope=slope;b.groundHeight=height;
+  }
+  if(b.z>0||b.vz>0){b.vz-=270*dt;b.z+=b.vz*dt;if(b.z<=0){const impact=b.vz;b.z=0;b.vz=0;if(b.jumpCooldown>1&&impact< -50&&b.spec.id!=='raptor'){const landing=.93+b.upgrades.suspension*.004;b.vx*=landing;b.vy*=landing;}if(b.jumpCooldown>1&&impact< -50)refillNitro(b,9);}}
 }
 export function damage(b:Body,amount:number) {
   if(b.invincible>0||b.shieldTime>0)return 0;
@@ -79,7 +95,7 @@ export function damage(b:Body,amount:number) {
 export interface Contact { nx:number; ny:number; depth:number }
 export function barrierContact(b:Body,rail:Barrier):Contact|null {
   const dx=rail.x-b.x,dy=rail.y-b.y;
-  if(b.z>=1||dx*dx+dy*dy>(rail.length/2+(b.spec.length+b.spec.width)/2+rail.width)**2)return null;
+  if((b.z>=18||b.z>=1&&b.jumpCooldown>1)||dx*dx+dy*dy>(rail.length/2+(b.spec.length+b.spec.width)/2+rail.width)**2)return null;
   const fx=Math.cos(b.heading),fy=Math.sin(b.heading),tx=Math.cos(rail.heading),ty=Math.sin(rail.heading);
   let depth=Infinity,nx=0,ny=0;
   for(const [ax,ay] of [[fx,fy],[-fy,fx],[tx,ty],[-ty,tx]]){

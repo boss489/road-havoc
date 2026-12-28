@@ -1,6 +1,7 @@
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
-import { track } from './track.ts';
+import { Track, track } from './track.ts';
+import { CIRCUITS } from './circuits.ts';
 export interface Racer { id:number; name:string; body:Body; input:Input; personality:Personality; s:number; previousS:number; progress:number; gate:number; lap:number; lastLap:number; laps:number[]; finished:number; hint:number; item:Item|null; itemCooldown:number; destroyed:number; recovery:number; lane:number; shortcut:boolean; kills:number; respawns:number; hits:number; nearMisses:number; boosts:number; wasBoosting:boolean; topSpeed:number; airTime:number; slip:number; nearestDistance:number;recoveries:number;wrecks:number;errorTime:number }
 export interface RaceEvent { type:'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item }
 export interface Projectile { id:number; x:number; y:number; px:number; py:number; heading:number; speed:number; owner:number; target:number; life:number; type:'missile'|'bullet'; damage:number }
@@ -8,36 +9,37 @@ export interface Hazard { id:number; x:number; y:number; owner:number; life:numb
 export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jump'; cooldown:number }
 export interface Result { position:number; time:number; bestLap:number; speed:number; drift:number; boosts:number; kills:number; near:number; air:number; base:number; bonus:number; total:number; clean:boolean; noRespawn:boolean; comeback:boolean; mode:Mode }
 export class Race {
+  track:Track;
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
   localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
-  constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8) {
-    this.mode=mode;this.random=rng(seed);
+  constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0) {
+    this.track=region?new Track(region):track;this.mode=mode;this.random=rng(seed);
     const total=mode==='time'?1:mode==='boss'?2:count;
     for(let i=0;i<total;i++) {
-      const s=-95-Math.floor(i/2)*115, p=track.at(s),lane=i%2===0?-53:53;
+      const s=-95-Math.floor(i/2)*115, p=this.track.at(s),lane=i%2===0?-53:53;
       let spec=i===0?tuned(CARS.find(c=>c.id===carId)??CARS[0],upgrades):CARS[(i+Math.floor(this.random()*6))%CARS.length];
-      if(mode==='boss'&&i===1)spec={...CARS[1],id:'bison',name:'BLACK BISON',hp:245,mass:2100,acceleration:240,color:'#292c35'};
+      if(mode==='boss'&&i===1){const boss=CIRCUITS[this.track.region].boss,base=CARS.find(c=>c.id===boss.car)!;spec={...base,id:this.track.region===0?'bison':base.id,name:boss.name,hp:Math.max(base.hp,220)+this.track.region*5,mass:Math.max(base.mass,1800),acceleration:Math.max(base.acceleration,240),color:boss.color};}
       const b=createBody(spec,i===0?upgrades:emptyUpgrades(),p.x-Math.sin(p.heading)*lane,p.y+Math.cos(p.heading)*lane,p.heading);
-      this.racers.push({id:i,name:i===0?'YOU':mode==='boss'?'JACK IRON':AI_NAMES[i-1],body:b,input:neutralInput(),personality:PERSONALITIES[i%5],s:p.s,previousS:p.s,progress:s,gate:0,lap:1,lastLap:0,laps:[],finished:0,hint:-1,item:null,itemCooldown:2+i,destroyed:0,recovery:0,lane,shortcut:i%4===0,kills:0,respawns:0,hits:0,nearMisses:0,boosts:0,wasBoosting:false,topSpeed:0,airTime:0,slip:0,nearestDistance:0,recoveries:0,wrecks:0,errorTime:0});
+      this.racers.push({id:i,name:i===0?'YOU':mode==='boss'?CIRCUITS[this.track.region].boss.name:AI_NAMES[i-1],body:b,input:neutralInput(),personality:PERSONALITIES[i%5],s:p.s,previousS:p.s,progress:s,gate:0,lap:1,lastLap:0,laps:[],finished:0,hint:-1,item:null,itemCooldown:2+i,destroyed:0,recovery:0,lane,shortcut:i%4===0,kills:0,respawns:0,hits:0,nearMisses:0,boosts:0,wasBoosting:false,topSpeed:0,airTime:0,slip:0,nearestDistance:0,recoveries:0,wrecks:0,errorTime:0});
     }
     for(const fraction of [.085,.235,.415,.60,.80,.94])for(const offset of [-65,65]){
-      const p=track.at(track.length*fraction);this.pickups.push({x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,s:p.s,kind:'item',cooldown:0});
+      const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,s:p.s,kind:'item',cooldown:0});
     }
-    for(const fraction of [.34,.87]){const p=track.at(track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
-    const jump=track.shortcut[14];this.pickups.push({x:jump.x,y:jump.y,s:jump.s,kind:'jump',cooldown:0});
-    for(let i=0;i<9;i++){const p=track.at(track.length*(.59+i*.006)),offset=(i%2?1:-1)*105;this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
+    for(const fraction of [.34,.87]){const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
+    const jump=this.track.shortcut[14];this.pickups.push({x:jump.x,y:jump.y,s:jump.s,kind:'jump',cooldown:0});
+    for(let i=0;i<9;i++){const p=this.track.at(this.track.length*(.59+i*.006)),offset=(i%2?1:-1)*105;this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
   }
   get player(){return this.racers[this.localId];}
   get standings(){return [...this.racers].sort((a,b)=>a.finished&&b.finished?a.finished-b.finished:a.finished?-1:b.finished?1:b.progress-a.progress);}
   emit(type:RaceEvent['type'],r:Racer,value=1,text?:string,x=r.body.x,y=r.body.y,item?:Item){const event:RaceEvent={type,x,y,value,racer:r.id,text,item};this.events.push(event);return event;}
   ai(r:Racer) {
-    const b=r.body,speed=Math.hypot(b.vx,b.vy),p=track.at(r.s),look=100+speed*.36;
-    let target=track.at(r.s+look),lane=r.lane*.4,targetSpeed=b.spec.speed*1.04;
+    const b=r.body,speed=Math.hypot(b.vx,b.vy),p=this.track.at(r.s),look=100+speed*.36;
+    let target=this.track.at(r.s+look),lane=r.lane*.4,targetSpeed=b.spec.speed*1.04;
     // Brake for each corner at its braking distance, using this car's grip and yaw limit.
     for(let d=0;d<=780;d+=65){
-      const curve=Math.max(.0001,Math.abs(track.at(r.s+d).curvature));
-      const turnSpeed=Math.min(Math.sqrt(570*b.spec.grip/7.8/curve),(Math.sqrt(810000+6660/curve)-900)/2*.9);
+      const curve=Math.max(.0001,Math.abs(this.track.at(r.s+d).curvature));
+      const turnSpeed=Math.min(Math.sqrt(570*b.spec.grip*CIRCUITS[this.track.region].grip/7.8/curve),(Math.sqrt(810000+6660/curve)-900)/2*.9);
       targetSpeed=Math.min(targetSpeed,Math.sqrt(turnSpeed**2+2*310*Math.max(0,d-90)));
     }
     const threats=this.racers.filter(o=>o!==r&&o.destroyed<=0).map(o=>{
@@ -58,12 +60,12 @@ export class Race {
       const dx=h.x-b.x,dy=h.y-b.y,ahead=dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side=-dx*Math.sin(p.heading)+dy*Math.cos(p.heading);
       if(ahead>0&&ahead<look+90&&Math.abs(side+offset-lane)<h.radius+32)lane=clamp(offset+side+(side>0?-1:1)*(h.radius+48),-p.width*.5+35,p.width*.5-35);
     }
-    if(r.shortcut&&r.s>track.shortcutStart-110&&r.s<track.shortcutEnd-100){
-      const start=track.shortcut[0],end=track.shortcut[60],length=Math.hypot(end.x-start.x,end.y-start.y);
+    if(r.shortcut&&r.s>this.track.shortcutStart-110&&r.s<this.track.shortcutEnd-100){
+      const start=this.track.shortcut[0],end=this.track.shortcut[60],length=Math.hypot(end.x-start.x,end.y-start.y);
       const along=(b.x-start.x)*Math.cos(start.heading)+(b.y-start.y)*Math.sin(start.heading);
-      target=track.shortcut[Math.floor(clamp((along+look)/length,0,1)*60)];lane=0;
+      target=this.track.shortcut[Math.floor(clamp((along+look)/length,0,1)*60)];lane=0;
       targetSpeed=Math.min(targetSpeed,along<100?330:along>length-400?285:460);
-      if(along+look>length)target=track.at(track.shortcutEnd+along+look-length);
+      if(along+look>length)target=this.track.at(this.track.shortcutEnd+along+look-length);
     }
     const tx=target.x-Math.sin(target.heading)*lane,ty=target.y+Math.cos(target.heading)*lane;
     const error=angleDelta(Math.atan2(ty-b.y,tx-b.x),b.heading),distance=Math.max(70,Math.hypot(tx-b.x,ty-b.y));
@@ -85,8 +87,8 @@ export class Race {
     r.input.item=!!r.item&&r.itemCooldown<=0&&uses[r.item];
   }
   reset(r:Racer,penalty=true) {
-    const safeS=Math.min(r.progress, r.gate*track.length/track.gates)-65,p=track.at(safeS);
-    r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.reverseTime=0;r.body.z=0;r.body.vz=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
+    const safeS=Math.min(r.progress, r.gate*this.track.length/this.track.gates)-65,p=this.track.at(safeS);
+    r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.reverseTime=0;r.body.z=0;r.body.vz=0;r.body.groundHeight=this.track.heightAt(p.x,p.y);r.body.suspension=0;r.body.suspensionVelocity=0;r.body.roadSlope=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
     r.s=p.s;r.previousS=p.s;r.progress=safeS;r.hint=-1;r.recovery=0;
     if(penalty){r.respawns++;r.body.nitro=Math.max(0,r.body.nitro-12);}
   }
@@ -98,8 +100,8 @@ export class Race {
     if(this.mode==='time'&&this.tick%12===0&&!this.player.finished){const b=this.player.body;this.ghostFrames.push([this.time,b.x,b.y,b.heading]);}
     if(this.mode==='boss'){
       const boss=this.racers[1];this.bossCooldown-=dt;
-      if(this.bossCooldown<=0&&boss.destroyed<=0){this.bossCooldown=10;this.bossWindup=1.1;this.emit('warning',this.player,1,'IRON CHARGE · DODGE');}
-      if(this.bossWindup>0){this.bossWindup-=dt;if(this.bossWindup<=0){boss.body.boostTime=1.6;boss.body.shieldTime=1.6;boss.body.ramTime=2;boss.item='mine';boss.itemCooldown=0;}}
+      if(this.bossCooldown<=0&&boss.destroyed<=0){this.bossCooldown=10;this.bossWindup=1.1;this.emit('warning',this.player,1,CIRCUITS[this.track.region].boss.move+' · DODGE');}
+      if(this.bossWindup>0){this.bossWindup-=dt;if(this.bossWindup<=0){boss.body.boostTime=1.6;boss.body.shieldTime=1.6;boss.body.ramTime=2;boss.item=CIRCUITS[this.track.region].boss.item;boss.itemCooldown=0;}}
     }
     for(const pickup of this.pickups)pickup.cooldown=Math.max(0,pickup.cooldown-dt);
     for(const r of this.racers){
@@ -107,10 +109,10 @@ export class Race {
       if(r.destroyed>0){r.destroyed-=dt;if(r.destroyed<=0){b.hp=b.maxHp;this.reset(r);}continue;}
       if(!this.humanIds.has(r.id)||r.id===this.localId&&this.playerAutopilot||r.finished){if(this.tick%4===0)this.ai(r);}
       r.itemCooldown=Math.max(0,r.itemCooldown-dt);r.errorTime=Math.max(0,r.errorTime-dt);
-      const near=track.nearest(b.x,b.y,r.hint);r.hint=near.index;r.nearestDistance=near.distance;
+      const near=this.track.nearest(b.x,b.y,r.hint);r.hint=near.index;r.nearestDistance=near.distance;
       const offroad=near.distance>near.width*.5, surface=offroad?.54:near.branch?.75:1;
       const prevDrift=b.drifting,charge=b.driftCharge,prevZ=b.z;
-      stepBody(b,r.input,dt,surface,near.curvature);
+      stepBody(b,r.input,dt,surface,near.curvature,this.track);
       if(prevDrift&&!b.drifting&&charge>.4)this.emit('drift',r,charge,charge>2.4?'PERFECT DRIFT':charge>1.25?'GREAT DRIFT':'CLEAN DRIFT');
       if(prevZ>0&&b.z===0)this.emit('jump',r,1,'CLEAN LANDING');
       if(b.boosting&&!r.wasBoosting){r.boosts++;this.emit('boost',r);}r.wasBoosting=b.boosting;
@@ -123,7 +125,7 @@ export class Race {
           const rank=this.standings.indexOf(r),pool:Item[]=rank<2?['shield','repair','mine','oil','jammer','gun','armor']:rank>this.racers.length/2?['missile','multi','nitro','emp','airstrike','shock']:['gun','missile','shield','ram','oil','nitro'];
           r.item=pool[Math.floor(this.random()*pool.length)];r.itemCooldown=1;pickup.cooldown=5;this.emit('pickup',r,1,ITEM_LABELS[r.item]+' 획득',pickup.x,pickup.y,r.item);
         }else if(pickup.kind==='boost'&&b.boostTime<.1){b.boostTime=1.2;refillNitro(b,8);}
-        else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){b.vz=125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,'HARBOR JUMP');}
+        else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){b.vz=125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,CIRCUITS[this.track.region].sections[3]);}
       }
       if(b.forwardSpeed<45&&!this.humanIds.has(r.id))r.recovery+=dt;else r.recovery=0;
       if(r.recovery>7){r.recoveries++;this.reset(r);}
@@ -131,16 +133,16 @@ export class Race {
     }
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
-    const direction=track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
+    const direction=this.track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
     if(!this.result&&this.player.finished)this.finish();
   }
   progress(r:Racer,s:number,distance:number,width:number) {
-    let delta=s-r.previousS;if(delta>track.length/2)delta-=track.length;if(delta<-track.length/2)delta+=track.length;
+    let delta=s-r.previousS;if(delta>this.track.length/2)delta-=this.track.length;if(delta<-this.track.length/2)delta+=this.track.length;
     if(Math.abs(delta)<130&&distance<width*.5+65)r.progress+=delta;
     r.previousS=s;r.s=s;
-    const spacing=track.length/track.gates;
+    const spacing=this.track.length/this.track.gates;
     if(r.progress>=r.gate*spacing && r.progress-r.gate*spacing<150 && distance<width*.5+55){
-      if(r.gate>0&&r.gate%track.gates===0){r.laps.push(this.time-r.lastLap);r.lastLap=this.time;r.lap=Math.min(3,Math.floor(r.gate/track.gates)+1);this.emit('lap',r,r.lap,r.lap===3?'FINAL LAP':'LAP '+r.lap);if(r.gate===track.gates*3&&!r.finished){r.finished=this.time;this.emit('finish',r);}}
+      if(r.gate>0&&r.gate%this.track.gates===0){r.laps.push(this.time-r.lastLap);r.lastLap=this.time;r.lap=Math.min(3,Math.floor(r.gate/this.track.gates)+1);this.emit('lap',r,r.lap,r.lap===3?'FINAL LAP':'LAP '+r.lap);if(r.gate===this.track.gates*3&&!r.finished){r.finished=this.time;this.emit('finish',r);}}
       r.gate++;
     }
     // Progress may never count a missed checkpoint as a completed lap.
@@ -148,7 +150,7 @@ export class Race {
   }
   wallCollisions(r:Racer){
     const b=r.body;
-    for(const rail of track.barriers){
+    for(const rail of this.track.barriers){
       const hit=barrierContact(b,rail);if(!hit)continue;
       const {nx,ny,depth}=hit,out=b.vx*nx+b.vy*ny;
       b.x-=nx*(depth+.1);b.y-=ny*(depth+.1);
@@ -199,7 +201,7 @@ export class Race {
     if(item==='emp'||item==='shock'){
       for(const o of this.racers){const dx=o.body.x-b.x,dy=o.body.y-b.y,d=Math.hypot(dx,dy);if(o===r||d>330||o.body.shieldTime>0||o.body.invincible>0)continue;if(item==='emp'){o.body.empTime=4;o.body.disrupted=1;}else{o.body.vx+=dx/Math.max(1,d)*240;o.body.vy+=dy/Math.max(1,d)*240;this.hit(r,o,20*multiplier);}}
     }
-    if(item==='airstrike'){const target=targets[0];for(let i=0;i<3;i++){const p=track.at((target?.s??r.s+500)+i*120);this.hazards.push({id:this.nextId++,x:p.x,y:p.y,owner:r.id,life:3,arm:1.8+i*.15,type:'airstrike',radius:145});}this.emit('warning',r,1,'AIRSTRIKE INBOUND');}
+    if(item==='airstrike'){const target=targets[0];for(let i=0;i<3;i++){const p=this.track.at((target?.s??r.s+500)+i*120);this.hazards.push({id:this.nextId++,x:p.x,y:p.y,owner:r.id,life:3,arm:1.8+i*.15,type:'airstrike',radius:145});}this.emit('warning',r,1,'AIRSTRIKE INBOUND');}
   }
   takedown(owner:Racer,target:Racer,previousHp:number){if(previousHp>0&&target.body.hp===0&&owner!==target){owner.kills++;refillNitro(owner.body,30);this.emit('warning',owner,1,owner.kills>1?'MULTI TAKEDOWN':'TAKEDOWN');}}
   hit(owner:Racer,target:Racer,amount:number){const hp=target.body.hp;damage(target.body,amount);this.takedown(owner,target,hp);}

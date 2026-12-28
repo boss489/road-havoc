@@ -1,4 +1,5 @@
 import Peer, {type DataConnection} from 'peerjs';
+import { CIRCUITS, validRegion } from './circuits.ts';
 import {angleDelta, CARS} from './data.ts';
 import {neutralInput, type Input} from './physics.ts';
 import {type Race, type RaceEvent} from './race.ts';
@@ -9,7 +10,9 @@ export class OnlineRoom {
   peer:Peer;code:string;host:boolean;members:Member[]=[];links=new Map<string,Link>();status='connecting';message='서버에 연결하는 중…';race?:Race;match=0;ping=0;closed=false;
   onChange=()=>{};onStart:(race:Race)=>Promise<void>=async()=>{};onError:(message:string)=>void=()=>{};
   private timer:number;private openedAt=performance.now();private seed=0;private events:RaceEvent[]=[];private nextState?:Snapshot;private from:number[][]=[];private blend=1;private inputTicks=0;private pendingItem=false;private held=false;private loadedSelf=false;
-  constructor(car:string,code?:string){
+  region=0;
+  constructor(car:string,code?:string,region=0){
+    this.region=validRegion(region)?region:0;
     this.host=!code;this.code=code??Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
     // shortcut: public signaling + STUN cannot cross every firewall; add managed TURN for restricted networks.
     this.peer=this.host?new Peer('road-havoc-v1-'+this.code,{debug:0}):new Peer({debug:0});
@@ -25,7 +28,7 @@ export class OnlineRoom {
   }
   private send(link:Link,message:unknown){if(link.connection.open&&link.connection.dataChannel.bufferedAmount<65536)link.connection.send(message);}
   private broadcast(message:unknown){for(const link of this.links.values())this.send(link,message);}
-  private lobby(){this.broadcast({type:'lobby',version:NET_VERSION,members:this.members});this.onChange();}
+  private lobby(){this.broadcast({type:'lobby',version:NET_VERSION,region:this.region,members:this.members});this.onChange();}
   private attach(connection:DataConnection,car:string){
     const link:Link={connection,seen:performance.now(),input:neutralInput(),inputAt:0,loaded:false,resetAt:-10000,window:performance.now(),messages:0};this.links.set(connection.peer,link);
     connection.on('open',()=>{if(!this.host)this.send(link,{type:'hello',version:NET_VERSION,car});});
@@ -53,29 +56,30 @@ export class OnlineRoom {
       return;
     }
     if(m.type==='error'){this.fail(typeof m.message==='string'?m.message.slice(0,160):'방 연결이 종료되었습니다.');return;}
-    if(m.type==='lobby'&&m.version===NET_VERSION&&validMembers(m.members)&&m.members[0].peer===link.connection.peer&&m.members.some(x=>x.peer===this.peer.id)){
-      this.members=m.members;this.status='lobby';this.message='준비를 누른 뒤 호스트의 출발을 기다리세요.';this.onChange();
+    if(m.type==='lobby'&&m.version===NET_VERSION&&validRegion(m.region)&&validMembers(m.members)&&m.members[0].peer===link.connection.peer&&m.members.some(x=>x.peer===this.peer.id)){
+      this.region=m.region as number;this.members=m.members;this.status='lobby';this.message='준비를 누른 뒤 호스트의 출발을 기다리세요.';this.onChange();
     }
-    if(m.type==='start'&&this.status==='lobby'&&Number.isSafeInteger(m.match)&&Number.isSafeInteger(m.seed)&&validMembers(m.members)&&m.members[0].peer===link.connection.peer&&m.members.some(x=>x.peer===this.peer.id)){
-      this.members=m.members;this.match=m.match as number;this.seed=m.seed as number;void this.prepare();
+    if(m.type==='start'&&this.status==='lobby'&&Number.isSafeInteger(m.match)&&Number.isSafeInteger(m.seed)&&validRegion(m.region)&&validMembers(m.members)&&m.members[0].peer===link.connection.peer&&m.members.some(x=>x.peer===this.peer.id)){
+      this.region=m.region as number;this.members=m.members;this.match=m.match as number;this.seed=m.seed as number;void this.prepare();
     }
     if(m.type==='go'&&m.match===this.match&&this.status==='loading'&&this.race){this.status='racing';this.race.paused=false;this.message='';this.onChange();}
     if(m.type==='hold'&&typeof m.held==='boolean'&&this.race&&this.status==='racing'){this.held=m.held;this.race.paused=m.held;this.message=m.held?'호스트가 돌아오기를 기다리는 중…':'';this.onChange();}
-    if(m.type==='state'&&this.status==='racing'&&validSnapshot(m)&&m.match===this.match&&this.race&&m.tick>=this.race.tick){
+    if(m.type==='state'&&this.status==='racing'&&validSnapshot(m)&&m.match===this.match&&this.race&&m.region===this.region&&m.tick>=this.race.tick){
       this.from=this.race.racers.map(r=>[r.body.x,r.body.y,r.body.heading]);this.nextState=m;this.blend=0;applySnapshot(this.race,m);
     }
   }
+  setRegion(region:number){if(!this.host||this.status!=='lobby'||!validRegion(region))return;this.region=region;this.members.forEach(m=>m.ready=m.peer===this.peer.id);this.message=CIRCUITS[region].name+' · 코스 변경, 다시 준비해 주세요.';this.lobby();}
   ready(){const own=this.members.find(m=>m.peer===this.peer.id);if(!own||this.status!=='lobby')return;if(this.host){own.ready=!own.ready;this.lobby();}else this.broadcast({type:'ready',ready:!own.ready});}
   start(){
     if(!this.host||this.status!=='lobby'||this.members.length<2||!this.members.every(m=>m.ready))return;
     // A connection that has not joined the roster must not block the ready drivers.
     for(const [peer,link] of this.links)if(!this.members.some(m=>m.peer===peer)){this.send(link,{type:'error',message:'경기가 시작되어 참가가 마감되었습니다.'});this.links.delete(peer);setTimeout(()=>link.connection.close(),300);}
-    this.match++;this.seed=Date.now()%2147483647;for(const link of this.links.values())link.loaded=false;this.broadcast({type:'start',match:this.match,seed:this.seed,members:this.members});void this.prepare();
+    this.match++;this.seed=Date.now()%2147483647;for(const link of this.links.values())link.loaded=false;this.broadcast({type:'start',match:this.match,seed:this.seed,region:this.region,members:this.members});void this.prepare();
   }
   rematch(){if(!this.host||!this.race?.matchOver)return;this.race.paused=true;this.members=this.members.filter(m=>m.peer===this.peer.id||this.links.has(m.peer));this.members.forEach(m=>m.ready=m.peer===this.peer.id);this.status='lobby';this.message='다음 경기를 준비하세요.';this.lobby();}
   private async prepare(){
     this.status='loading';this.loadedSelf=false;this.openedAt=performance.now();this.events=[];this.nextState=undefined;this.from=[];this.held=false;this.pendingItem=false;this.inputTicks=0;this.message='모든 드라이버가 출발선을 준비하고 있습니다.';this.onChange();
-    try{const race=networkRace(this.members,this.peer.id,this.seed);race.remote=!this.host;race.advance=dt=>this.advance(dt);this.race=race;await this.onStart(race);if(this.closed)return;this.loadedSelf=true;if(this.host)this.launch();else this.broadcast({type:'loaded',match:this.match});}catch{this.fail('경기 화면을 준비하지 못했습니다. 방에 다시 참가해 주세요.');}
+    try{const race=networkRace(this.members,this.peer.id,this.seed,this.region);race.remote=!this.host;race.advance=dt=>this.advance(dt);this.race=race;await this.onStart(race);if(this.closed)return;this.loadedSelf=true;if(this.host)this.launch();else this.broadcast({type:'loaded',match:this.match});}catch{this.fail('경기 화면을 준비하지 못했습니다. 방에 다시 참가해 주세요.');}
   }
   private launch(){if(this.status!=='loading'||!this.loadedSelf||!this.race||!this.links.size||![...this.links.values()].every(l=>l.loaded))return;this.status='racing';this.race.paused=false;this.message='';this.broadcast({type:'go',match:this.match});this.onChange();}
   private advance(dt:number){

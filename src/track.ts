@@ -1,4 +1,5 @@
 import { angleDelta, clamp } from './data.ts';
+import { CIRCUITS, validRegion } from './circuits.ts';
 export interface Point { x: number; y: number }
 export interface Sample extends Point { s: number; heading: number; curvature: number; width: number }
 export interface Barrier extends Point { heading:number; length:number; width:number }
@@ -15,14 +16,18 @@ function catmull(p0:Point,p1:Point,p2:Point,p3:Point,t:number):Point {
   const f=(a:number,b:number,c:number,d:number)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
   return {x:f(p0.x,p1.x,p2.x,p3.x), y:f(p0.y,p1.y,p2.y,p3.y)};
 }
+export interface RoadPatch extends Point { heading:number; length:number; width:number; height:number; kind:'repair'|'ripple'|'pothole'|'crest' }
 export class Track {
+  region:number; patches:RoadPatch[]=[];
   samples: Sample[]=[]; length=0; gates=16;
   shortcut: Sample[]=[]; shortcutStart=0; shortcutEnd=0;
   barriers:Barrier[]=[];
-  constructor() {
-    const n=CONTROL_POINTS.length;
+  constructor(region=0) {
+    this.region=validRegion(region)?region:0;
+    const points=this.region?CIRCUITS[this.region].points.map(([x,y])=>({x,y})):CONTROL_POINTS;
+    const n=points.length;
     for(let i=0;i<n;i++) for(let j=0;j<48;j++) {
-      const p=catmull(CONTROL_POINTS[(i+n-1)%n],CONTROL_POINTS[i],CONTROL_POINTS[(i+1)%n],CONTROL_POINTS[(i+2)%n],j/48);
+      const p=catmull(points[(i+n-1)%n],points[i],points[(i+1)%n],points[(i+2)%n],j/48);
       if(this.samples.length) this.length+=Math.hypot(p.x-this.samples.at(-1)!.x,p.y-this.samples.at(-1)!.y);
       this.samples.push({...p,s:this.length,heading:0,curvature:0,width:290});
     }
@@ -30,13 +35,14 @@ export class Track {
     for(let i=0;i<this.samples.length;i++) {
       const a=this.samples[i], b=this.samples[(i+1)%this.samples.length];
       a.heading=Math.atan2(b.y-a.y,b.x-a.x);
-      a.width= a.s/this.length>.38&&a.s/this.length<.47?240:290;
+      a.width= CIRCUITS[this.region].width-(a.s/this.length>.38&&a.s/this.length<.47?50:0);
     }
     for(let i=0;i<this.samples.length;i++) {
       const a=this.samples[(i-3+this.samples.length)%this.samples.length], b=this.samples[(i+3)%this.samples.length];
       this.samples[i].curvature=angleDelta(b.heading,a.heading)/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y));
     }
-    this.shortcutStart=this.samples[10*48].s; this.shortcutEnd=this.samples[12*48].s;
+    const shortcutIndex=[480,576,480,600,192,576,48,432,480,612][this.region];
+    this.shortcutStart=this.samples[shortcutIndex].s; this.shortcutEnd=this.samples[shortcutIndex+96].s;
     const a=this.at(this.shortcutStart), b=this.at(this.shortcutEnd);
     for(let i=0;i<=60;i++) this.shortcut.push({x:lerp(a.x,b.x,i/60),y:lerp(a.y,b.y,i/60),s:lerp(a.s,b.s,i/60),heading:Math.atan2(b.y-a.y,b.x-a.x),curvature:0,width:125});
     const shortcutLength=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/shortcutLength,ty=(b.y-a.y)/shortcutLength,clearance=this.shortcut[0].width/2+29;
@@ -60,7 +66,28 @@ export class Track {
         this.barriers.push({x:ax+dx*(from+to)/2,y:ay+dy*(from+to)/2,heading:Math.atan2(dy,dx),length:Math.hypot(dx,dy)*(to-from),width:5.6});
       }
     }
+    // Road and vehicle sampling share the same fixed patches on every client.
+    for(const [i,f] of [.065,.18,.305,.57,.69,.835,.935].entries()){
+      const p=this.at(f*this.length),kind=(['repair','ripple','pothole','crest'] as const)[i%4];
+      const lane=kind==='pothole'?p.width*.22:0;
+      this.patches.push({x:p.x-Math.sin(p.heading)*lane,y:p.y+Math.cos(p.heading)*lane,heading:p.heading,
+        length:kind==='ripple'?300:kind==='crest'?180:140,width:kind==='pothole'?55:p.width*.6,
+        height:(kind==='crest'?10:kind==='ripple'?3:4)*CIRCUITS[this.region].roughness,kind});
+    }
   }
+  surfaceAt(x:number,y:number){
+    let height=0,roughness=0;
+    for(const p of this.patches){
+      const dx=x-p.x,dy=y-p.y,a=(dx*Math.cos(p.heading)+dy*Math.sin(p.heading))/p.length,b=(-dx*Math.sin(p.heading)+dy*Math.cos(p.heading))/p.width;
+      if(Math.abs(a)>=1||Math.abs(b)>=1)continue;
+      const envelope=Math.cos(a*Math.PI/2)**2*Math.cos(b*Math.PI/2)**2;
+      const shape=p.kind==='ripple'?.55+.45*Math.cos(a*Math.PI*6):p.kind==='pothole'?1-.85*Math.exp(-18*(a*a+b*b)):1;
+      height+=p.height*envelope*shape;roughness=Math.max(roughness,envelope*CIRCUITS[this.region].roughness);
+    }
+    return {height,roughness,grip:CIRCUITS[this.region].grip*(1-roughness*.045)};
+  }
+  heightAt(x:number,y:number){return this.surfaceAt(x,y).height;}
+
   at(s:number):Sample {
     s=(s%this.length+this.length)%this.length;
     let lo=0,hi=this.samples.length-1;
@@ -82,9 +109,7 @@ export class Track {
   }
   section(s:number) {
     const t=((s%this.length)+this.length)%this.length/this.length;
-    if(t<.13)return 'SUNSET PROMENADE'; if(t<.27)return 'COASTLINE S-BENDS';
-    if(t<.40)return 'LUMEN PARK'; if(t<.55)return 'HARBOR JUMP';
-    if(t<.70)return 'CONTAINER YARD'; if(t<.82)return 'IRON HAIRPIN'; return 'SKYLINE STRAIGHT';
+    return CIRCUITS[this.region].sections[[.13,.27,.40,.55,.70,.82,1.01].findIndex(end=>t<end)];
   }
 }
 export const track = new Track();

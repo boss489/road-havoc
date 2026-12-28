@@ -13,7 +13,7 @@
 | `public/assets/source/environment-clean.png` | 이전 버전 imagegen 배경 제거 원본 보관 |
 | `src/world.ts` | 독자적인 도로·연석·해안·노면 텍스처와 기존 2D 환경 그림의 배치 |
 | `src/item-visuals.ts` | 독자 3D 아이템 모형·전기·수리·방어·폭발 효과와 부드러운 발광 텍스처 |
-| `src/track.ts` | 독자적인 SUNSET BAY 스플라인 트랙 |
+| `src/track.ts`, `src/circuits.ts`, `src/world.ts` | 독자적인 10개 스플라인 코스, 절차적 노면·굴곡·추가 지역 소품. 외부 게임 모델·텍스처 없음 |
 | `src/audio.ts` | 독자적인 Web Audio 엔진·효과음 합성 소스 |
 | `public/assets/night-drive.wav`, `scripts/music.mjs` | 직접 만든 144 BPM 26.67초 신스웨이브 루프와 생성 소스 |
 | `public/icon.svg`, `icon-*.png`, `src/main.ts`의 SVG | 직접 작성한 앱 마크·UI 아이콘 |

@@ -40,6 +40,7 @@ export function bake(group:THREE.Group,material=matte){
 // Keep the painted cars in the same world plane, so camera rotation and jumps still work.
 export function createCar(spec:CarSpec,color=spec.color,cosmetics:string[]=[]){
   const root=new THREE.Group(),w=spec.width*UNIT*1.25,l=spec.length*UNIT*1.1;
+  root.rotation.order='YXZ';
   const material=new THREE.MeshBasicMaterial({map:illustrationTexture(`cars/${spec.id==='bison'?'bulldog':spec.id}.png`),color:color===spec.color?(spec.id==='bison'?'#858591':'#ffffff'):color,transparent:true,alphaTest:.04,side:THREE.DoubleSide,toneMapped:false});
   material.userData.owned=true;
   const car=new THREE.Mesh(new THREE.PlaneGeometry(w,l),material);car.rotation.x=-Math.PI/2;car.position.y=.22;car.name='painted-car';root.add(car);
