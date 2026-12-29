@@ -265,3 +265,35 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - The public JavaScript, CSS, Three.js bundle and service worker match the locally tested production files byte for byte: `index-BF9JfbJ3.js`, `index-D4JZLx1D.css`, `three-DJVy89Kb.js`; cache `road-havoc-7a1800538ac0`.
 - Public mobile Chrome at 390×844 / DPR 2 passes native screen-edge steering, nitro **295 km/h**, the current drift double-tap brake/reverse gesture, forward recovery, pause/resume, saved upgrades and offline reload/play with **24 cached files**. No script exceptions or failed HTTP responses. Evidence: `artifacts/improvements/fence-continuity/public/`.
 - Chrome DevTools MCP independently confirms the production bundle and clean console. Complete; physical-device driving remains untested. This evidence-only receipt skips a redundant deployment.
+
+## Route variety by difficulty — 2026-12-29 · LOCAL ONLY
+
+**Request:** Make the road routes substantially different by difficulty. Do not deploy. Baseline: `308132e` (ten-region world tour and road surface dynamics).
+
+**Changes:**
+
+- Keep Sunset Bay as the familiar reference circuit; redesign the other nine. Neon District has a wide city loop; Dust Run a tri-oval; Iron Harbor an L-shaped braking course; Cliff Edge linked switchbacks; Frostline broad double-apex bends; Rain City two tight street hooks; Ember Pass a deep W; Velocity long straights and a finishing chicane; Champion Circuit narrow linked S-bends and hairpins.
+- Assign five difficulty levels, course-specific narrowing and jump-shortcut endpoints. Beginner roads are 340–360 units wide with gentler curvature; the final course narrows to 180. Route lengths now range from 11,542 to 17,003 world units. Existing backgrounds, road materials, car physics and controls are retained.
+- Show difficulty, route character and a short driving tip in course selection and the world tour. Close the preview polyline at its start so each map displays a complete lap.
+- Fix the final guardrail segment for control-point counts whose sample total is not divisible by nine. Preserve the shared visible/collision rails and intentional shortcut openings. Resolve shortcut progress hints using actual sample distances rather than assuming evenly spaced control points.
+- Preserve purchases, tuning, credits and tour progress. Archive changed-layout lap records as **이전 루트** and start a separate current-layout best. Keep old ghosts stored and use a versioned key for new recordings. Increment the multiplayer protocol to **4**, preventing peers on old geometry from joining the new build.
+
+**References actually consulted:**
+
+- [FIA official Monza circuit map, 2021](https://www.fia.com/sites/default/files/decision-document/2021%20Monza%20Event%20-%20MONZA%20-%20circuit%20map.pdf): straight/chicane contrast.
+- [Honda Suzuka circuit introduction](https://global.honda/en/F1/circuit/suzuka/introduction/): linked esses, double-apex corner rhythm and braking transitions.
+- [Honda Monaco circuit introduction](https://global.honda/en/F1/circuit/circuit-de-monaco/): narrow street geometry and slow, tight direction changes.
+- The game routes use original coordinates informed by those principles.
+
+**Verified:**
+
+- **53/53 unit tests**, production build and `git diff --check` pass. Existing AI budgets are unchanged: all eight stock cars finish all ten circuits without stuck recovery; each region also completes full classic/combat grids and its boss race within the existing recovery limits. Regional multiplayer snapshots still round-trip correctly.
+- New regression checks cover normalized route-shape differences, beginner/final-course geometry, all ten fence lap seams, shortcut clearance for the widest stock car, unequal-spacing shortcut hints, and saved-record migration/reload.
+- `node tests/route-review.mjs` passes in installed Chrome against local Vite. Native menu selection and keyboard input drive every shortcut through takeoff, clean landing and exit with **zero wall hits**. Initial vehicle placement is a fixture; motion uses the normal animation loop and 120 Hz physics.
+- Native CDP screen-edge touch steering and release-centering pass on beginner, intermediate and final courses at phone/tablet sizes. Pause/restart retains the selected course. Course descriptions fit desktop, 390×844 phone and 800×1280 tablet layouts without horizontal overflow. Browser checks also confirm old ghosts remain stored while a slower new-layout recording can be saved separately.
+- No browser exceptions or console warnings/errors. Short driving samples have **16.7–16.8 ms p95** frame times and 54–150 draw calls; these are desktop Chrome measurements after the change, not a paired performance comparison.
+- Visually reviewed course-selection UI, representative driving captures, and the before/after route comparison. The comparison uses geometry serialized before source changes from baseline `308132e` and the final geometry.
+
+**Evidence:** `artifacts/improvements/route-variety/comparison.webp`, standalone `routes.html`, `geometry.json`, and `browser/` screenshots/report. Replay with `node tests/route-review.mjs` while local Vite is running on port 5178.
+
+**Next / limits:** Ready for local user review. No push or deployment was performed. Physical Galaxy Tab handling and a fresh live WebRTC session were not checked in this cycle; browser emulation and regional snapshot tests cover the stated checks. Deployment remains deferred until requested.

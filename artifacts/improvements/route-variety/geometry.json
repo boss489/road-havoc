@@ -1,0 +1,92 @@
+[
+  {
+    "name": "SUNSET BAY",
+    "difficulty": 2,
+    "character": "해안 복합 코스",
+    "length": 16019.109251174681,
+    "width": 290,
+    "minWidth": 240,
+    "minimumRadius": 150.07058996335653
+  },
+  {
+    "name": "NEON DISTRICT",
+    "difficulty": 1,
+    "character": "넓은 시티 루프",
+    "length": 12162.575130508825,
+    "width": 340,
+    "minWidth": 340,
+    "minimumRadius": 759.6721308096912
+  },
+  {
+    "name": "DUST RUN",
+    "difficulty": 1,
+    "character": "사막 트라이오벌",
+    "length": 11541.818354633337,
+    "width": 360,
+    "minWidth": 360,
+    "minimumRadius": 278.9486647740434
+  },
+  {
+    "name": "IRON HARBOR",
+    "difficulty": 2,
+    "character": "항구 L자 브레이킹",
+    "length": 13023.266630842647,
+    "width": 300,
+    "minWidth": 275,
+    "minimumRadius": 216.38286159814422
+  },
+  {
+    "name": "CLIFF EDGE",
+    "difficulty": 3,
+    "character": "산악 연속 스위치백",
+    "length": 16507.785090788984,
+    "width": 270,
+    "minWidth": 245,
+    "minimumRadius": 182.3500885321104
+  },
+  {
+    "name": "FROSTLINE",
+    "difficulty": 3,
+    "character": "빙판 더블 에이펙스",
+    "length": 12790.289045871516,
+    "width": 330,
+    "minWidth": 300,
+    "minimumRadius": 231.2160401926662
+  },
+  {
+    "name": "RAIN CITY",
+    "difficulty": 4,
+    "character": "도심 더블 헤어핀",
+    "length": 15924.589559631504,
+    "width": 270,
+    "minWidth": 250,
+    "minimumRadius": 152.03588544151563
+  },
+  {
+    "name": "EMBER PASS",
+    "difficulty": 4,
+    "character": "화산 W자 테크니컬",
+    "length": 17002.63493197958,
+    "width": 280,
+    "minWidth": 260,
+    "minimumRadius": 211.68734949752013
+  },
+  {
+    "name": "VELOCITY",
+    "difficulty": 4,
+    "character": "초고속 직선과 시케인",
+    "length": 14647.913925032904,
+    "width": 290,
+    "minWidth": 260,
+    "minimumRadius": 172.76042955261923
+  },
+  {
+    "name": "CHAMPION CIRCUIT",
+    "difficulty": 5,
+    "character": "챔피언 연속 S자",
+    "length": 16063.061193452399,
+    "width": 230,
+    "minWidth": 180,
+    "minimumRadius": 120.1663820940893
+  }
+]

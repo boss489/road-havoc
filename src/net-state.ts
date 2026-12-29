@@ -3,7 +3,7 @@ import { Race, type Racer, type RaceEvent, type Projectile, type Hazard } from '
 import { validRegion } from './circuits.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
-export const NET_VERSION=3;
+export const NET_VERSION=4;
 export interface Member {peer:string;car:string;ready:boolean}
 export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted','groundHeight','suspension','suspensionVelocity','roadSlope'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];

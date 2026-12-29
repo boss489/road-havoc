@@ -1,0 +1,199 @@
+{
+  "routes": [
+    {
+      "region": 0,
+      "length": 16019.109251174681,
+      "speed": 490.73567907693223,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.508333333333322,
+      "events": [
+        "HARBOR JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.799999999999272,
+      "drawCalls": 150,
+      "travel": 1252.7695241044744,
+      "target": 1248.6252328302407,
+      "jumpName": "HARBOR JUMP"
+    },
+    {
+      "region": 1,
+      "length": 12162.575130508825,
+      "speed": 497.5551576359296,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.508333333333322,
+      "events": [
+        "SKYBRIDGE JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 57,
+      "travel": 1687.1947200795491,
+      "target": 1683.2458948754188,
+      "jumpName": "SKYBRIDGE JUMP"
+    },
+    {
+      "region": 2,
+      "length": 11541.818354633337,
+      "speed": 489.2405561417075,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.516666666666655,
+      "events": [
+        "DRY RIVER JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 56,
+      "travel": 1197.9441377949524,
+      "target": 1191.327420182265,
+      "jumpName": "DRY RIVER JUMP"
+    },
+    {
+      "region": 3,
+      "length": 13023.266630842647,
+      "speed": 496.3347244453601,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.508333333333322,
+      "events": [
+        "FREIGHT JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 54,
+      "travel": 1558.7206119894406,
+      "target": 1552.4515496597094,
+      "jumpName": "FREIGHT JUMP"
+    },
+    {
+      "region": 4,
+      "length": 16507.785090788984,
+      "speed": 600.004499221074,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.516666666666655,
+      "events": [
+        "CLIFF JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 80,
+      "travel": 2096.4521347427944,
+      "target": 2092.32432500309,
+      "jumpName": "CLIFF JUMP"
+    },
+    {
+      "region": 5,
+      "length": 12790.289045871516,
+      "speed": 492.6889846709943,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.508333333333322,
+      "events": [
+        "GLACIER JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 68,
+      "travel": 1334.2155214275906,
+      "target": 1329.2443989449805,
+      "jumpName": "GLACIER JUMP"
+    },
+    {
+      "region": 6,
+      "length": 15924.589559631504,
+      "speed": 576.2313965333001,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.516666666666655,
+      "events": [
+        "STORM JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000000728,
+      "drawCalls": 76,
+      "travel": 1751.240625215014,
+      "target": 1742.7756377319922,
+      "jumpName": "STORM JUMP"
+    },
+    {
+      "region": 7,
+      "length": 17002.63493197958,
+      "speed": 500.06499619656887,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.508333333333322,
+      "events": [
+        "CALDERA JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.80000000000291,
+      "drawCalls": 55,
+      "travel": 2282.123790173202,
+      "target": 2280.939982143925,
+      "jumpName": "CALDERA JUMP"
+    },
+    {
+      "region": 8,
+      "length": 14647.913925032904,
+      "speed": 499.62350636736056,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.516666666666655,
+      "events": [
+        "ORBIT JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000004366,
+      "drawCalls": 66,
+      "travel": 2092.978572641533,
+      "target": 2087.6731594914545,
+      "jumpName": "ORBIT JUMP"
+    },
+    {
+      "region": 9,
+      "length": 16063.061193452399,
+      "speed": 480.9003534159148,
+      "hits": 0,
+      "z": 0,
+      "peak": 28.516666666666655,
+      "events": [
+        "VICTORY JUMP",
+        "CLEAN LANDING"
+      ],
+      "frameP95": 16.700000000004366,
+      "drawCalls": 68,
+      "travel": 1006.5419596327831,
+      "target": 1005.5883424779945,
+      "jumpName": "VICTORY JUMP"
+    }
+  ],
+  "corners": [
+    {
+      "region": 1,
+      "input": 1,
+      "yaw": 1.4061584240710892
+    },
+    {
+      "region": 4,
+      "input": 1,
+      "yaw": 1.406165585148683
+    },
+    {
+      "region": 9,
+      "input": 1,
+      "yaw": 1.4060700556108114
+    }
+  ],
+  "checks": [
+    "10 native course selections, shortcut approaches, real jump/landing/exit runs with no wall hits",
+    "Native phone/tablet edge steering, centering, pause/restart, responsive route descriptions",
+    "Old-layout ghost remains stored; current layout uses its own recording"
+  ],
+  "errors": [],
+  "warnings": [],
+  "passed": true
+}

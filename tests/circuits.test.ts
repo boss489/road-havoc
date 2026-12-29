@@ -5,7 +5,7 @@ import { CARS, STEP, emptyUpgrades, type Mode } from '../src/data.ts';
 import { CIRCUITS } from '../src/circuits.ts';
 import { Track } from '../src/track.ts';
 import { Race, type Result } from '../src/race.ts';
-import { createBody, neutralInput, stepBody } from '../src/physics.ts';
+import { barrierContact, createBody, neutralInput, stepBody } from '../src/physics.ts';
 import { defaults, validateProfile, recordRace, regionUnlocked, bossUnlocked, tourPoints } from '../src/storage.ts';
 import { networkRace, snapshot, validSnapshot, applySnapshot } from '../src/net-state.ts';
 
@@ -15,7 +15,7 @@ test('All ten courses have distinct closed layouts, finite surface heights and c
   const shapes=new Set<string>();
   for(let region=0;region<10;region++){
     const road=new Track(region);shapes.add(JSON.stringify(road.samples.map(p=>[p.x,p.y])));
-    assert(road.length>10000&&road.length<24000);assert(road.barriers.length>100);assert.equal(road.shortcut.length,61);
+    assert(road.length>10000&&road.length<24000);assert(road.barriers.length>0);assert.equal(road.shortcut.length,61);
     const a=road.at(0),b=road.at(road.length);assert.equal(a.x,b.x);assert.equal(a.y,b.y);
     for(const p of [...road.samples,...road.shortcut]){assert(Number.isFinite(p.x+p.y+p.heading+p.curvature));assert(p.x>1000&&p.x<5800&&p.y>500&&p.y<5600);assert(road.heightAt(p.x,p.y)>=0);}
     for(const p of road.patches){assert(road.heightAt(p.x,p.y)>0);assert.equal(road.heightAt(p.x+Math.cos(p.heading)*p.length*1.01,p.y+Math.sin(p.heading)*p.length*1.01),0);}
@@ -31,6 +31,56 @@ test('All eight stock cars finish all ten courses without stuck recovery',()=>{
     while(race.time<260&&!race.player.finished){race.update();race.events.length=0;}
     assert(race.player.finished>0,`${region} ${car.id}: complete three laps`);
     assert.equal(race.player.recoveries,0);assert.equal(race.player.laps.length,3);
+  }
+});
+
+test('Routes differ in silhouette and beginner courses have forgiving geometry',()=>{
+  const roads=CIRCUITS.map((_,i)=>new Track(i));
+  const shapes=roads.map(road=>{
+    const xs=road.samples.map(p=>p.x),ys=road.samples.map(p=>p.y),minX=Math.min(...xs),minY=Math.min(...ys);
+    const width=Math.max(...xs)-minX,height=Math.max(...ys)-minY,scale=Math.max(width,height);
+    return Array.from({length:128},(_,i)=>{const p=road.at(road.length*i/128);return {x:(p.x-minX-width/2)/scale,y:(p.y-minY-height/2)/scale};});
+  });
+  for(let i=0;i<shapes.length;i++)for(let j=i+1;j<shapes.length;j++){
+    const rms=Math.sqrt(shapes[i].reduce((sum,p,k)=>sum+(p.x-shapes[j][k].x)**2+(p.y-shapes[j][k].y)**2,0)/128);
+    assert(rms>.08,`${i}/${j}: courses must differ by more than small coordinate tweaks`);
+  }
+  assert(Math.max(...roads.map(r=>r.length))/Math.min(...roads.map(r=>r.length))>1.4);
+  for(const road of roads.filter(r=>CIRCUITS[r.region].difficulty===1)){
+    assert(road.samples.every(p=>p.width>=330&&Math.abs(p.curvature)<1/250));
+  }
+  assert(roads[9].samples.some(p=>p.width<=200));
+  assert(roads[9].samples.some(p=>Math.abs(p.curvature)>1/150));
+});
+
+test('Every redesigned fence closes at the lap seam and only opens on its shortcut verge',()=>{
+  for(let region=0;region<10;region++){
+    const road=new Track(region),a=road.shortcut[0],b=road.shortcut.at(-1)!,length=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/length,ty=(b.y-a.y)/length;
+    const ends=road.barriers.flatMap((r,index)=>[-1,1].map(side=>({index,x:r.x+Math.cos(r.heading)*r.length/2*side,y:r.y+Math.sin(r.heading)*r.length/2*side})));
+    const open=ends.filter(p=>!ends.some(q=>p.index!==q.index&&Math.hypot(p.x-q.x,p.y-q.y)<1e-6));
+    assert(open.length===2||open.length===4,`${region}: unexpected fence gaps`);
+    for(const p of open){
+      const along=(p.x-a.x)*tx+(p.y-a.y)*ty,across=-(p.x-a.x)*ty+(p.y-a.y)*tx;
+      assert(along>=-1e-6&&along<=length+1e-6&&Math.abs(across)<=a.width/2+29+1e-6,`${region}: exposed fence outside shortcut`);
+    }
+    for(const p of road.shortcut)for(const lane of [-40,0,40]){
+      const body=createBody(CARS[4],emptyUpgrades(),p.x-Math.sin(p.heading)*lane,p.y+Math.cos(p.heading)*lane,p.heading);
+      assert(road.barriers.every(rail=>!barrierContact(body,rail)),`${region}: shortcut blocks widest stock car`);
+    }
+  }
+});
+
+test('Shortcut hints follow actual sample distances on unequal control-point spacing',()=>{
+  for(let region=0;region<10;region++){
+    const road=new Track(region);
+    for(const p of road.shortcut.slice(1,-1)){
+      const near=road.nearest(p.x,p.y);
+      if(!near.branch)continue;
+      assert(road.samples[near.index].s<=near.s);
+      assert(road.samples[(near.index+1)%road.samples.length].s>=near.s);
+      const again=road.nearest(p.x,p.y,near.index);
+      assert.equal(again.s,near.s);assert.equal(again.distance,0);
+    }
   }
 });
 
@@ -64,6 +114,18 @@ test('Legacy profiles retain purchases, tuning and records; invalid region progr
   assert.equal(p.credits,6000);assert.equal(p.upgrades.volt.engine,4);assert.equal(p.tour[0].best,38);assert(regionUnlocked(p,1));assert.equal(p.tour.length,10);
   const broken=validateProfile({selectedRegion:Infinity,tour:[{best:NaN,events:[-4,Infinity,100],boss:'yes'}]});
   assert.equal(broken.selectedRegion,0);assert.deepEqual(broken.tour[0],{best:0,events:[0,0,12],boss:false});
+});
+
+test('Changed layouts archive old lap times while keeping tour progress and tuning',()=>{
+  const old=defaults();old.credits=7000;old.upgrades.viper.engine=4;
+  old.tour[0]={best:39,events:[1,2,1],boss:true};old.tour[2]={best:31,events:[1,2,3],boss:true};
+  const current=validateProfile(old);
+  assert.equal(current.tour[0].best,39);assert.equal(current.tour[2].best,0);
+  assert.equal(current.tour[2].previousBest,31);assert.equal(current.tour[2].layoutVersion,2);
+  assert.deepEqual(current.tour[2].events,[1,2,3]);assert(current.tour[2].boss);
+  assert.equal(current.credits,7000);assert.equal(current.upgrades.viper.engine,4);
+  recordRace(current,2,result('time',1,45));assert.equal(current.tour[2].best,45);
+  const reloaded=validateProfile(current);assert.equal(reloaded.tour[2].best,45);assert.equal(reloaded.tour[2].previousBest,31);
 });
 
 test('All tour events unlock each boss and next region; rewards and points cannot be farmed',()=>{

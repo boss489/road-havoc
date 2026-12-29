@@ -35,20 +35,21 @@ export class Track {
     for(let i=0;i<this.samples.length;i++) {
       const a=this.samples[i], b=this.samples[(i+1)%this.samples.length];
       a.heading=Math.atan2(b.y-a.y,b.x-a.x);
-      a.width= CIRCUITS[this.region].width-(a.s/this.length>.38&&a.s/this.length<.47?50:0);
+      const [from,to,amount]=CIRCUITS[this.region].narrowing,fraction=a.s/this.length;
+      a.width=CIRCUITS[this.region].width-(fraction>from&&fraction<to?amount:0);
     }
     for(let i=0;i<this.samples.length;i++) {
       const a=this.samples[(i-3+this.samples.length)%this.samples.length], b=this.samples[(i+3)%this.samples.length];
       this.samples[i].curvature=angleDelta(b.heading,a.heading)/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y));
     }
-    const shortcutIndex=[480,576,480,600,192,576,48,432,480,612][this.region];
-    this.shortcutStart=this.samples[shortcutIndex].s; this.shortcutEnd=this.samples[shortcutIndex+96].s;
+    const [shortcutStart,shortcutEnd]=CIRCUITS[this.region].shortcut;
+    this.shortcutStart=this.samples[Math.round(shortcutStart*48)].s; this.shortcutEnd=this.samples[Math.round(shortcutEnd*48)].s;
     const a=this.at(this.shortcutStart), b=this.at(this.shortcutEnd);
     for(let i=0;i<=60;i++) this.shortcut.push({x:lerp(a.x,b.x,i/60),y:lerp(a.y,b.y,i/60),s:lerp(a.s,b.s,i/60),heading:Math.atan2(b.y-a.y,b.x-a.x),curvature:0,width:125});
     const shortcutLength=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/shortcutLength,ty=(b.y-a.y)/shortcutLength,clearance=this.shortcut[0].width/2+29;
     // Rendering and collisions use the same rails, including the open shortcut mouths.
     for(let i=0;i<this.samples.length;i+=9)for(const side of [-1,1]){
-      const start=this.samples[i],end=this.samples[(i+9)%this.samples.length];
+      const start=this.samples[i],end=this.samples[Math.min(i+9,this.samples.length)%this.samples.length];
       // Each shared endpoint uses its own width, so narrowing cannot leave an exposed end cap.
       const ax=start.x-Math.sin(start.heading)*(start.width/2+29)*side,ay=start.y+Math.cos(start.heading)*(start.width/2+29)*side;
       const bx=end.x-Math.sin(end.heading)*(end.width/2+29)*side,by=end.y+Math.cos(end.heading)*(end.width/2+29)*side,dx=bx-ax,dy=by-ay;
@@ -104,7 +105,13 @@ export class Track {
       if(d<best){best=d;index=i;found=p;}
     }
     if(best>600**2 && hint>=0) return this.nearest(x,y,-1,includeShortcut);
-    if(includeShortcut)for(const p of this.shortcut){const d=(p.x-x)**2+(p.y-y)**2;if(d<best){best=d;found=p;branch=true;index=Math.floor(p.s/this.length*n);}}
+    if(includeShortcut)for(const p of this.shortcut){const d=(p.x-x)**2+(p.y-y)**2;if(d<best){best=d;found=p;branch=true;}}
+    if(branch){
+      // Control points are not spaced evenly: shortcut distance cannot be scaled into a sample index.
+      let lo=0,hi=n-1;
+      while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(this.samples[mid].s>found.s)hi=mid-1;else lo=mid;}
+      index=lo;
+    }
     return {...found,distance:Math.sqrt(best),index,branch};
   }
   section(s:number) {
