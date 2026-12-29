@@ -1,13 +1,15 @@
 import { CIRCUITS, validRegion } from './circuits.ts';
 import type { Result } from './race.ts';
-import { CARS, PARTS, clamp, emptyUpgrades, type Upgrades } from './data.ts';
-export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; autoThrottle:boolean; shake:boolean; racers:number }
+import { CARS, PARTS, clamp, emptyUpgrades, type Mode, type Upgrades } from './data.ts';
+export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; itemButton:boolean; autoThrottle:boolean; shake:boolean; racers:number }
 export interface RegionProgress { best:number; events:number[]; boss:boolean; layoutVersion?:number; previousBest?:number }
-export interface Profile { version:1; credits:number; selected:string; owned:string[]; upgrades:Record<string,Upgrades>; paints:Record<string,string>; cosmetics:Record<string,string[]>; best:number; races:number; wins:number; kills:number; drift:number; bossWon:boolean; legacyBossAccess:boolean; selectedRegion:number; tour:RegionProgress[]; settings:Settings }
-export const defaults=():Profile=>({version:1,credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,legacyBossAccess:false,selectedRegion:0,tour:CIRCUITS.map(c=>({best:0,events:[0,0,0],boss:false,...(c.layoutVersion>1?{layoutVersion:c.layoutVersion}:{})})),settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,autoThrottle:true,shake:true,racers:8}});
+export interface Profile { version:1; harbor:{intro:boolean;classic:boolean;combat:boolean;best:number}; credits:number; selected:string; owned:string[]; upgrades:Record<string,Upgrades>; paints:Record<string,string>; cosmetics:Record<string,string[]>; best:number; races:number; wins:number; kills:number; drift:number; bossWon:boolean; legacyBossAccess:boolean; selectedRegion:number; tour:RegionProgress[]; settings:Settings }
+export const defaults=():Profile=>({version:1,harbor:{intro:false,classic:false,combat:false,best:0},credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,legacyBossAccess:false,selectedRegion:0,tour:CIRCUITS.map(c=>({best:0,events:[0,0,0],boss:false,...(c.layoutVersion>1?{layoutVersion:c.layoutVersion}:{})})),settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,itemButton:false,autoThrottle:true,shake:true,racers:8}});
 export function validateProfile(raw:unknown):Profile {
   const p=defaults();if(!raw||typeof raw!=='object')return p;
   const v=raw as Record<string,unknown>, finite=(x:unknown,lo:number,hi:number,fallback=0)=>typeof x==='number'&&Number.isFinite(x)?clamp(x,lo,hi):fallback;
+  const harbor=v.harbor as Partial<Profile['harbor']>|undefined;
+  p.harbor={intro:harbor?.intro===true,classic:harbor?.classic===true,combat:harbor?.combat===true,best:finite(harbor?.best,0,1e6)};
   p.credits=Math.floor(finite(v.credits,0,99999999,2500));p.owned=Array.isArray(v.owned)?[...new Set(['viper',...v.owned.filter((x):x is string=>typeof x==='string'&&CARS.some(c=>c.id===x))])]:['viper'];
   p.selected=typeof v.selected==='string'&&p.owned.includes(v.selected)?v.selected:'viper';
   const upgrades=v.upgrades as Record<string,Record<string,unknown>>|undefined;
@@ -24,11 +26,12 @@ export function validateProfile(raw:unknown):Profile {
   });
   if(!tour.length){p.tour[0].best=p.best;p.tour[0].boss=p.bossWon;}
   p.bossWon=p.tour[0].boss||p.bossWon;
+  p.tour[0].boss=p.bossWon;
   p.legacyBossAccess=v.legacyBossAccess===true||!tour.length&&p.races>=3;
 
   const paints=v.paints as Record<string,unknown>|undefined, cosmetics=v.cosmetics as Record<string,unknown>|undefined;
   for(const c of CARS){if(typeof paints?.[c.id]==='string'&&/^#[0-9a-f]{6}$/i.test(paints[c.id] as string))p.paints[c.id]=paints[c.id] as string;const list=cosmetics?.[c.id];if(Array.isArray(list))p.cosmetics[c.id]=list.filter((x):x is string=>typeof x==='string'&&['glow','stripe','wing','armor','wheels','exhaust','bumper','decal'].includes(x));}
-  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];if(['buttons','drag','joystick'].includes(String(s.controls)))p.settings.controls=s.controls as Settings['controls'];}
+  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake','itemButton'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];if(['buttons','drag','joystick'].includes(String(s.controls)))p.settings.controls=s.controls as Settings['controls'];}
   return p;
 }
 let db:IDBDatabase|undefined;
@@ -53,19 +56,44 @@ export async function saveGhost(ghost:Ghost){if(!db)return;const region=validReg
 export function regionUnlocked(profile:Profile,region:number){return validRegion(region)&&(region===0||profile.tour[region-1].boss);}
 export function bossUnlocked(profile:Profile,region:number){return regionUnlocked(profile,region)&&(profile.tour[region].events.every(rank=>rank>0)||(region===0&&profile.legacyBossAccess));}
 export function tourPoints(profile:Profile){return profile.tour.reduce((sum,r)=>sum+r.events.reduce((n,rank)=>n+(rank?[25,18,15,12,10,8,6,4,2,1,1,1][rank-1]:0),0)+(r.boss?30:0),0);}
+export function nextTour(profile:Profile){
+  const frontier=profile.tour.reduce((last,entry,index)=>!entry.boss&&regionUnlocked(profile,index)?index:last,-1);
+  const complete=frontier<0,region=complete?0:frontier;
+  const entry=profile.tour[region],remaining=entry.events.filter(rank=>!rank).length;
+  const intro=region===0&&!complete&&!profile.races&&!profile.harbor.intro&&remaining===3&&!profile.legacyBossAccess;
+  const trial=region===1&&remaining===3&&profile.owned.includes(CIRCUITS[0].boss.car);
+  const mode:Mode=complete?(!profile.harbor.classic?'classic':!profile.harbor.combat?'combat':'time'):
+    bossUnlocked(profile,region)?'boss':!entry.events[0]?'classic':!entry.events[1]?'combat':'time';
+  return {region,mode,remaining,intro,trial,complete};
+}
+export function bossPrize(profile:Profile,region:number){
+  if(!bossUnlocked(profile,region)||profile.tour[region].boss)return;
+  const car=CARS.find(car=>car.id===CIRCUITS[region].boss.car)!;
+  return {car,owned:profile.owned.includes(car.id),credits:1500+region*500};
+}
+export function awardRace(profile:Profile,region:number,result:Result){
+  profile.credits+=result.total;profile.races++;profile.wins+=Number(result.position===1);
+  profile.kills+=result.kills;profile.drift+=result.drift;
+  recordRace(profile,region,result);
+}
 export function recordRace(profile:Profile,region:number,result:Result){
   if(!validRegion(region))return;
   const entry=profile.tour[region];
   if(!entry.best||result.bestLap<entry.best)entry.best=result.bestLap;
-  if(region===0)profile.best=entry.best;
+  if(region===0){
+    profile.best=entry.best;
+    if(result.goal&&(result.mode==='classic'||result.mode==='combat'))profile.harbor[result.mode]=true;
+    if(result.mode==='time'&&result.sector&&(!profile.harbor.best||result.sector<profile.harbor.best))profile.harbor.best=result.sector;
+  }
   if(!regionUnlocked(profile,region))return;
   const event=['classic','combat','time'].indexOf(result.mode);
   if(event>=0)entry.events[event]=entry.events[event]?Math.min(entry.events[event],result.position):result.position;
-  if(result.mode==='boss'&&result.position===1&&bossUnlocked(profile,region)&&!entry.boss){
+  const prize=result.mode==='boss'&&result.position===1?bossPrize(profile,region):undefined;
+  if(prize){
     entry.boss=true;if(region===0)profile.bossWon=true;
-    const car=CIRCUITS[region].boss.car;
-    if(!profile.owned.includes(car)){profile.owned.push(car);profile.upgrades[car]=emptyUpgrades();}
+    const car=prize.car.id;
+    if(!prize.owned){profile.owned.push(car);profile.upgrades[car]=emptyUpgrades();}
     const parts=profile.cosmetics[car]??=[];for(const part of ['armor','bumper'])if(!parts.includes(part))parts.push(part);
-    profile.credits+=1500+region*500;
+    profile.credits+=prize.credits;
   }
 }

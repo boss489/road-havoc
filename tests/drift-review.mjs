@@ -8,7 +8,7 @@ const page=await browser.newPage({viewport:{width:1440,height:900}}),report={run
 page.on('pageerror',e=>report.errors.push(e.message));
 try{
   await page.goto('http://127.0.0.1:5178');await page.waitForFunction(()=>!!window.__havoc);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).click();await page.locator('[data-mode="time"]').click();await page.getByRole('button',{name:'출발선으로'}).click();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).click();await page.locator('[data-mode="time"]').click();await page.getByRole('button',{name:'출발선으로'}).click();
   await page.waitForFunction(()=>window.__havoc.scene?.views[0]?.body.getObjectByName('painted-car').material.map.image?.complete);
   for(const rate of [30,60]){
     await page.evaluate(async rate=>{

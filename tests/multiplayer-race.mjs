@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,channel:process.platform==='darwin'?'chrome':undefined}),pages=[],errors=[];
 let timer;
 try{
-  for(let i=0;i<2;i++){const c=await browser.newContext({viewport:{width:640,height:480}}),p=await c.newPage();pages.push(p);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:5178');await p.waitForFunction(()=>window.__havoc);await p.evaluate(()=>{window.__havoc.profile.settings.quality='low';});await p.getByRole('button',{name:'친구와 온라인 · 2–4인'}).click();if(i)await p.locator('#online-car').selectOption('volt');}
+  for(let i=0;i<2;i++){const c=await browser.newContext({viewport:{width:640,height:480}}),p=await c.newPage();pages.push(p);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:5178');await p.waitForFunction(()=>window.__havoc);await p.evaluate(()=>{window.__havoc.profile.settings.quality='low';});await p.getByRole('button',{name:'친구 대전 · 2–4인'}).click();if(i)await p.locator('#online-car').selectOption('volt');}
   const [host,guest]=pages;await host.getByRole('button',{name:'새 방 만들기'}).click();await host.waitForFunction(()=>window.__havoc.room?.status==='lobby');const code=await host.evaluate(()=>window.__havoc.room.code);await guest.locator('#online-code').fill(code);await guest.getByRole('button',{name:'방 참가하기'}).click();await guest.getByRole('button',{name:'준비 완료',exact:true}).click();await host.getByRole('button',{name:'경기 시작'}).click();
   for(const p of pages){await p.waitForFunction(()=>window.__havoc.room?.status==='racing');await p.evaluate(()=>window.__havoc.autopilot());}
   // Test driver supplies steering on the guest; authority and transport stay in the normal game path.

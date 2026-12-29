@@ -297,3 +297,71 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 **Evidence:** `artifacts/improvements/route-variety/comparison.webp`, standalone `routes.html`, `geometry.json`, and `browser/` screenshots/report. Replay with `node tests/route-review.mjs` while local Vite is running on port 5178.
 
 **Next / limits:** Ready for local user review. No push or deployment was performed. Physical Galaxy Tab handling and a fresh live WebRTC session were not checked in this cycle; browser emulation and regional snapshot tests cover the stated checks. Deployment remains deferred until requested.
+
+## 2026-12-29 · SUNSET BAY 1차 (로컬 전용)
+
+### 1. 기준 상태와 범위
+
+- HEAD `404b216afe27eff0c199f53ea25b6a53cfb31e8a`. 시작 시 미추적 `ROAD-HAVOC-WEB.md` 한 파일뿐. 86줄 전체 확인, SHA-256 `c94b7ad8f7d98096d50c142fee6daed077efe1d4b0ffca54197a3edee9b8ef71`. 별도 AGENTS.md 없음. 현재 턴 gpt-6.3-astra / ultra, CODEX_VERSION 0.180.0 (PATH CLI·세션 생성 기록은 0.161.0), macOS arm64 27.0.1, Node 26.10.0.
+- main → RoadScene → Race(120 Hz) → recordRace → IndexedDB road-havoc v1/save/profile, 기존 백업·고스트 키 유지. 보스 최초 우승 시 이미 무료 전용 도색, 장갑·범퍼, 1,500 + 지역 인덱스 × 500 CR이 있어 중복 차량용 지급 체계를 추가하지 않는다. Vite 상대 경로, Pages dist, 친구 대전 프로토콜 유지.
+- 로컬 listen EPERM, Playwright Chrome 및 Chromium 시작 실패(Mach port 권한), DevTools MCP 기존 프로필 사용 중. 다른 프로필·프로세스에는 손대지 않고 프로젝트 내부 격리 QA 빌드로 확인 시도. 공개 배포·푸시·PR 금지.
+
+### 2. 변경 전 브라우저 확인
+
+- Playwright Chromium 161.0.8219.4를 단일 프로세스로 실행해 WebGL2 동작 확인. 별도 컨텍스트에서 127.0.0.1:5198/road-havoc/ 요청에 프로젝트 내부 Vite 출력 파일을 직접 응답했다. HTTP 서버·서비스워커 검증과 구분한다.
+- 신규 홈 → 레이스 시작 → 출발선으로 2회 클릭. 실제 D·Shift 키를 눌러 조향과 부스트 입력을 확인했다. 기존 홈에는 진행에 따른 안내가 없고, 항구 구간에는 기술 안내가 없었다. 기존 JACK은 7초 이후 위치 무관하게 경고 후 일반 추적 AI로 가속했다.
+- `artifacts/improvements/sunset-bay/before/`: home, drive, harbor(1100×700, 코스 43.2% 위치 고정), report.json(로드된 index-CnS6zvzk.js, 키 입력). 변경 전 사람의 완주·재시도는 관찰하지 않았다.
+
+### 3. 경기 판정·저장
+
+- SUNSET BAY HARBOR JUMP 42.6–46.8%를 공통 코너로 지정했다. 실제 드리프트 충전 임계치(0.4 초과)와 미니 부스터를 재사용한다. 단독 연습은 결과를 만들지 않는다. CLASSIC은 출구 이후 지름길 전까지 근접 차량별 앞뒤 변화를 검사하고, TIME은 복귀·이탈·역주행·불연속 구간을 버린다.
+- COMBAT과 JACK은 같은 공격 상태·경로를 사용한다. 진행 방향의 차선 고정, 빈 공간 재확인, 1.2초 예고와 회피 후 1.5초 감속. 초기 모의 주행에서 니트로 사용 시 448 단위까지 격차가 벌어져 공격이 취소되어 예고 중 가속과 발동 거리 조정. 기존 다른 9개 보스와 온라인은 분리했다.
+- 기존 보스 테스트의 임의 7초 시점을 실제 경고 발생 및 144틱으로 변경했다. 이 시점 npm test 53/53 통과. 프로필 v1에 항구 학습·목표·기록과 독립 버튼 설정을 추가하고, 경기 상금과 첫 격파 지급을 결산 단계로 분리했다.
+
+### 4. 첫 출발과 경기 후 동선
+
+- 홈은 자유 주행으로 선택한 코스와 실제 투어 진행 지역을 구분한다. 첫 출발, 다음 종목, 보스, 다음 지역 시승, 최종 완료 후 미달성 목표 또는 기록 도전을 연결했다. 빠른 경기와 친구 대전은 별도 버튼이다.
+- 시승은 명시적으로 선택해야 하며 차량 ID만 해당 경기에 전달한다. 원래 선택·튜닝을 덮어쓰지 않고 경기 차량의 외형을 사용한다. 차고 가격, 도색 무료 안내, 첫 보상과 반복 상금, 선택 목표와 다음 해금 안내를 연결했다.
+- 독립 버튼을 켜면 니트로 두 번 탭의 아이템 경로를 비활성화한다. 일시정지 복귀 시 프레임 시각을 초기화한다. 타입 검사와 diff 공백 검사 통과. 다음 단계는 실제 렌더링·키·터치 검증이다.
+
+### 5. 1차 브라우저 검증과 발견 사항
+
+- 실제 D + Space로 파란 준비 표시를 확인하고 손을 떼 미니 부스터를 발동했다. 연습 직전 아이템 캡슐이 차량 옆을 가려 연습에서만 제거했다. 첫 출발 1회, 건너뛰기 포함 2회, 모두 0경기·2,500 CR. 실제 A 조향 뒤 포커스를 이동하자 일시정지됐고, 복귀 후 조향 0을 확인했다. 헤드리스의 새 탭 전환은 숨김 이벤트를 만들지 않아 실제 브라우저 프레임 포커스 전환으로 확인했다.
+- CLASSIC은 시작 후 개발 훅 자동 조향·가속 시뮬레이션으로 3랩을 마치고 상금과 경기 수 반영 확인. 1100×700 결과 캡처에서 다음 경기 버튼이 아래로 밀려 개선 필요. 사람의 완주율·재시도율은 측정하지 않음.
+- 프로덕션 1차 `index-DDL40_kS.js` 로드 확인. Playwright가 /road-havoc/ 아래에 dist 파일을 응답하고 실제 브라우저에서 첫 코스·마지막 코스, 이미지, WebGL2, WAV 디코드와 부스트를 확인했다. 서비스 워커는 이 환경의 요청 가로채기와 충돌하지 않도록 차단했다.
+
+### 6. 돌진과 가로 화면
+
+- 브라우저의 실제 Race·RoadScene에 동일 구간 배치와 고정 틱 조향을 적용했다. 사선과 진행 화살표, 경고 → 돌진 → 피격 또는 회피, 회피 직후 1.49초 남은 감속을 확인했다. 좌우 입력을 바꿔도 고정 차선은 0으로 유지됐다. COMBAT은 회피 후 해당 표적을 충격파로 맞혀 성공했다. `duel/`의 경고·피격·회피·반격 캡처 참조.
+- `mobile/`: 390×844 홈 및 844×390, 1280×800 가로 화면. 설정 저장·새로고침 후 CDP 멀티터치로 조향을 유지하면서 실드를 1번 사용했다. 니트로 2회 탭으로 수리 아이템을 소비하지 않았다. 버튼과 중앙 안내 영역 분리 확인. 실제 기기 측정 아님.
+- 결과 화면은 세부 주행 지표를 펼쳐 볼 수 있게 바꾸고, 상금·다음 경기·재도전을 위로 이동했다. 짧은 화면에서는 버튼을 하단에 고정했다.
+
+### 7. 보상·기존 사용자·선택 목표·친구 대전
+
+- 격리한 IndexedDB에 새 필드가 없는 v1 세이브를 넣고 새로고침했다. 자유 주행 지역 4, VOLT 선택·엔진 4, 드래그 조향, 38초 베스트, 7,400 CR 유지. 앞 지역을 클리어한 경우 자유 주행 코스가 아니라 실제 5번째 지역 COMBAT으로 이어졌고, 전 지역 완료 시 미달성 목표 안내를 확인했다.
+- `tour/`: 마지막 체크포인트 배치로 JACK 패배 → 다시 도전 및 소유·미소유 각각 첫 승리·재승리 검증. 재결산 콜백과 재로딩을 포함해 첫 우승 6,700 + 1,500 CR, 재승리 6,700 CR. 기존 터보 3 유지, 장갑·범퍼·무료 전용 도색, 원래 차량 보존, 시승 선택·취소 확인. 미보유 안내에서 차량 지급이 분명하도록 ‘차량’을 추가했다.
+- `goals/`: 선택 목표 모두 실패해도 3종 완주 후 보스에 진입했다. 근접 추월, 복귀로 인한 구간 무효, 기준 기록과 재도전 경신, 새로고침 후 최고 기록 보존 확인. 초기 비교는 느린 기록을 만들기 위해 테스트 시계에 0.75초를 추가한 입력이다.
+- `friends/`: 로컬 두 페이지에서 잘못된 코드 거부, 8자리 코드 입장, 코스 변경, 준비·출발, 게스트 조향 전달, 호스트 튜닝 제외, 결과 후 CR·경기 수 불변 확인. 외부 서버 대신 메모리 시그널링으로 OFFER/ANSWER까지 도달했지만 ICE 연결 불가. 두 페이지 사이 데이터 전송은 테스트 전용 BroadcastChannel로 대체했으며 실제 WebRTC 대전 성공이 아니다.
+
+### 8. 실시간 3랩 및 재조정
+
+- `live/`: 검증 빌드 index-C-xEierm.js에서 빠른 경기의 JACK 전을 렌더 루프로 달렸다. Shift 키 입력 후 자동 조향, 위치 이동·시간 건너뛰기·결승 배치 없음. 6,019프레임, 게임 시간 113.425초, 2위 완주, 2,610 CR 수입, 잔액 5,110 CR. 자발적 재도전이 아닌 자동화 테스트다.
+- 720×405 결과 화면에서 고정 버튼 아래로 상금이 잘려 보였다. 짧은 화면은 상금·다음 행동을 먼저 배치하도록 재수정한다.
+- 동일 돌진 배치에서 115 HP 중 4.62만 남는 문제를 발견해 돌진 목표 속도를 900 → 710으로 낮췄다. 재검증에서 피격 후 33.24, 회피 후 115 HP. 차량 폭에 맞춘 탈출 공간, 표식 링·이름 확대, 회피 후 4초 반격 표식과 EMP·오일 반격도 반영했다. 상대의 뒤쪽 추돌을 반격으로 인정하지 않는다. 타입 검사, 빌드, 단위 테스트 60/60 통과.
+
+### 9. 최종 재검증 및 인계
+
+- `npm test` **60/60**, `node_modules/.bin/tsc --noEmit`, `npm run build`, `git diff --check` 성공. `tests/simulation.ts`는 기존 산출물 보호를 위해 별도 작업 디렉터리에서 실행했다. CLASSIC·COMBAT 10개 시드, 8대 및 12대 그리드 총 100대 전원 3랩 완주. 결과는 `artifacts/improvements/sunset-bay/simulation.json`.
+- 최종 검증용 번들 **index-DanZfW0V.js**, 실제 배포용 번들 **index-CH6lJMEU.js**, CSS **index--Ek6qf0M.css**. 브라우저에서 로드한 script URL과 요청 목록은 각 report.json에 기록했다. 개발 훅이 없는 dist를 /road-havoc/에서 열어 홈·빠른 경기·10번째 코스, 차량 및 배경 텍스처, WebGL2, WAV 26.67초 디코드(running), 실제 ShiftLeft·KeyD 입력 확인. 생성한 캐시 목록 24개 경로·파일 검증. 정적 파일 응답은 Playwright route 사용, 외부 HTTP 배포나 서비스워커 오프라인 전환 시험이 아니다.
+- **최종 8개 브라우저 시나리오 통과**: `node tests/sunset-review.mjs <단계>`에서 단계는 after / goals / duel / tour / mobile / friends / production / live. production은 먼저 빌드한다. before는 변경 전 코드의 보존 자료다. 최종 캡처는 39장, 경로는 `artifacts/improvements/sunset-bay/` 아래. 각 단계 report.json의 errors는 빈 배열.
+- 신규: `before/home.jpg`, `after/home.jpg`, 두 디렉터리의 `harbor.jpg`로 동일 구간 비교. `after/lesson.jpg`, `after/release.jpg`는 직접 키 입력에 따른 학습 화면. `after/finish.jpg`는 개발 훅으로 시뮬레이션한 완주. 첫 출발 클릭 수는 기본 CLASSIC 2회 → 학습 포함 1회, 즉시 건너뛰면 2회. 조향 중 실제 프레임 포커스 전환 시 시간·위치 정지, 재개 첫 관찰 0.317 → 0.333초·조향 중립. 별도 페이지 이탈의 브라우저 visibilitychange는 isTrusted=true, paused=true, 키 0개·steer=0. 헤드리스에서 실제 OS 탭 전환 후 복귀를 한 번에 재현하지는 못했다.
+- 기존: `tour/`에서 구형 프로필 복원, 중복 콜백·반복 우승·재로딩, 도색·시승, 계속하기와 최종 완료 안내 확인. 별도 구매 흐름에서도 7,400 − BULLDOG 6,500 − 엔진 500 = 400 CR, 다시 열었을 때 차량 선택·엔진 1 확인. `goals/` 최종 비교는 시계 가산 없이 다른 진입 속도로 실제 물리를 사용했다(기준 1.63초 → 1.57초). `duel/`은 고정 배치와 조향 입력으로 회피·피격·반격 재확인.
+- `live/finish.jpg`: 짧은 가로 화면에서 상금과 세 버튼을 먼저 배치했다. 실제 렌더 루프로 다시 3랩 완주, 5,042프레임, 113.158초, 2위, 2,610 CR. 결과 버튼과 상금이 겹치지 않는지 좌표 검사와 이미지 검토 모두 통과. 첫 Shift 이후 자동 조향을 썼으며 수동 3랩이나 실제 사용자의 자발적 재도전은 관찰하지 않았다.
+- `mobile/`은 터치 에뮬레이션이다. 실물 휴대폰·태블릿, 실사용자 간 인터넷 WebRTC 대전은 미검증. `friends/`는 메모리 시그널링과 대체 전송을 사용한 흐름 검사다. 기존 사용자 브라우저 저장소를 열거나 변경하지 않았다. HEAD와 문서 해시 유지, 미추적 문서 원본 그대로. 커밋·푸시·PR·배포 없음.
+
+**변경 파일**
+
+- 게임: `src/main.ts`, `src/race.ts`, `src/sunset.ts`(신규), `src/scene.ts`, `src/storage.ts`, `src/input.ts`, `src/style.css`.
+- 검증: `tests/sunset.test.ts`, `tests/sunset-review.mjs`(신규), `tests/core.test.ts`, `tests/input.test.ts`. `tests/world-tour.mjs`는 새 버튼명 및 경고 시험용 가속 입력 반영.
+- 기존 버튼명 참조만 갱신한 tests/ 내 .mjs: browser, deployment, drift-review, driving-review, interactions, items, jump, mobile-controls, mobile-feel-review, multiplayer, multiplayer-public, multiplayer-race, multiplayer-start, offline, route-review, tablet-controls, tap-reverse. 기존 브라우저 스크립트 전부를 개별 실행한 것은 아니다.
+- 기록: `IMPROVEMENT_LOG.md` 및 `artifacts/improvements/sunset-bay/`. Vite 빌드 산출물은 기존처럼 Git에서 제외된 dist에 있다.

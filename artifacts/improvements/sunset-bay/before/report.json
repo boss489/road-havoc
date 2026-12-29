@@ -1,0 +1,45 @@
+{
+  "phase": "before",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-CnS6zvzk.js",
+    "assets/index-DHSpiPXz.css",
+    "assets/three-G1x5hEkO.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/phantom.png",
+    "assets/cars/viper.png",
+    "assets/cars/drift.png",
+    "assets/cars/volt.png",
+    "assets/cars/bulldog.png",
+    "assets/environment.png",
+    "assets/environment-details.webp"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-CnS6zvzk.js",
+  "startClicks": 2,
+  "input": [
+    [
+      [
+        "KeyD",
+        true
+      ],
+      [
+        "ShiftLeft",
+        true
+      ]
+    ],
+    {
+      "steer": 1,
+      "throttle": 1,
+      "brake": false,
+      "drift": false,
+      "boost": true,
+      "item": false
+    }
+  ]
+}

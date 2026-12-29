@@ -12,7 +12,7 @@ try{
     const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));pages.push(page);
     await page.goto(process.env.BASE_URL||'http://127.0.0.1:5178');await wait(page,()=>window.__havoc);
     await page.evaluate(()=>{const h=window.__havoc;h.profile.settings.quality='low';h.profile.settings.autoThrottle=false;h.profile.settings.controls='buttons';});
-    await page.getByRole('button',{name:'친구와 온라인 · 2–4인'}).click();await page.locator('#online-car').selectOption(['viper','volt','bulldog','raptor','drift'][i]);
+    await page.getByRole('button',{name:'친구 대전 · 2–4인'}).click();await page.locator('#online-car').selectOption(['viper','volt','bulldog','raptor','drift'][i]);
   }
   const [host,guest,third,fourth,extra]=pages;
   await host.getByRole('button',{name:'새 방 만들기'}).click();await wait(host,()=>window.__havoc.room?.status==='lobby');const code=await host.evaluate(()=>window.__havoc.room.code);

@@ -6,7 +6,7 @@ import {defaults} from '../src/storage.ts';
 function setup(t:any){
   const previous={window:globalThis.window,document:globalThis.document},listeners=new Map<string,Function[]>();
   const listen=(name:string,fn:Function)=>listeners.set(name,[...(listeners.get(name)||[]),fn]);
-  const buttons=new Map(['left','right','drift','boost','throttle','steer'].map(action=>{
+  const buttons=new Map(['left','right','drift','boost','throttle','steer','item'].map(action=>{
     const classes=new Set<string>();const button={dataset:{control:action},classes,clientWidth:100,closest:()=>button,setPointerCapture(){},querySelector:()=>null,setAttribute(){},classList:{toggle:(name:string,on:boolean)=>on?classes.add(name):classes.delete(name),remove:(...names:string[])=>names.forEach(name=>classes.delete(name))}};
     return [action,button];
   }));let hit:any;
@@ -37,6 +37,14 @@ test('two short nitro taps emit one item pulse, with no boost on the second pres
     send('pointermove','boost',270,{pointerId:2,pointerType});assert(!read().boost&&!read().item);
     send('pointerup','boost',280,{pointerId:2,pointerType});assert.equal(buttons.get('boost')!.classes.size,0);
   }
+});
+test('Dedicated item button keeps steering and excludes the double nitro gesture',t=>{
+  const {controls,read,send}=setup(t);controls.itemButton=true;
+  send('pointerdown','right',0,{pointerId:7});
+  send('pointerdown','boost',10);send('pointerup','boost',30);send('pointerdown','boost',100);
+  const nitro=read();assert(nitro.boost&&!nitro.item);
+  send('pointerup','boost',130);send('pointerdown','item',140);
+  const use=read();assert(use.item&&!use.boost&&use.steer===1);assert(!read().item);
 });
 test('second drift press brakes until released while another finger keeps steering',t=>{
   const {send,read}=setup(t);send('pointerdown','left',0,{pointerId:7});send('pointerdown','drift',10);send('pointerup','drift',60);

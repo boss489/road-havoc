@@ -13,7 +13,7 @@ await mkdir('artifacts/screenshots', { recursive: true });
 try {
   const response = await page.goto(url);
   assert.equal(response.status(), 200);
-  await page.getByRole('button', { name: '레이스 시작', exact: true }).waitFor();
+  await page.getByRole('button', { name: '빠른 경기', exact: true }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   assert.equal(await page.evaluate(() => typeof window.__havoc), 'undefined');
@@ -33,7 +33,7 @@ try {
   report.checks.push('Eight car models and IndexedDB upgrade persistence on public origin');
 
   await page.reload();
-  await page.getByRole('button', { name: '레이스 시작', exact: true }).tap();
+  await page.getByRole('button', { name: '빠른 경기', exact: true }).tap();
   await page.getByRole('button', { name: '출발선으로' }).tap();
   await page.waitForFunction(() => Number(document.querySelector('#speed')?.textContent) > 100, null, { timeout: 30000 });
   report.speedKmh = Number(await page.locator('#speed').textContent());
@@ -82,7 +82,7 @@ try {
   assert(await page.evaluate(async()=>!!await caches.match(new URL('assets/environment-details.webp',location.href).href)),'New 2D scenery atlas is cached on the production origin');
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: '레이스 시작', exact: true }).tap();
+  await page.getByRole('button', { name: '빠른 경기', exact: true }).tap();
   await page.getByRole('button', { name: '출발선으로' }).tap();
   await page.waitForFunction(() => Number(document.querySelector('#speed')?.textContent) > 50, null, { timeout: 30000 });
   report.checks.push('Public-origin offline reload and playable race');

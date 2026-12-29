@@ -9,7 +9,7 @@ try{
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,recordVideo:{dir:directory,size:{width:390,height:844}}});
   const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
   await page.goto(process.env.BASE_URL||'http://127.0.0.1:5178');await page.waitForFunction(()=>!!window.__havoc);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).click();await page.getByRole('button',{name:'출발선으로',exact:true}).click();await page.waitForFunction(()=>!!window.__havoc?.race);
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).click();await page.getByRole('button',{name:'출발선으로',exact:true}).click();await page.waitForFunction(()=>!!window.__havoc?.race);
   await page.evaluate(()=>{
     const h=window.__havoc,r=h.race;h.profile.settings.autoThrottle=false;r.countdown=0;
     for(const other of r.racers.slice(1))other.destroyed=999;

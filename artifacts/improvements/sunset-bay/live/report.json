@@ -1,0 +1,58 @@
+{
+  "phase": "live",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-DanZfW0V.js",
+    "assets/index--Ek6qf0M.css",
+    "assets/three-G1x5hEkO.js",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/viper.png",
+    "assets/cars/drift.png",
+    "assets/cars/phantom.png",
+    "assets/cars/bulldog.png",
+    "assets/environment.png",
+    "assets/environment-details.webp"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-DanZfW0V.js",
+  "live": {
+    "keys": [
+      [
+        "ShiftLeft",
+        true
+      ]
+    ],
+    "laps": [
+      37.8249999999985,
+      37.63333333334096,
+      37.70000000003
+    ],
+    "result": {
+      "position": 2,
+      "time": 113.15833333336946,
+      "bestLap": 37.63333333334096,
+      "speed": 891.1080196822218,
+      "drift": 0,
+      "boosts": 35,
+      "kills": 0,
+      "near": 0,
+      "air": 2.749999999999993,
+      "base": 2360,
+      "bonus": 250,
+      "total": 2610,
+      "clean": false,
+      "noRespawn": true,
+      "comeback": false,
+      "mode": "boss"
+    },
+    "frames": 5042,
+    "credits": 5110
+  },
+  "wallSeconds": 121.67,
+  "passed": true
+}

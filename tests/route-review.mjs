@@ -36,7 +36,7 @@ try{
   assert.equal(await page.locator('.route-character').count(),10);
   await page.screenshot({path:`${output}/tour-desktop.webp`,type:'webp',quality:80,fullPage:true});
   for(let region=0;region<10;region++){
-    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'레이스 시작',exact:true}).click();
+    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
     await page.locator('#race-region').selectOption(String(region));assert(await page.locator('.track-preview .route-tip').innerText());
     await page.locator('[data-mode="time"]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(region=>window.__havoc.race?.track.region===region,region);

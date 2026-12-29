@@ -12,7 +12,7 @@ try{
   assert.equal(await page.getByText('개발 예정',{exact:false}).count(),0);
   await page.screenshot({path:`${output}/tour-desktop.png`,fullPage:true});
   for(let region=0;region<10;region++){
-    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'레이스 시작',exact:true}).click();
+    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
     await page.locator('#race-region').selectOption(String(region));await page.locator('[data-mode=time]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(region=>window.__havoc.race?.track.region===region&&document.querySelector('#section-name'),region);await page.waitForTimeout(150);
     const state=await page.evaluate(()=>{
@@ -24,13 +24,13 @@ try{
     });
     assert.equal(state.region,region);assert(state.scenery>45);assert(state.calls<400);assert(Math.abs(state.shadowHeight-state.ground-.04)<1e-6);assert(Math.abs(state.carPosition[0])<.6&&Math.abs(state.carPosition[1])<.65);report.regions.push(state);
     await page.waitForTimeout(250);await page.screenshot({path:`${output}/region-${region}.png`});
-    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'레이스 시작',exact:true}).click();await page.locator('[data-mode=boss]').click();await page.getByRole('button',{name:'출발선으로'}).click();
+    await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();await page.locator('[data-mode=boss]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(()=>window.__havoc.race?.mode==='boss'&&window.__havoc.scene?.views.length===2);
     await page.evaluate(()=>{const h=window.__havoc;h.race.paused=true;});
     await page.waitForFunction(()=>window.__havoc.scene.views.every(v=>v.body.getObjectByName('painted-car').material.map.image?.width>0));
     const boss=await page.evaluate(()=>{const r=window.__havoc.race;r.countdown=0;r.update(7.01);r.update(.01);return {name:r.racers[1].name,warning:r.events.find(e=>e.type==='warning')?.text};});
     // Paused fixture: advance real simulation explicitly for the boss telegraph.
-    const phase=await page.evaluate(()=>{const r=window.__havoc.race;r.paused=false;r.countdown=0;for(let i=0;i<850;i++)r.update();r.paused=true;return r.events.some(e=>e.type==='warning');});
+    const phase=await page.evaluate(()=>{const r=window.__havoc.race;r.paused=false;r.player.input.throttle=1;r.countdown=0;for(let i=0;i<850;i++)r.update();r.paused=true;return r.events.some(e=>e.type==='warning');});
     assert(phase);report.regions.at(-1).boss=boss.name;
   }
   report.checks.push('Native selection starts all 10 courses and 10 bosses; valid models, route HUD, camera, scenery and road-following shadows');
@@ -64,7 +64,7 @@ try{
   const ghosts=await page.evaluate(async()=>{const {saveGhost,loadGhost,loadProfile}=await import('/src/storage.ts');await loadProfile();await saveGhost({region:0,time:120,car:'viper',frames:[[0,1,2,3]]});await saveGhost({region:5,time:130,car:'volt',frames:[[0,4,5,6]]});return [await loadGhost(0),await loadGhost(5),await loadGhost(6)];});
   assert.equal(ghosts[0].car,'viper');assert.equal(ghosts[1].car,'volt');assert.equal(ghosts[2],undefined);report.checks.push('Ghost recordings are isolated by region');
   await page.evaluate(()=>{const h=window.__havoc;h.profile.selectedRegion=1;h.profile.tour[1].events=[1,1,1];h.home();});
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).click();await page.locator('[data-mode=boss]').click();await page.getByRole('button',{name:'출발선으로'}).click();await page.waitForFunction(()=>window.__havoc.race?.track.region===1&&document.querySelector('#speed'));
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).click();await page.locator('[data-mode=boss]').click();await page.getByRole('button',{name:'출발선으로'}).click();await page.waitForFunction(()=>window.__havoc.race?.track.region===1&&document.querySelector('#speed'));
   const beforeReward=await page.evaluate(()=>{const h=window.__havoc,r=h.race,driver=r.player,s=r.track.length-40,p=r.track.at(s),b=driver.body;r.paused=true;r.time=100;r.countdown=0;Object.assign(b,{x:p.x,y:p.y,px:p.x,py:p.y,heading:p.heading,previousHeading:p.heading,vx:Math.cos(p.heading)*180,vy:Math.sin(p.heading)*180,forwardSpeed:180,groundHeight:0,suspension:0,suspensionVelocity:0,z:0,vz:0});Object.assign(driver,{s,previousS:s,progress:r.track.length*2+s,gate:48,lap:3,laps:[40,40],lastLap:80,hint:-1});r.paused=false;return h.profile.credits;});
   await page.getByRole('heading',{name:'YOU OWN THE ROAD.'}).waitFor({timeout:30000});
   await page.waitForFunction(()=>window.__havoc.profile.tour[1].boss);

@@ -60,3 +60,59 @@
 @media(max-width:600px) and (orientation:portrait){#section-name{top:165px;max-width:calc(100vw - 36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 .route-character{color:var(--region-accent,#ffb76c);font-weight:700;font-size:14px;line-height:1.5}.route-tip{font-size:13px;line-height:1.65;color:#b3c5c5;overflow-wrap:anywhere}.track-preview .route-tip{max-width:42ch}
+.hero-description{min-height:2.9em;max-width:340px;color:#ffdab2;font-weight:700;text-wrap:balance}
+.home-options{display:flex;gap:8px;margin-top:12px}
+.home-options button{font-size:12px;min-height:44px;padding:10px 15px;background:#101b21d9}
+.lap-panel{position:relative}
+.coach{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(400px,65vw);margin-top:9px}
+#guide:not(:empty){display:inline-block;padding:7px 12px;background:#10191eef;border-left:3px solid var(--orange);color:#ffdfb6;font-size:13px;line-height:1.4;font-weight:700;text-wrap:balance}
+#guide.ready{color:#8ee5ff;border-color:#54ccff}
+#guide.danger{background:#631b0bef;color:#fff;border-color:#ff6749}
+.coach button{display:block;margin:6px auto;padding:8px 14px;font-size:12px;background:#10191edb;min-height:44px}
+.lesson .item-status,.lesson #best-lap,.lesson #section-name{display:none}
+.touch-controls .item-button{position:absolute;right:0;bottom:calc(100% + 8px);width:clamp(44px,56px * var(--button-scale),72px);height:clamp(44px,56px * var(--button-scale),72px);color:#ffcd99;background:#251c1ae0;border-color:#ffa15d}
+.edge-mode .item-button{bottom:calc(max(44px,67px * var(--button-scale)) + 8px)}
+.item-button.loaded{background:#a04410e8;box-shadow:0 0 15px #ff803f88}
+.goal-result,.next-hint{color:#ffcf9a;font-size:13px;line-height:1.6;margin:10px 0}
+.result-actions{gap:6px;margin-bottom:14px}
+.result-actions>button{padding:10px 8px;white-space:nowrap}
+.results-card summary{cursor:pointer;color:#bdd4c7;padding:12px;font-size:13px}
+.results-card:has(details) .reward{padding:10px 0;margin-top:10px}
+@media(max-height:800px){
+  .results-card:has(details){padding:16px 22px}
+  .results-card:has(details) .result-rank{font-size:62px;margin-top:6px}
+  .results-card:has(details) .result-timing{padding:6px}
+  .results-card:has(details)>.muted{margin-bottom:8px}
+}
+@media(max-height:550px){
+  .results-ui:has(details){padding:8px}
+  .results-card:has(details){display:flex;flex-direction:column;padding:12px 18px;max-height:calc(100dvh - 16px)}
+  .results-card:has(details)>*{flex-shrink:0}
+  .results-card:has(details) .result-rank{font-size:38px}
+  .results-card:has(details) h1{font-size:17px;margin:3px 0}
+  .results-card:has(details) .reward{padding:6px 0;margin:4px 0}
+  .results-card:has(details) .reward>strong{font-size:26px}
+  .results-card:has(details) :is(.goal-result,.next-hint,.result-actions){margin:4px 0;font-size:12px}
+  .results-card:has(details)>:is(.muted,.result-timing,details,.result-badges){order:1}
+}
+@media(max-width:420px){
+  .reward>strong{font-size:22px}
+  .reward b{min-width:40px}
+}
+@media(max-width:600px){
+  .hero-description{max-width:240px}
+  .home-options button{padding:9px 10px}
+  #guide:not(:empty){font-size:11px}
+  .coach{width:72vw}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .lap-panel #best-lap{display:none}
+  .lap-panel>strong,.lap-panel>small{display:inline;font-size:15px}
+  .lap-panel>strong{margin-left:10px}
+  .lap-panel .item-status{margin-top:4px;padding:3px 6px}
+  .coach{margin-top:5px;width:47vw}
+  #guide:not(:empty){font-size:11px;padding:5px 7px}
+  .lesson #countdown{font-size:54px}
+  #race-notice{top:39%;font-size:18px}
+  .speedometer{bottom:28px}
+}

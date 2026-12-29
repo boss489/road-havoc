@@ -48,9 +48,9 @@ async function settings(mode,inRace=false){
 }
 try{
   await page.goto(url);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).waitFor();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).waitFor();
   await settings('joystick');
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();
   await page.locator('[data-mode="time"]').tap();
   await page.getByRole('button',{name:'출발선으로'}).tap();
   await page.waitForFunction(()=>document.querySelector('#countdown')?.textContent==='');

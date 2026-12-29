@@ -3,6 +3,7 @@ import { neutralInput, type Input } from './physics.ts';
 import type { Settings } from './storage.ts';
 const secondaryActions:Record<string,string>={boost:'item',drift:'brake'};
 export class Controls {
+  itemButton=false;
   keys=new Set<string>();pointers=new Map<number,string>();drag=0;originX=0;dragPointer=-1;dragRange=40;thumbTravel=20;enabled=false;itemPressed=false;onPause=()=>{};onReset=()=>{};
   private tapStarts=new Map<number,{action:string;time:number;x:number;y:number;type:string}>();
   private lastTap?:{action:string;time:number;type:string};
@@ -16,7 +17,7 @@ export class Controls {
       const target=(e.target as HTMLElement).closest<HTMLElement>('[data-control]');if(!target)return;
       e.preventDefault();let action=target.dataset.control!;
       if(action==='steer'&&this.dragPointer!==-1)return;
-      if(secondaryActions[action]){
+      if(secondaryActions[action]&&!(this.itemButton&&action==='boost')){
         const shared=[...this.pointers.values()].some(value=>value===action||value===secondaryActions[action]);
         const doubleTap=!shared&&this.lastTap?.action===action&&this.lastTap.type===e.pointerType&&e.timeStamp-this.lastTap.time<=280;
         if(shared){for(const [id,tap] of this.tapStarts)if(tap.action===action)this.tapStarts.delete(id);}
@@ -64,7 +65,7 @@ export class Controls {
     this.pointers.set(pointerId,action);
     const held=[...this.pointers.values()];
     document.querySelectorAll<HTMLElement>('[data-control]').forEach(button=>{
-      const control=button.dataset.control!,secondary=secondaryActions[control];
+      const control=button.dataset.control!,secondary=this.itemButton&&control==='boost'?undefined:secondaryActions[control];
       button.classList.toggle('pressed',held.includes(control)||!!secondary&&held.includes(secondary));
       button.classList.toggle('secondary-pressed',!!secondary&&held.includes(secondary));
     });

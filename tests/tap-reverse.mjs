@@ -50,7 +50,7 @@ const state=()=>page.evaluate(()=>{
 try{
   await page.goto(url);await page.waitForFunction(()=>!!window.__havoc);
   report.defaultControl=await page.evaluate(()=>window.__havoc.profile.settings.controls);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
   await page.waitForFunction(()=>window.__havoc.scene?.views[0]?.body.getObjectByName('painted-car').material.map.image?.complete);
   for(const viewport of [{width:390,height:844},{width:844,height:390},{width:800,height:1280},{width:1280,height:800}]){
     await page.setViewportSize(viewport);await setup(.29,350);

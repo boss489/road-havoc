@@ -13,7 +13,7 @@ const steer=async()=>Number(await page.locator('.steer-pad').getAttribute('aria-
 try{
   await page.goto(url);await page.getByRole('button',{name:'설정',exact:true}).tap();await page.locator('[name="controls"]').selectOption('joystick');
   await page.locator('[name="autoThrottle"]').uncheck();await page.getByRole('button',{name:'설정 저장'}).tap();
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
   await page.waitForFunction(()=>document.querySelector('#countdown')?.textContent==='');await page.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[800,1280],[1280,800],[600,960],[1600,1000],[390,844],[844,390]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(200);
@@ -57,7 +57,7 @@ try{
   // Save through the actual settings form, then reload to verify persistence and pad sizing.
   await page.setViewportSize({width:1280,height:800});await page.locator('[data-action="pause"]').tap();
   await page.getByRole('button',{name:'설정',exact:true}).tap();await page.locator('[name="buttonSize"]').fill('1.3');await page.getByRole('button',{name:'설정 저장'}).tap();
-  await page.locator('[data-action="resume"]').tap();await page.reload();await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
+  await page.locator('[data-action="resume"]').tap();await page.reload();await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
   report.persistedPad=(await page.locator('.steer-pad').boundingBox()).width;
   if(phase!=='before')assert(Math.abs(report.persistedPad-208)<1,'Saved 130% tablet pad remains 208px after reload');
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.warnings,[]);report.passed=true;

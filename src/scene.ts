@@ -20,6 +20,8 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  chargePath=new THREE.Group();
+  chargeMark=mesh(ringGeo,'#ffca55');
   race?:Race;profile!:Profile;controls!:Controls;onFrame:(race:Race,fps:number)=>void=()=>{};onFinish:(race:Race)=>void=()=>{};onEvent:(event:RaceEvent)=>void=()=>{};
   renderer!:THREE.WebGLRenderer;world=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,350);sun=new THREE.DirectionalLight('#fff0d3',3.1);
   views:CarView[]=[];pickupViews:THREE.Group[]=[];hazardViews=new Map<number,THREE.Group>();projectileViews=new Map<number,THREE.Group>();itemEffects:Effect[]=[];
@@ -33,6 +35,17 @@ export class RoadScene {
     document.querySelector('#game')!.append(this.renderer.domElement);this.renderer.domElement.setAttribute('aria-label','Sunset Bay 2D 쿼터뷰 레이스');
     this.world.add(new THREE.HemisphereLight('#dbf0ff','#6b7851',1.55));this.world.add(this.sun);this.world.add(this.sun.target);this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);this.sun.shadow.camera.left=-27;this.sun.shadow.camera.right=27;this.sun.shadow.camera.top=27;this.sun.shadow.camera.bottom=-27;this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=110;this.sun.shadow.normalBias=.025;this.sun.shadow.bias=-.0001;
     THREE.DefaultLoadingManager.onLoad=()=>this.renderer.render(this.world,this.camera);
+    const stripe=canvasTexture(128,128,context=>{
+      context.fillStyle='#ff4312a6';context.fillRect(0,0,128,128);
+      context.strokeStyle='#421712aa';context.lineWidth=14;
+      for(let row=-128;row<256;row+=40){context.beginPath();context.moveTo(0,row);context.lineTo(128,row+64);context.stroke();}
+      context.fillStyle='#fff6cd';context.fill(new Path2D('M64 8 L110 65 H78 V110 H50 V65 H18 Z'));
+    });
+    const arrow=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:stripe,transparent:true,depthWrite:false}));
+    for(let index=0;index<11;index++)this.chargePath.add(arrow.clone());
+    this.world.add(this.chargePath);
+    this.chargeMark.rotation.x=-Math.PI/2;this.chargeMark.scale.setScalar(1.38);
+    this.chargeMark.visible=false;this.world.add(this.chargeMark);
     this.world.add(this.scenery);this.setCircuit(track);this.targetRing.rotation.x=-Math.PI/2;this.targetRing.scale.setScalar(1.2);this.targetRing.visible=false;this.world.add(this.targetRing);this.particleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.particleMesh.frustumCulled=false;this.particleMesh.count=0;this.world.add(this.particleMesh);this.skidMesh.count=0;this.skidMesh.frustumCulled=false;this.world.add(this.skidMesh);
     this.shadowTexture=canvasTexture(64,64,c=>{const g=c.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'#152d30aa');g.addColorStop(1,'#152d3000');c.fillStyle=g;c.fillRect(0,0,64,64);});
     this.flameTexture=canvasTexture(96,256,c=>{
@@ -61,7 +74,7 @@ export class RoadScene {
     this.race=race;this.profile=profile;this.shake=0;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.skidCount=0;this.skidMesh.count=0;
     for(const v of this.views){release(v.body);release(v.shadow);release(v.label);}for(const p of this.pickupViews)release(p);for(const v of [...this.hazardViews.values(),...this.projectileViews.values()])release(v);for(const fx of this.itemEffects)release(fx.object);this.hazardViews.clear();this.projectileViews.clear();this.itemEffects=[];
     this.views=race.racers.map(r=>{
-      const body=createCar(r.body.spec,!race.networked&&r.id===race.localId?profile.paints[profile.selected]||r.body.spec.color:r.body.spec.color,!race.networked&&r.id===race.localId?profile.cosmetics[profile.selected]:race.mode==='boss'&&r.id===1?['armor','bumper','wing']:[]);
+      const body=createCar(r.body.spec,!race.networked&&r.id===race.localId?profile.paints[r.body.spec.id]||r.body.spec.color:r.body.spec.color,!race.networked&&r.id===race.localId?profile.cosmetics[r.body.spec.id]:race.mode==='boss'&&r.id===1?['armor','bumper','wing']:[]);
       if(race.mode==='boss'&&r.id===1){const art=body.getObjectByName('painted-car') as THREE.Mesh; (art.material as THREE.MeshBasicMaterial).color.set(CIRCUITS[race.track.region].boss.color);}
       body.traverse(o=>{if(o instanceof THREE.Mesh)o.userData.ownedGeometry=true;});
       const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.8),new THREE.MeshBasicMaterial({map:this.shadowTexture,transparent:true,depthWrite:false,opacity:.6}));shadow.rotation.x=-Math.PI/2;shadow.userData.ownedGeometry=true;shadow.material.userData.owned=true;
@@ -97,8 +110,8 @@ export class RoadScene {
   }
   update(time:number){
     const ms=this.lastTime?time-this.lastTime:16.67;this.lastTime=time;const race=this.race;if(!race||race.paused)return;const dt=Math.min(.1,ms/1000);this.fps+=((1000/Math.max(1,ms))-this.fps)*.025;this.frameCount++;
-    if(!race.playerAutopilot&&!race.player.finished)race.player.input=this.controls.read(this.profile.settings);
-    this.accumulator+=dt*(race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
+    if(!race.playerAutopilot&&!race.player.finished&&this.accumulator+dt>=STEP)race.player.input=this.controls.read(this.profile.settings);
+    this.accumulator+=dt*(race.practice&&race.countdown<=0?.48:race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
     const t=race.remote?1:clamp(this.accumulator/STEP,0,1);this.updateCamera(dt,t);
     for(const r of race.racers)this.drawCar(r,dt,t);this.drawTrackObjects();this.drawGhost();
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
@@ -133,6 +146,10 @@ export class RoadScene {
     v.body.scale.setScalar(1+lift*.4);v.body.visible=r.destroyed<=0||Math.sin(this.race!.time*20)>0;
     v.shadow.position.set(x+height*.28,ground+.04,z+height*.22);v.shadow.rotation.z=heading+Math.PI/2;v.shadow.scale.setScalar(1-lift*.16);(v.shadow.material as THREE.Material).opacity=.6-lift*.25;
     v.label.position.set(x,height+ground+1.8,z);v.label.visible=r.destroyed<=0&&(r.id===this.race!.localId||Math.hypot(b.x-this.cameraX,b.y-this.cameraY)<450);
+    const charge=this.race!.sunset?.charge;
+    const marked=charge?.attacker===r||this.race!.sunset?.counterTarget===r;
+    v.label.material.color.set(marked?'#ffba53':'#ffffff');
+    if(r.id!==this.race!.localId)v.label.scale.set(marked?2:1.4,marked?.48:.32,1);
     v.shield.visible=b.shieldTime>0||(b.invincible>0&&r.respawns>0);v.shield.rotation.y=this.race!.time;v.armor.visible=b.armorTime>0;v.ram.visible=b.ramTime>0;
     for(const [i,f] of v.flames.entries()){
       const length=1.8+clamp(Math.abs(b.forwardSpeed)/650,0,1)*.7+Math.sin(this.race!.time*63+i*2)*.3;
@@ -175,6 +192,17 @@ export class RoadScene {
   }
   drawGhost(){if(!this.ghost||!this.ghostImage)return;const frames=this.ghost.frames,race=this.race!;while(this.ghostIndex<frames.length-2&&frames[this.ghostIndex+1][0]<race.time)this.ghostIndex++;const a=frames[this.ghostIndex],b=frames[this.ghostIndex+1]??a;if(!a)return;const t=clamp((race.time-a[0])/Math.max(.001,b[0]-a[0]),0,1);this.ghostImage.position.set((a[1]+(b[1]-a[1])*t)*UNIT,.1+race.track.heightAt(a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t)*UNIT,(a[2]+(b[2]-a[2])*t)*UNIT);this.ghostImage.rotation.y=-a[3]-angleDelta(b[3],a[3])*t-Math.PI/2;this.ghostImage.visible=race.time<this.ghost.time&&race.countdown<=0;}
   drawTrackObjects(){
+    const charge=this.race!.sunset?.charge;
+    const targetDriver=charge?.attacker??this.race!.sunset?.counterTarget;
+    this.chargeMark.visible=!!targetDriver;
+    if(targetDriver)this.chargeMark.position.copy(this.views[targetDriver.id].body.position);
+    this.chargePath.visible=charge?.phase==='warning'||charge?.phase==='rush';
+    if(charge&&this.chargePath.visible)this.chargePath.children.forEach((arrow,index)=>{
+      const point=track.at(charge.attacker.s+index*78);
+      const left=point.x-Math.sin(point.heading)*charge.lane,top=point.y+Math.cos(point.heading)*charge.lane;
+      arrow.position.set(left*UNIT,.09+track.heightAt(left,top)*UNIT,top*UNIT);
+      arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
+    });
     const race=this.race!;
     race.pickups.forEach((p,i)=>{const v=this.pickupViews[i];v.visible=p.cooldown<=0&&(p.kind!=='item'||race.mode!=='time');if(p.kind==='item'){
       const item=ITEMS[(Math.floor(race.time*.7)+i*3)%ITEMS.length];v.position.y=race.track.heightAt(p.x,p.y)*UNIT+1.05+Math.sin(race.time*3+i)*.1;v.children[0].rotation.set(.1,race.time*.8+i,.12);

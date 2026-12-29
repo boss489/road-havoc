@@ -42,7 +42,7 @@ const state=async()=>page.evaluate(()=>{
 });
 try{
   await page.goto('http://127.0.0.1:5178');await page.waitForFunction(()=>!!window.__havoc);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
   await page.waitForFunction(()=>window.__havoc.scene?.views[0]?.body.getObjectByName('painted-car').material.map.image?.complete);
   for(const viewport of [{width:390,height:844},{width:844,height:390}]){
     await page.setViewportSize(viewport);await page.waitForTimeout(150);

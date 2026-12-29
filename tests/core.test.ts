@@ -137,8 +137,10 @@ test('Collecting a supply capsule reports its awarded item and world position',(
 });
 test('Boss charge has a warning before its protected boost',()=>{
   const race=new Race('viper',emptyUpgrades(),'boss',8);race.countdown=0;race.playerAutopilot=true;
-  while(race.time<7.1)race.update();assert(race.bossWindup>0);assert(race.events.some(e=>e.text==='IRON CHARGE · DODGE'));assert.equal(race.racers[1].body.shieldTime,0);
-  while(race.time<8.2)race.update();assert(race.racers[1].body.shieldTime>0);assert(race.racers[1].body.boostTime>0);
+  while(!race.sunset?.charge&&race.time<7)race.update();assert.equal(race.sunset?.charge?.phase,'warning');assert(race.events.some(e=>e.text==='IRON CHARGE · DODGE'));assert.equal(race.racers[1].body.shieldTime,0);
+  for(let tick=0;tick<143;tick++)race.update();
+  assert.equal(race.racers[1].body.shieldTime,0);
+  race.update();assert(race.racers[1].body.shieldTime>0);assert(race.racers[1].body.boostTime>0);
 });
 test('A solo time trial completes and records a bounded continuous ghost',()=>{
   const race=new Race('viper',emptyUpgrades(),'time',4);race.playerAutopilot=true;

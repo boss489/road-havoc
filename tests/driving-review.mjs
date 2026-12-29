@@ -10,7 +10,7 @@ page.on('pageerror',e=>report.errors.push(e.message));
 page.on('console',m=>{if(m.type()==='warning'&&!report.warnings.includes(m.text()))report.warnings.push(m.text());});
 try{
   await page.goto('http://127.0.0.1:5178');await page.waitForFunction(()=>!!window.__havoc);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).click();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
   await page.locator('[data-mode="time"]').click();await page.getByRole('button',{name:'출발선으로'}).click();
   await page.waitForFunction(()=>window.__havoc.scene?.views.every(v=>v.body.getObjectByName('painted-car').material.map.image?.complete));
   for(const speed of [450,850]){

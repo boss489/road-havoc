@@ -10,7 +10,7 @@ const page=await context.newPage(),report={checks:[],errors:[]};
 page.on('pageerror',e=>report.errors.push(e.message));
 try{
   await page.goto('http://127.0.0.1:5178');await page.waitForFunction(()=>!!window.__havoc);
-  await page.getByRole('button',{name:'레이스 시작',exact:true}).tap();
+  await page.getByRole('button',{name:'빠른 경기',exact:true}).tap();
   await page.locator('[data-mode="time"]').tap();await page.getByRole('button',{name:'출발선으로'}).tap();
   await page.waitForFunction(()=>!!window.__havoc.scene?.views.length);
   await page.evaluate(async()=>{
