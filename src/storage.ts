@@ -1,4 +1,4 @@
-import { CIRCUITS, validRegion } from './circuits.ts';
+import { CIRCUITS, validRegion, MAGMA_RIFT, TOUR_COUNT } from './circuits.ts';
 import type { Result } from './race.ts';
 import { CARS, PARTS, clamp, emptyUpgrades, type Mode, type Upgrades } from './data.ts';
 export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; itemButton:boolean; autoThrottle:boolean; shake:boolean; racers:number }
@@ -63,11 +63,11 @@ export async function loadGhost(region=0):Promise<Ghost|undefined>{
 }
 export async function saveGhost(ghost:Ghost){if(!db)return;const region=validRegion(ghost.region)?ghost.region:0;const previous=await loadGhost(region);if(previous&&previous.time<=ghost.time)return;await new Promise<void>((resolve,reject)=>{const tx=db!.transaction('save','readwrite');tx.objectStore('save').put({...ghost,region},region===0?'ghost':`ghost-${region}-v${CIRCUITS[region].layoutVersion}`);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
 
-export function regionUnlocked(profile:Profile,region:number){return validRegion(region)&&(region===0||profile.tour[region-1].boss);}
-export function bossUnlocked(profile:Profile,region:number){return regionUnlocked(profile,region)&&(profile.tour[region].events.every(rank=>rank>0)||(region===0&&profile.legacyBossAccess));}
-export function tourPoints(profile:Profile){return profile.tour.reduce((sum,r)=>sum+r.events.reduce((n,rank)=>n+(rank?[25,18,15,12,10,8,6,4,2,1,1,1][rank-1]:0),0)+(r.boss?30:0),0);}
+export function regionUnlocked(profile:Profile,region:number){return validRegion(region)&&(region===0||region===MAGMA_RIFT||profile.tour[region-1].boss);}
+export function bossUnlocked(profile:Profile,region:number){return region<TOUR_COUNT&&regionUnlocked(profile,region)&&(profile.tour[region].events.every(rank=>rank>0)||(region===0&&profile.legacyBossAccess));}
+export function tourPoints(profile:Profile){return profile.tour.slice(0,TOUR_COUNT).reduce((sum,r)=>sum+r.events.reduce((n,rank)=>n+(rank?[25,18,15,12,10,8,6,4,2,1,1,1][rank-1]:0),0)+(r.boss?30:0),0);}
 export function nextTour(profile:Profile){
-  const frontier=profile.tour.reduce((last,entry,index)=>!entry.boss&&regionUnlocked(profile,index)?index:last,-1);
+  const frontier=profile.tour.slice(0,TOUR_COUNT).reduce((last,entry,index)=>!entry.boss&&regionUnlocked(profile,index)?index:last,-1);
   const complete=frontier<0,region=complete?0:frontier;
   const entry=profile.tour[region],remaining=entry.events.filter(rank=>!rank).length;
   const intro=region===0&&!complete&&!profile.races&&!profile.harbor.intro&&remaining===3&&!profile.legacyBossAccess;

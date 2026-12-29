@@ -34,7 +34,7 @@ test('Cliff Edge climbs and descends under engine load, speed follows grade',()=
 });
 test('New circuits have bends in both directions, non-crossing centerlines, clearance and two grades',()=>{
   const side=(a:Point,b:Point,c:Point)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
-  for(let i=1;i<10;i++){
+  for(let i=1;i<11;i++){
     const t=new Track(i),points=t.samples,n=points.length;
     assert(surfaceList(i).length>=2);
     const grades=points.map(p=>slopeAt(i,p.x,p.y,p.heading));
@@ -53,7 +53,7 @@ test('New circuits have bends in both directions, non-crossing centerlines, clea
   }
 });
 test('Every shortcut counts each checkpoint once, reverse and teleports cannot synthesize laps',()=>{
-  for(let region=0;region<10;region++){
+  for(let region=0;region<11;region++){
     const r=new Race('viper',emptyUpgrades(),'time',1,1,region),t=r.track,d=r.player;
     r.progress(d,.39*t.length,0,290);assert.equal(d.gate,0);
     d.previousS=d.progress=-30;
@@ -68,7 +68,7 @@ test('Every shortcut counts each checkpoint once, reverse and teleports cannot s
   }
 });
 test('Sloped rails collide at road level, reset restores terrain and ramp lands safely',()=>{
-  for(let i=1;i<10;i++){
+  for(let i=1;i<11;i++){
     const r=new Race('viper',emptyUpgrades(),'time',7,1,i),t=r.track,d=r.player,b=d.body;
     const rail=t.barriers.find(p=>Math.abs(slopeAt(i,p.x,p.y,p.heading))>.06)!;
     Object.assign(b,{x:rail.x,y:rail.y,heading:rail.heading,groundHeight:t.heightAt(rail.x,rail.y)});

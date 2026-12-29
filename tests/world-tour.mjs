@@ -8,10 +8,10 @@ page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m
 try{
   await page.goto(process.env.BASE_URL||'http://127.0.0.1:5178');await page.waitForFunction(()=>window.__havoc);
   await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();
-  assert.equal(await page.locator('.region').count(),10);assert.equal(await page.locator('[data-action=free-region]').count(),10);
+  assert.equal(await page.locator('.region').count(),11);assert.equal(await page.locator('[data-action=free-region]').count(),11);
   assert.equal(await page.getByText('개발 예정',{exact:false}).count(),0);
   await page.screenshot({path:`${output}/tour-desktop.png`,fullPage:true});
-  for(let region=0;region<10;region++){
+  for(let region=0;region<11;region++){
     await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
     await page.locator('#race-region').selectOption(String(region));await page.locator('[data-mode=time]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(region=>window.__havoc.race?.track.region===region&&document.querySelector('#section-name'),region);await page.waitForTimeout(150);
@@ -33,8 +33,8 @@ try{
     const phase=await page.evaluate(()=>{const r=window.__havoc.race;r.paused=false;r.player.input.throttle=1;r.countdown=0;for(let i=0;i<850;i++)r.update();r.paused=true;return r.events.some(e=>e.type==='warning');});
     assert(phase);report.regions.at(-1).boss=boss.name;
   }
-  report.checks.push('Native selection starts all 10 courses and 10 bosses; valid models, route HUD, camera, scenery and road-following shadows');
-  const memory=await page.evaluate(async()=>{const h=window.__havoc,read=()=>({...h.scene.renderer.info.memory});h.profile.selectedRegion=0;await h.start();h.race.paused=true;const before=read();for(let pass=0;pass<2;pass++)for(let region=0;region<10;region++){h.profile.selectedRegion=region;await h.start();h.race.paused=true;}h.profile.selectedRegion=0;await h.start();h.race.paused=true;return {before,after:read()};});
+  report.checks.push('Native selection starts 11 courses, 10 bosses and bonus practice; valid models, route HUD, camera, scenery and road-following shadows');
+  const memory=await page.evaluate(async()=>{const h=window.__havoc,read=()=>({...h.scene.renderer.info.memory});h.profile.selectedRegion=0;await h.start();h.race.paused=true;const before=read();for(let pass=0;pass<2;pass++)for(let region=0;region<11;region++){h.profile.selectedRegion=region;await h.start();h.race.paused=true;}h.profile.selectedRegion=0;await h.start();h.race.paused=true;return {before,after:read()};});
   assert(memory.after.geometries<=memory.before.geometries+2);assert(memory.after.textures<=memory.before.textures+2);report.memory=memory;
   for(const [width,height] of [[390,844],[844,390],[800,1280]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();
@@ -43,7 +43,7 @@ try{
     await page.evaluate(()=>{const h=window.__havoc;h.race.paused=true;h.scene.resize();h.scene.onFrame(h.race,60);});await page.waitForTimeout(250);await page.screenshot({path:`${output}/mobile-${width}.png`});
     const boxes=await page.locator('[data-control=drift],[data-control=boost]').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert(boxes.every(b=>b.x>=0&&b.y>=0&&b.right<=width&&b.bottom<=height));
   }
-  report.checks.push('20 map switches release GPU resources; mobile/tablet tour and controls remain on-screen');
+  report.checks.push('22 map switches release GPU resources and mobile/tablet tour controls remain on-screen');
   await page.setViewportSize({width:1280,height:800});
   for(const car of ['viper','bulldog','phantom','drift','rhino','volt','raptor','nightfall']){
     await page.evaluate(async car=>{const h=window.__havoc,{emptyUpgrades}=await import('/src/data.ts');h.profile.selected=car;h.profile.owned.push(car);h.profile.upgrades[car]=emptyUpgrades();h.profile.selectedRegion=0;await h.start();h.race.paused=true;},car);
@@ -59,7 +59,7 @@ try{
   await page.evaluate(async()=>{const {validateProfile,recordRace,saveProfile,loadProfile}=await import('/src/storage.ts');await loadProfile();const p=validateProfile({credits:5000,owned:['viper','volt'],selected:'volt',upgrades:{volt:{engine:4}},best:39});const result={position:1,bestLap:38,time:114};for(const mode of ['classic','combat','time','boss'])recordRace(p,0,{...result,mode});p.selectedRegion=1;await saveProfile(p);});
   await page.reload();await page.waitForFunction(()=>window.__havoc);const saved=await page.evaluate(()=>window.__havoc.profile);
   assert.equal(saved.selected,'volt');assert.equal(saved.upgrades.volt.engine,4);assert.equal(saved.tour[0].boss,true);assert.equal(saved.selectedRegion,1);assert(saved.owned.includes('bulldog'));
-  await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();assert.equal(await page.locator('.region.available').count(),2);
+  await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();assert.equal(await page.locator('.region.available').count(),3);
   report.checks.push('All 8 painted cars load; existing purchase/tuning survives tour rewards and IndexedDB reload');
   const ghosts=await page.evaluate(async()=>{const {saveGhost,loadGhost,loadProfile}=await import('/src/storage.ts');await loadProfile();await saveGhost({region:0,time:120,car:'viper',frames:[[0,1,2,3]]});await saveGhost({region:5,time:130,car:'volt',frames:[[0,4,5,6]]});return [await loadGhost(0),await loadGhost(5),await loadGhost(6)];});
   assert.equal(ghosts[0].car,'viper');assert.equal(ghosts[1].car,'volt');assert.equal(ghosts[2],undefined);report.checks.push('Ghost recordings are isolated by region');

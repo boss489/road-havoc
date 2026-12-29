@@ -1,0 +1,1712 @@
+[
+  {
+    "seed": 17,
+    "count": 8,
+    "mode": "classic",
+    "impacts": 97,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 128.75833333338056,
+        "laps": [
+          42.82499999999821,
+          43.666666666683355,
+          42.266666666698995
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.24749474174050293
+      },
+      {
+        "car": "volt",
+        "gate": 61,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 109.29166666669971,
+        "laps": [
+          36.09166666666526,
+          36.66666666667204,
+          36.53333333336241
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.7872743551663199
+      },
+      {
+        "car": "drift",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 129.82500000004626,
+        "laps": [
+          45.424999999998064,
+          44.63333333335301,
+          39.76666666669519
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.21540354332843817
+      },
+      {
+        "car": "raptor",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 125.42500000004588,
+        "laps": [
+          40.691666666665,
+          44.26666666668201,
+          40.46666666669887
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3146556764081112
+      },
+      {
+        "car": "rhino",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": true,
+        "time": 137.42500000003935,
+        "laps": [
+          46.858333333331316,
+          45.33333333335479,
+          45.233333333353244
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "volt",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 117.0250000000392,
+        "laps": [
+          43.358333333331515,
+          37.966666666679274,
+          35.70000000002841
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.6079762021186282
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 127.52500000004756,
+        "laps": [
+          49.95833333333114,
+          38.76666666668554,
+          38.80000000003088
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.29391016355717947
+      },
+      {
+        "car": "viper",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 123.82500000004461,
+        "laps": [
+          41.19166666666497,
+          39.63333333334542,
+          43.00000000003422
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.363897674839561
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 17,
+    "count": 12,
+    "mode": "combat",
+    "impacts": 100,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 128.22500000004771,
+        "laps": [
+          42.82499999999821,
+          42.10000000001544,
+          43.30000000003406
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.35485051723997074
+      },
+      {
+        "car": "volt",
+        "gate": 63,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 109.05833333336619,
+        "laps": [
+          36.09166666666526,
+          36.466666666671884,
+          36.50000000002905
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.8885575536877396
+      },
+      {
+        "car": "drift",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 132.29166666671068,
+        "laps": [
+          50.35833333333112,
+          37.500000000018204,
+          44.43333333336136
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.23596262331084933
+      },
+      {
+        "car": "raptor",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 123.95833333337805,
+        "laps": [
+          40.29166666666502,
+          40.10000000001169,
+          43.56666666670134
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.4897948100403215
+      },
+      {
+        "car": "rhino",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 134.7916666667084,
+        "laps": [
+          46.99166666666464,
+          42.93333333335299,
+          44.866666666690776
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2179426370058706
+      },
+      {
+        "car": "volt",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.45833333337845,
+        "laps": [
+          46.824999999997985,
+          37.10000000001487,
+          40.53333333336559
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5310633214842316
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 129.75833333337965,
+        "laps": [
+          44.758333333331436,
+          43.93333333335188,
+          41.066666666696335
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2823398757049518
+      },
+      {
+        "car": "viper",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 123.29166666671085,
+        "laps": [
+          40.92499999999832,
+          42.76666666668102,
+          39.600000000031514
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5493185062707316
+      },
+      {
+        "car": "drift",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 141.62500000003553,
+        "laps": [
+          48.25833333333124,
+          44.9000000000223,
+          48.46666666668199
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "phantom",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 138.0583333333721,
+        "laps": [
+          45.458333333331396,
+          49.26666666669006,
+          43.33333333335065
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.12285880485834294
+      },
+      {
+        "car": "raptor",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 131.02500000004517,
+        "laps": [
+          46.49166666666467,
+          40.83333333335089,
+          43.700000000029604
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.26659033823182726
+      },
+      {
+        "car": "nightfall",
+        "gate": 59,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 117.79166666670648,
+        "laps": [
+          41.291666666664966,
+          39.600000000012145,
+          36.900000000029365
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.643859857969194
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 17,
+    "count": 12,
+    "mode": "classic",
+    "impacts": 100,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 133.6916666667094,
+        "laps": [
+          42.35833333333157,
+          47.7000000000195,
+          43.63333333335834
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2493056054499409
+      },
+      {
+        "car": "volt",
+        "gate": 64,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 108.92500000003275,
+        "laps": [
+          36.09166666666526,
+          36.433333333338524,
+          36.40000000002897
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.9603013194867434
+      },
+      {
+        "car": "drift",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 120.15833333337503,
+        "laps": [
+          42.99166666666487,
+          38.70000000001288,
+          38.46666666669728
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5745644695428862
+      },
+      {
+        "car": "raptor",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 119.55833333337455,
+        "laps": [
+          39.891666666665046,
+          39.70000000001103,
+          39.96666666669847
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.6126713796585271
+      },
+      {
+        "car": "rhino",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 139.75833333337056,
+        "laps": [
+          47.12499999999797,
+          47.566666666690125,
+          45.066666666682465
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.08557731510953501
+      },
+      {
+        "car": "volt",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 121.35833333337598,
+        "laps": [
+          47.724999999997934,
+          39.20000000001731,
+          34.433333333360736
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.6034363837814761
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 132.89166666671014,
+        "laps": [
+          48.05833333333125,
+          44.433333333355094,
+          40.400000000023795
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3055133431842673
+      },
+      {
+        "car": "viper",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 130.3916666667124,
+        "laps": [
+          46.524999999998,
+          44.36666666668707,
+          39.50000000002734
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2847522230670647
+      },
+      {
+        "car": "drift",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 143.5250000000338,
+        "laps": [
+          48.658333333331214,
+          49.066666666692626,
+          45.80000000000996
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "phantom",
+        "gate": 55,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 127.72500000004771,
+        "laps": [
+          44.79166666666477,
+          43.066666666684554,
+          39.86666666669839
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.41000535529543547
+      },
+      {
+        "car": "raptor",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.19166666671157,
+        "laps": [
+          43.824999999998155,
+          40.46666666668166,
+          39.90000000003175
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.49285663731517154
+      },
+      {
+        "car": "nightfall",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.85833333337877,
+        "laps": [
+          45.458333333331396,
+          39.53333333334898,
+          39.86666666669839
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5166138052167922
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 17,
+    "count": 2,
+    "mode": "boss",
+    "impacts": 90,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 127.4916666667142,
+        "laps": [
+          42.391666666664904,
+          42.56666666668211,
+          42.53333333336718
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "rhino",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 122.55833333337694,
+        "laps": [
+          40.92499999999832,
+          40.70000000001271,
+          40.93333333336591
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.13228223367530592
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 17,
+    "count": 1,
+    "mode": "time",
+    "impacts": 89,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 127.52500000004756,
+        "laps": [
+          42.52499999999823,
+          42.466666666682144,
+          42.53333333336718
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 29,
+    "count": 8,
+    "mode": "classic",
+    "impacts": 95,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 130.75833333337874,
+        "laps": [
+          42.45833333333157,
+          46.03333333335159,
+          42.266666666695585
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.055260702580270306
+      },
+      {
+        "car": "phantom",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 117.15833333337264,
+        "laps": [
+          39.858333333331714,
+          38.43333333334333,
+          38.8666666666976
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.44443313014213115
+      },
+      {
+        "car": "phantom",
+        "gate": 55,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 118.59166666670711,
+        "laps": [
+          40.89166666666499,
+          39.133333333344765,
+          38.56666666669736
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3797412566099295
+      },
+      {
+        "car": "rhino",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": false,
+        "time": 128.92500000004708,
+        "laps": [
+          43.0249999999982,
+          41.0333333333481,
+          44.86666666670078
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.10261333241630022
+      },
+      {
+        "car": "volt",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 3,
+        "branch": true,
+        "time": 131.4583333333781,
+        "laps": [
+          45.9916666666647,
+          40.23333333334999,
+          45.23333333336342
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.04866871644134237
+      },
+      {
+        "car": "nightfall",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 127.45833333338084,
+        "laps": [
+          45.32499999999807,
+          40.40000000001622,
+          41.733333333366545
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.16184779515430073
+      },
+      {
+        "car": "viper",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 120.69166666670878,
+        "laps": [
+          41.42499999999829,
+          39.63333333334562,
+          39.633333333364874
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3156460236060271
+      },
+      {
+        "car": "bulldog",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 132.5916666667104,
+        "laps": [
+          44.42499999999812,
+          40.200000000015294,
+          47.966666666696995
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 29,
+    "count": 12,
+    "mode": "combat",
+    "impacts": 95,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 135.8583333333741,
+        "laps": [
+          45.82499999999804,
+          47.56666666668902,
+          42.46666666668705
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "phantom",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 116.09166666670512,
+        "laps": [
+          39.45833333333174,
+          38.16666666667611,
+          38.46666666669728
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5657842073251085
+      },
+      {
+        "car": "phantom",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 131.09166666671177,
+        "laps": [
+          45.02499999999809,
+          39.46666666668189,
+          46.6000000000318
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.18140321768607273
+      },
+      {
+        "car": "rhino",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": false,
+        "time": 130.69166666671214,
+        "laps": [
+          42.45833333333157,
+          41.40000000001457,
+          46.833333333366
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.13892436540418868
+      },
+      {
+        "car": "volt",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": true,
+        "time": 131.79166666671114,
+        "laps": [
+          44.69166666666477,
+          43.966666666685185,
+          43.13333333336118
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.16572123044060125
+      },
+      {
+        "car": "nightfall",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 118.15833333337343,
+        "laps": [
+          41.65833333333161,
+          39.00000000001198,
+          37.50000000002984
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5179631900012073
+      },
+      {
+        "car": "viper",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 128.39166666671423,
+        "laps": [
+          44.491666666664784,
+          43.666666666684776,
+          40.23333333336467
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.21202382402351239
+      },
+      {
+        "car": "bulldog",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.52500000004517,
+        "laps": [
+          46.358333333331345,
+          37.86666666668175,
+          40.30000000003207
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2970603263691033
+      },
+      {
+        "car": "bulldog",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 133.5916666667095,
+        "laps": [
+          45.224999999998076,
+          47.566666666688505,
+          40.80000000002292
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0671609717234944
+      },
+      {
+        "car": "phantom",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 131.4250000000448,
+        "laps": [
+          48.52499999999789,
+          43.433333333354696,
+          39.46666666669222
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.11941085098715631
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 125.6583333333794,
+        "laps": [
+          44.024999999998144,
+          42.53333333335014,
+          39.100000000031116
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2980704901729555
+      },
+      {
+        "car": "raptor",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 127.1583333333806,
+        "laps": [
+          43.091666666664864,
+          47.03333333335293,
+          37.033333333362805
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.23947124102911146
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 29,
+    "count": 12,
+    "mode": "classic",
+    "impacts": 100,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 140.35833333337,
+        "laps": [
+          48.49166666666456,
+          44.9000000000225,
+          46.966666666682954
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      },
+      {
+        "car": "phantom",
+        "gate": 59,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 115.89166666670496,
+        "laps": [
+          39.45833333333174,
+          38.10000000000939,
+          38.33333333336384
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.6587460604720433
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 131.225000000045,
+        "laps": [
+          44.758333333331436,
+          45.500000000019796,
+          40.966666666693754
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2847522230670647
+      },
+      {
+        "car": "rhino",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 3,
+        "branch": false,
+        "time": 125.69166666671276,
+        "laps": [
+          43.39166666666485,
+          42.333333333349444,
+          39.96666666669847
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3557291181240842
+      },
+      {
+        "car": "volt",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 137.55833333337256,
+        "laps": [
+          45.62499999999805,
+          47.13333333335517,
+          44.80000000001934
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.11452949671880724
+      },
+      {
+        "car": "nightfall",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 118.22500000004015,
+        "laps": [
+          41.65833333333161,
+          39.13333333334542,
+          37.43333333336312
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.609840747399579
+      },
+      {
+        "car": "viper",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 128.52500000004744,
+        "laps": [
+          44.058333333331476,
+          45.3333333333524,
+          39.13333333336357
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3208394809595333
+      },
+      {
+        "car": "bulldog",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 119.15833333337423,
+        "laps": [
+          42.75833333333155,
+          39.13333333334636,
+          37.266666666696324
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5707654032103311
+      },
+      {
+        "car": "bulldog",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 136.35833333337365,
+        "laps": [
+          46.158333333331356,
+          43.866666666686356,
+          46.33333333335594
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.11821933150516768
+      },
+      {
+        "car": "phantom",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 133.5916666667095,
+        "laps": [
+          44.45833333333145,
+          44.566666666685464,
+          44.56666666669258
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.21117948280535337
+      },
+      {
+        "car": "phantom",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.22500000004493,
+        "laps": [
+          43.52499999999817,
+          39.06666666668029,
+          41.633333333366465
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.4907882551120549
+      },
+      {
+        "car": "raptor",
+        "gate": 55,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 124.79166666671205,
+        "laps": [
+          43.19166666666486,
+          39.96666666668072,
+          41.633333333366465
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.41757686816714246
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 29,
+    "count": 2,
+    "mode": "boss",
+    "impacts": 90,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 128.1583333333811,
+        "laps": [
+          42.92499999999821,
+          42.833333333349444,
+          42.40000000003346
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.0009668565610743791
+      },
+      {
+        "car": "rhino",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 123.59166666671109,
+        "laps": [
+          41.39166666666496,
+          41.066666666680064,
+          41.13333333336607
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.12173139354473027
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 29,
+    "count": 1,
+    "mode": "time",
+    "impacts": 89,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 127.52500000004756,
+        "laps": [
+          42.52499999999823,
+          42.466666666682144,
+          42.53333333336718
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 401,
+    "count": 8,
+    "mode": "classic",
+    "impacts": 94,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 133.39166666670968,
+        "laps": [
+          46.42499999999801,
+          41.53333333335139,
+          45.43333333336028
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.06310194274254739
+      },
+      {
+        "car": "drift",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 121.72500000004294,
+        "laps": [
+          39.02499999999843,
+          39.50000000001013,
+          43.20000000003438
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3584048995215594
+      },
+      {
+        "car": "raptor",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": false,
+        "time": 126.89166666671372,
+        "laps": [
+          47.32499999999796,
+          39.60000000001729,
+          39.96666666669847
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2255999553033876
+      },
+      {
+        "car": "volt",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 116.99166666670584,
+        "laps": [
+          46.02499999999803,
+          34.86666666667908,
+          36.10000000002873
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5322979706308645
+      },
+      {
+        "car": "bulldog",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": true,
+        "time": 135.12500000004144,
+        "laps": [
+          46.79166666666465,
+          44.83333333335433,
+          43.50000000002245
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      },
+      {
+        "car": "volt",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 114.32500000003705,
+        "laps": [
+          42.75833333333155,
+          36.933333333344606,
+          34.633333333360895
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5915940504450196
+      },
+      {
+        "car": "phantom",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 123.89166666671133,
+        "laps": [
+          45.75833333333138,
+          38.966666666682116,
+          39.166666666697836
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3197704978497954
+      },
+      {
+        "car": "nightfall",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 116.49166666670544,
+        "laps": [
+          42.224999999998246,
+          36.86666666667743,
+          37.40000000002976
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5443829150009346
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 401,
+    "count": 12,
+    "mode": "combat",
+    "impacts": 96,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 137.55833333337256,
+        "laps": [
+          47.92499999999792,
+          44.6666666666885,
+          44.96666666668614
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.00937336570436286
+      },
+      {
+        "car": "drift",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 117.99166666670664,
+        "laps": [
+          39.12499999999842,
+          39.4333333333435,
+          39.433333333364715
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.44272516385225635
+      },
+      {
+        "car": "raptor",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 125.02500000004557,
+        "laps": [
+          42.69166666666489,
+          44.16666666668364,
+          38.16666666669704
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3388650549678139
+      },
+      {
+        "car": "volt",
+        "gate": 58,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 118.65833333337383,
+        "laps": [
+          41.59166666666495,
+          37.66666666667753,
+          39.400000000031355
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5877917083386203
+      },
+      {
+        "car": "bulldog",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 137.8916666667056,
+        "laps": [
+          45.191666666664744,
+          46.76666666668784,
+          45.933333333353005
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      },
+      {
+        "car": "volt",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 118.42500000004031,
+        "laps": [
+          40.52499999999834,
+          39.40000000001133,
+          38.50000000003064
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.4842736982559209
+      },
+      {
+        "car": "phantom",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 127.9916666667146,
+        "laps": [
+          44.758333333331436,
+          43.333333333351405,
+          39.90000000003175
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.2905907034835487
+      },
+      {
+        "car": "nightfall",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 120.4250000000419,
+        "laps": [
+          43.15833333333153,
+          41.00000000001485,
+          36.26666666669553
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.49848489524299805
+      },
+      {
+        "car": "volt",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 135.99166666670732,
+        "laps": [
+          48.424999999997894,
+          45.53333333335628,
+          42.03333333335314
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.09132702237499693
+      },
+      {
+        "car": "bulldog",
+        "gate": 55,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 123.12500000004405,
+        "laps": [
+          40.02499999999837,
+          39.800000000011224,
+          43.30000000003446
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.39948950131017785
+      },
+      {
+        "car": "drift",
+        "gate": 50,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 133.82500000004262,
+        "laps": [
+          51.09166666666441,
+          42.13333333335585,
+          40.60000000002236
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.11700805820525813
+      },
+      {
+        "car": "viper",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 130.49166666671232,
+        "laps": [
+          45.59166666666472,
+          40.53333333334989,
+          44.36666666669771
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.214558127653502
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 401,
+    "count": 12,
+    "mode": "classic",
+    "impacts": 95,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 137.12500000003962,
+        "laps": [
+          44.42499999999812,
+          49.733333333356214,
+          42.966666666685285
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      },
+      {
+        "car": "drift",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 118.69166666670719,
+        "laps": [
+          39.69166666666506,
+          39.46666666667734,
+          39.533333333364794
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.47981896955120823
+      },
+      {
+        "car": "raptor",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 124.12500000004485,
+        "laps": [
+          41.82499999999827,
+          38.366666666678285,
+          43.933333333368296
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3648263050834127
+      },
+      {
+        "car": "volt",
+        "gate": 54,
+        "rockHits": 0,
+        "passes": 3,
+        "branch": false,
+        "time": 124.65833333337861,
+        "laps": [
+          44.991666666664756,
+          40.30000000001586,
+          39.366666666697995
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.35485051723997074
+      },
+      {
+        "car": "bulldog",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 132.85833333337683,
+        "laps": [
+          45.95833333333137,
+          43.966666666686265,
+          42.9333333333592
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.13800950566256368
+      },
+      {
+        "car": "volt",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 119.22500000004095,
+        "laps": [
+          42.09166666666492,
+          40.100000000013225,
+          37.033333333362805
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.44525162081315967
+      },
+      {
+        "car": "phantom",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 128.92500000004708,
+        "laps": [
+          46.524999999998,
+          42.80000000001915,
+          39.60000000002992
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.14909538960425422
+      },
+      {
+        "car": "nightfall",
+        "gate": 56,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 120.32500000004183,
+        "laps": [
+          44.758333333331436,
+          38.86666666668118,
+          36.700000000029206
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.49180886862594764
+      },
+      {
+        "car": "volt",
+        "gate": 52,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": true,
+        "time": 131.3250000000449,
+        "laps": [
+          46.75833333333132,
+          43.80000000002015,
+          40.766666666693425
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.24479845350223403
+      },
+      {
+        "car": "bulldog",
+        "gate": 57,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 119.99166666670823,
+        "laps": [
+          40.25833333333169,
+          39.433333333344464,
+          40.30000000003207
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.5072598250488662
+      },
+      {
+        "car": "drift",
+        "gate": 55,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": false,
+        "time": 122.22500000004334,
+        "laps": [
+          44.15833333333147,
+          37.800000000013156,
+          40.26666666669871
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.3842716439537726
+      },
+      {
+        "car": "viper",
+        "gate": 53,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 127.09166666671388,
+        "laps": [
+          46.358333333331345,
+          39.733333333349904,
+          41.00000000003263
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.27622203895990005
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 401,
+    "count": 2,
+    "mode": "boss",
+    "impacts": 90,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 2,
+        "branch": true,
+        "time": 128.62500000004735,
+        "laps": [
+          42.55833333333156,
+          43.16666666668273,
+          42.90000000003306
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      },
+      {
+        "car": "rhino",
+        "gate": 51,
+        "rockHits": 0,
+        "passes": 1,
+        "branch": false,
+        "time": 123.05833333337733,
+        "laps": [
+          41.45833333333162,
+          41.20000000001356,
+          40.40000000003215
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0.1506612775839338
+      }
+    ],
+    "passed": true
+  },
+  {
+    "seed": 401,
+    "count": 1,
+    "mode": "time",
+    "impacts": 89,
+    "drivers": [
+      {
+        "car": "viper",
+        "gate": 49,
+        "rockHits": 0,
+        "passes": 0,
+        "branch": true,
+        "time": 127.52500000004756,
+        "laps": [
+          42.52499999999823,
+          42.466666666682144,
+          42.53333333336718
+        ],
+        "recoveries": 0,
+        "stoppedAt": 0
+      }
+    ],
+    "passed": true
+  }
+]

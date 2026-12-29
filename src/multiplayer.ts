@@ -64,7 +64,7 @@ export class OnlineRoom {
     }
     if(m.type==='go'&&m.match===this.match&&this.status==='loading'&&this.race){this.status='racing';this.race.paused=false;this.message='';this.onChange();}
     if(m.type==='hold'&&typeof m.held==='boolean'&&this.race&&this.status==='racing'){this.held=m.held;this.race.paused=m.held;this.message=m.held?'호스트가 돌아오기를 기다리는 중…':'';this.onChange();}
-    if(m.type==='state'&&this.status==='racing'&&validSnapshot(m)&&m.match===this.match&&this.race&&m.region===this.region&&m.tick>=this.race.tick){
+    if(m.type==='state'&&this.status==='racing'&&validSnapshot(m)&&m.match===this.match&&this.race&&m.region===this.region&&m.rockSeed===this.race.rockfall?.seed&&m.tick>=this.race.tick){
       this.from=this.race.racers.map(r=>[r.body.x,r.body.y,r.body.heading]);this.nextState=m;this.blend=0;applySnapshot(this.race,m);
     }
   }

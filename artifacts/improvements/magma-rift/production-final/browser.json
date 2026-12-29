@@ -1,0 +1,100 @@
+{
+  "phase": "production-final",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-By6QWtxA.js",
+  "sha256": "55e1060e066281b650ad9a5c8153182baf239efb253ca7ebc6bc5f61bd9b2fec",
+  "warning": {
+    "warning": "⚠ 오른쪽 낙석  2.0초",
+    "notice": "",
+    "time": "00:02.78",
+    "health": 100,
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "hit": {
+    "warning": "",
+    "notice": "화산암 피격",
+    "time": "00:04.80",
+    "health": 77.3913,
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "restart": {
+    "warning": "⚠ 오른쪽 낙석  1.9초",
+    "notice": "",
+    "time": "00:02.80",
+    "health": 100,
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "nitroOn": {
+    "warning": "",
+    "notice": "",
+    "time": "00:05.00",
+    "health": 86.113,
+    "nitro": "true",
+    "fuel": "52"
+  },
+  "nitroOff": {
+    "warning": "",
+    "notice": "",
+    "time": "00:06.47",
+    "health": 86.113,
+    "nitro": "false",
+    "fuel": "26"
+  },
+  "keys": [
+    [
+      "keydown",
+      "Escape",
+      true,
+      null
+    ],
+    [
+      "keyup",
+      "Escape",
+      true,
+      null
+    ],
+    [
+      "pointerdown",
+      "left",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      null
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      null
+    ]
+  ],
+  "passed": true
+}

@@ -2,10 +2,11 @@ import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
-import { CIRCUITS } from './circuits.ts';
+import { Rockfall } from './rockfall.ts';
+import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { Sunset, harborEntry } from './sunset.ts';
 export interface Racer { id:number; name:string; body:Body; input:Input; personality:Personality; s:number; previousS:number; progress:number; gate:number; lap:number; lastLap:number; laps:number[]; finished:number; hint:number; item:Item|null; itemCooldown:number; destroyed:number; recovery:number; lane:number; shortcut:boolean; kills:number; respawns:number; hits:number; nearMisses:number; boosts:number; wasBoosting:boolean; topSpeed:number; airTime:number; slip:number; nearestDistance:number;recoveries:number;wrecks:number;errorTime:number }
-export interface RaceEvent { type:'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item }
+export interface RaceEvent { type:'rock'|'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item }
 export interface Projectile { id:number; x:number; y:number; px:number; py:number; heading:number; speed:number; owner:number; target:number; life:number; type:'missile'|'bullet'; damage:number }
 export interface Hazard { id:number; x:number; y:number; owner:number; life:number; arm:number; type:'mine'|'oil'|'airstrike'|'crate'; radius:number }
 export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jump'; cooldown:number }
@@ -14,12 +15,14 @@ export class Race {
   track:Track;
   practice=false;
   sunset?:Sunset;
+  rockfall?:Rockfall;
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
   localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
   constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0) {
     this.track=region?new Track(region):track;this.mode=mode;this.random=rng(seed);
     if(!this.track.region)this.sunset=new Sunset();
+    if(region===MAGMA_RIFT)this.rockfall=new Rockfall(this.track,mode==='time'?1:seed);
     const total=mode==='time'?1:mode==='boss'?2:count;
     for(let i=0;i<total;i++) {
       const s=-95-Math.floor(i/2)*115, p=this.track.at(s),lane=i%2===0?-53:53;
@@ -76,6 +79,10 @@ export class Race {
       if(h.owner===r.id||h.type==='airstrike')continue;
       const dx=h.x-b.x,dy=h.y-b.y,ahead=dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side=-dx*Math.sin(p.heading)+dy*Math.cos(p.heading);
       if(ahead>0&&ahead<look+90&&Math.abs(side+offset-lane)<h.radius+32)lane=clamp(offset+side+(side>0?-1:1)*(h.radius+48),-p.width*.5+35,p.width*.5-35);
+    }
+    const rock=this.rockfall?.ahead(r.s);
+    if(rock&&rock.s-r.s<Math.max(460,speed*1.5)&&rock.s-r.s<speed*rock.remaining*STEP+200){
+      lane=-Math.sign(rock.lane)*(85+12*(r.id%3));
     }
     const cut=this.track.shortcutStart-r.s;
     if(this.track.region&&r.shortcut&&cut>0&&cut<780){
@@ -186,6 +193,7 @@ export class Race {
       if(this.tick%12===0)this.slipstream(r,dt*12);
     }
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
+    this.rockfall?.update(this);
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
     const direction=this.track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
     if(this.mode==='classic'&&!this.networked&&!this.practice&&this.tick%4===0)this.sunset?.passes(this);

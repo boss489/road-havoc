@@ -42,6 +42,8 @@ export class AudioSystem {
     else if(item==='nitro')this.tone(380,.32,'triangle',.06,1000);
     else if(item==='airstrike'){[0,180,360].forEach(ms=>setTimeout(()=>this.tone(740,.12,'triangle',.08,520),ms));}
   }
-  effect(type:string){if(type==='collision'){const now=performance.now();if(now-this.lastImpact<90)return;this.lastImpact=now;this.burst(.16,2200,.2);this.tone(100,.15,'triangle',.22,35);}if(type==='explosion'){this.burst(.75,1600,.4);this.tone(120,.6,'sine',.4,22);}if(type==='boost'){this.burst(.6,3500,.14);this.tone(160,.5,'sawtooth',.055,700);}if(type==='shot'){this.burst(.13,4500,.16);this.tone(420,.12,'square',.04,110);}if(type==='pickup'||type==='drift'){this.tone(720,.16,'sine',.12,1100);setTimeout(()=>this.tone(1100,.2,'sine',.1,1600),100);}if(type==='finish'){[523,659,784,1047].forEach((n,i)=>setTimeout(()=>this.tone(n,.6,'triangle',.18),i*140));}if(type==='emp')this.tone(1300,.5,'sawtooth',.1,55);}
+  effect(type:string){
+    if(type==='rock'){this.burst(.38,950,.32);this.burst(.12,5100,.1);this.tone(155,.32,'triangle',.32,38);}
+    if(type==='collision'){const now=performance.now();if(now-this.lastImpact<90)return;this.lastImpact=now;this.burst(.16,2200,.2);this.tone(100,.15,'triangle',.22,35);}if(type==='explosion'){this.burst(.75,1600,.4);this.tone(120,.6,'sine',.4,22);}if(type==='boost'){this.burst(.6,3500,.14);this.tone(160,.5,'sawtooth',.055,700);}if(type==='shot'){this.burst(.13,4500,.16);this.tone(420,.12,'square',.04,110);}if(type==='pickup'||type==='drift'){this.tone(720,.16,'sine',.12,1100);setTimeout(()=>this.tone(1100,.2,'sine',.1,1600),100);}if(type==='finish'){[523,659,784,1047].forEach((n,i)=>setTimeout(()=>this.tone(n,.6,'triangle',.18),i*140));}if(type==='emp')this.tone(1300,.5,'sawtooth',.1,55);}
 }
 export const sound=new AudioSystem();

@@ -7,6 +7,8 @@ export interface Circuit {
   difficulty:number; character:string; tip:string; shortcut:[number,number]; narrowing:[number,number,number]; layoutVersion:number;
   boss:{name:string;car:string;color:string;move:string;item:Item};
 }
+export const MAGMA_RIFT=10;
+export const TOUR_COUNT=10;
 const layouts:number[][][]=[[],
   // Downtown viaduct, dunes, docks, switchbacks, ice lobes, street hooks, caldera, speedway, finale.
   [[1700,3800],[1700,2900],[1700,1990],[2030,1430],[2650,1450],[3050,2020],[3580,2030],[3900,1400],[4460,1000],[5100,1260],[5260,2100],[5190,2790],[4760,3110],[4080,3150],[3700,3500],[4060,3920],[4860,3960],[5120,4450],[4690,4970],[3650,4990],[2600,4990],[1900,4620]],
@@ -17,7 +19,8 @@ const layouts:number[][][]=[[],
   [[1600,4500],[1600,3300],[2000,2700],[2900,2700],[3300,2200],[3000,1600],[2050,1600],[2100,950],[3550,850],[4630,1050],[5160,1790],[4700,2440],[4010,3200],[4800,4100],[4500,4900],[3300,5100],[2200,5100]],
   [[1600,4400],[1600,3100],[1800,1900],[2190,1160],[2770,1260],[2880,2000],[2760,2880],[2990,3580],[3510,3920],[4010,3580],[4300,2860],[4010,1770],[4330,1060],[5000,1700],[5300,2800],[5200,4200],[4500,5000],[3300,5000],[2200,5000]],
   [[1650,4400],[1650,3000],[1650,1600],[2320,960],[3690,960],[4800,1200],[5250,2000],[5250,3300],[4810,3760],[3900,3350],[3350,3960],[4200,4650],[3900,5150],[2700,5150],[1900,5000]],
-  [[1430,3950],[1440,2970],[1830,2420],[2550,2320],[2890,1750],[2520,1150],[3080,730],[4170,850],[4880,1440],[5310,2300],[4900,3050],[3990,3130],[3490,3630],[3860,4060],[4900,4120],[5220,4870],[4530,5330],[3820,5040],[3000,4400],[2330,4610],[1930,5210],[1410,4890]]
+  [[1430,3950],[1440,2970],[1830,2420],[2550,2320],[2890,1750],[2520,1150],[3080,730],[4170,850],[4880,1440],[5310,2300],[4900,3050],[3990,3130],[3490,3630],[3860,4060],[4900,4120],[5220,4870],[4530,5330],[3820,5040],[3000,4400],[2330,4610],[1930,5210],[1410,4890]],
+  [[1550,4210],[1550,3160],[1550,2010],[1630,1300],[2340,920],[3050,1070],[3670,1750],[4490,1490],[5160,1800],[5250,2630],[4700,3050],[3720,2800],[3060,3160],[3380,3770],[4420,3910],[4940,4430],[4490,5050],[3630,5090],[2780,4470],[2050,4920],[1550,4790]]
 ];
 const routes:{difficulty:number;character:string;tip:string;shortcut:[number,number];narrowing:[number,number,number]}[]=[
   {difficulty:2,character:'해안 복합 코스',tip:'긴 직선에서 가속하고 항구의 좁은 코너 전에 감속하세요.',shortcut:[10,12],narrowing:[.38,.47,50]},
@@ -29,7 +32,8 @@ const routes:{difficulty:number;character:string;tip:string;shortcut:[number,num
   {difficulty:4,character:'도심 더블 헤어핀',tip:'젖은 골목에서 두 번 꺾은 뒤 마른 직선에서 추월하세요. 물길에서는 조향을 줄이세요.',shortcut:[13,15],narrowing:[.18,.42,20]},
   {difficulty:4,character:'화산 W자 테크니컬',tip:'화산재와 자갈을 지나 분화구로 내려갑니다. 두 번째 오르막 초입을 노려 가속하세요.',shortcut:[14,16],narrowing:[.25,.60,20]},
   {difficulty:4,character:'초고속 직선과 시케인',tip:'고가 직선에서 니트로를 쓰고 젖은 내리막 전에 감속하세요. 마지막 좌우 시케인에 주의하세요.',shortcut:[5,7],narrowing:[.62,.83,30]},
-  {difficulty:5,character:'챔피언 연속 S자',tip:'연속 자갈과 빗길, 흙길을 차례로 지납니다. 결승선 앞 젖은 S자에서 제동 거리를 확보하세요.',shortcut:[8.5,10.4],narrowing:[.18,.37,50]}
+  {difficulty:5,character:'챔피언 연속 S자',tip:'연속 자갈과 빗길, 흙길을 차례로 지납니다. 결승선 앞 젖은 S자에서 제동 거리를 확보하세요.',shortcut:[8.5,10.4],narrowing:[.18,.37,50]},
+  {difficulty:4,character:'용암 다리와 화산암 낙하',tip:'원은 낙하 범위입니다. 시간이 0이 되기 전에 차량 중심을 원 밖으로 옮기세요.',shortcut:[8,10],narrowing:[.48,.58,30]}
 ];
 export const DIFFICULTY_LABELS=['','초급','중급','중상급','상급','최상급'];
 const themes=[
@@ -42,7 +46,8 @@ const themes=[
   ['#52666d','#354955','#7c8b8d','#e4be69','#8299ab',1,270],
   ['#493d3c','#4a4345','#7d5a4e','#ff8450','#9a7770',1.65,280],
   ['#557b89','#304c62','#a7c4c7','#8cf4e3','#9dcfda',.7,290],
-  ['#64816b','#35444b','#c1c2b0','#efc567','#a5c8c1',1.2,230]
+  ['#64816b','#35444b','#c1c2b0','#efc567','#a5c8c1',1.2,230],
+  ['#221927','#343643','#611f25','#ffb25a','#4b222b',1,340]
 ] as const;
 const sectionNames=[
   ['SUNSET PROMENADE','COASTLINE S-BENDS','LUMEN PARK','HARBOR JUMP','CONTAINER YARD','IRON HAIRPIN','SKYLINE STRAIGHT'],
@@ -54,7 +59,8 @@ const sectionNames=[
   ['RAIN AVENUE','CANAL SWEEP','WET S-BENDS','STORM JUMP','WAREHOUSE ROW','RIVER TURN','DOWNTOWN STRAIGHT'],
   ['EMBER GATE','BASALT SWEEP','ASH S-BENDS','CALDERA JUMP','LAVA EDGE','CRATER TURN','CINDER STRAIGHT'],
   ['VELOCITY GRID','ION SWEEP','SOLAR PARK','ORBIT JUMP','REACTOR ROW','VECTOR TURN','HYPER STRAIGHT'],
-  ['CHAMPION GRID','GRANDSTAND SWEEP','TECHNICAL SECTOR','VICTORY JUMP','PIT COMPLEX','FINAL HAIRPIN','CHAMPIONS STRAIGHT']
+  ['CHAMPION GRID','GRANDSTAND SWEEP','TECHNICAL SECTOR','VICTORY JUMP','PIT COMPLEX','FINAL HAIRPIN','CHAMPIONS STRAIGHT'],
+  ['RIFT BRIDGE','CALDERA RIM','BASALT ARCH','FIRE JUMP','CRATER HOOK','CINDER LAKE','FAULT LINE']
 ];
 const bosses: Circuit['boss'][]=[
   {name:'JACK IRON',car:'bulldog',color:'#292c35',move:'IRON CHARGE',item:'mine'},
@@ -71,6 +77,6 @@ const bosses: Circuit['boss'][]=[
 export const CIRCUITS:Circuit[]=REGIONS.map(([name,description],i)=>{
   const [ground,asphalt,verge,accent,sky,roughness,width]=themes[i];
   const grip=Math.min(...surfaceList(i).map(kind=>surfaces[kind].grip));
-  return {name,description,ground,asphalt,verge,accent,sky,grip,roughness,width,sections:sectionNames[i],points:layouts[i],boss:bosses[i],layoutVersion:i===0?1:3,...routes[i]};
+  return {name,description,ground,asphalt,verge,accent,sky,grip,roughness,width,sections:sectionNames[i],points:layouts[i],boss:bosses[i===MAGMA_RIFT?7:i],layoutVersion:i===0||i===MAGMA_RIFT?1:3,...routes[i]};
 });
 export const validRegion=(value:unknown):value is number=>Number.isInteger(value)&&Number(value)>=0&&Number(value)<CIRCUITS.length;

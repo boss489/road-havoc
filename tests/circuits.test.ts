@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { CARS, STEP, emptyUpgrades, type Mode } from '../src/data.ts';
-import { CIRCUITS } from '../src/circuits.ts';
+import { CIRCUITS, TOUR_COUNT } from '../src/circuits.ts';
 import { elevation } from '../src/terrain.ts';
 import { Track } from '../src/track.ts';
 import { Race, type Result } from '../src/race.ts';
@@ -12,9 +12,9 @@ import { networkRace, snapshot, validSnapshot, applySnapshot } from '../src/net-
 
 const result=(mode:Mode,position=1,bestLap=40):Result=>({mode,position,bestLap,time:120,speed:600,drift:0,boosts:0,kills:0,near:0,air:0,base:1000,bonus:0,total:1000,clean:true,noRespawn:true,comeback:false});
 
-test('All ten courses have distinct closed layouts, finite surface heights and complete vehicle assets',()=>{
+test('All courses have distinct closed layouts, finite surface heights and complete vehicle assets',()=>{
   const shapes=new Set<string>();
-  for(let region=0;region<10;region++){
+  for(let region=0;region<CIRCUITS.length;region++){
     const road=new Track(region);shapes.add(JSON.stringify(road.samples.map(p=>[p.x,p.y])));
     assert(road.length>10000&&road.length<24000);assert(road.barriers.length>0);assert.equal(road.shortcut.length,61);
     const a=road.at(0),b=road.at(road.length);assert.equal(a.x,b.x);assert.equal(a.y,b.y);
@@ -22,12 +22,12 @@ test('All ten courses have distinct closed layouts, finite surface heights and c
     for(const p of road.patches){assert(road.heightAt(p.x,p.y)>0);const x=p.x+Math.cos(p.heading)*p.length*1.01,y=p.y+Math.sin(p.heading)*p.length*1.01;assert.equal(road.heightAt(x,y),elevation(region,x,y));}
     assert(CARS.some(c=>c.id===CIRCUITS[region].boss.car));
   }
-  assert.equal(shapes.size,10);
+  assert.equal(shapes.size,CIRCUITS.length);
   for(const c of CARS)assert(existsSync(new URL(`../public/assets/cars/${c.id}.png`,import.meta.url)));
 });
 
-test('All eight stock cars finish all ten courses without stuck recovery',()=>{
-  for(let region=0;region<10;region++)for(const car of CARS){
+test('All eight stock cars finish all courses without stuck recovery',()=>{
+  for(let region=0;region<CIRCUITS.length;region++)for(const car of CARS){
     const race=new Race(car.id,emptyUpgrades(),'time',3,8,region);race.playerAutopilot=true;
     while(race.time<260&&!race.player.finished){race.update();race.events.length=0;}
     assert(race.player.finished>0,`${region} ${car.id}: complete three laps`);
@@ -55,7 +55,7 @@ test('Routes differ in silhouette and beginner courses have forgiving geometry',
 });
 
 test('Every redesigned fence closes at the lap seam and only opens on its shortcut verge',()=>{
-  for(let region=0;region<10;region++){
+  for(let region=0;region<CIRCUITS.length;region++){
     const road=new Track(region),a=road.shortcut[0],b=road.shortcut.at(-1)!,length=Math.hypot(b.x-a.x,b.y-a.y),tx=(b.x-a.x)/length,ty=(b.y-a.y)/length;
     const ends=road.barriers.flatMap((r,index)=>[-1,1].map(side=>({index,x:r.x+Math.cos(r.heading)*r.length/2*side,y:r.y+Math.sin(r.heading)*r.length/2*side})));
     const open=ends.filter(p=>!ends.some(q=>p.index!==q.index&&Math.hypot(p.x-q.x,p.y-q.y)<1e-6));
@@ -72,7 +72,7 @@ test('Every redesigned fence closes at the lap seam and only opens on its shortc
 });
 
 test('Shortcut hints follow actual sample distances on unequal control-point spacing',()=>{
-  for(let region=0;region<10;region++){
+  for(let region=0;region<CIRCUITS.length;region++){
     const road=new Track(region);
     for(const p of road.shortcut.slice(1,-1)){
       const near=road.nearest(p.x,p.y);
@@ -86,7 +86,7 @@ test('Shortcut hints follow actual sample distances on unequal control-point spa
 });
 
 test('Every region supports full classic/combat grids and its boss with bounded recovery',()=>{
-  for(let region=0;region<10;region++)for(const mode of ['classic','combat','boss'] as const){
+  for(let region=0;region<CIRCUITS.length;region++)for(const mode of ['classic','combat','boss'] as const){
     const race=new Race('viper',emptyUpgrades(),mode,123+region,12,region);race.playerAutopilot=true;
     while(race.time<360&&!race.racers.every(r=>r.finished)){race.update();race.events.length=0;}
     for(const r of race.racers){assert(r.finished>0,`${region} ${mode} ${r.id}: finish`);assert(r.recoveries<=2,`${region} ${mode} ${r.id}: stuck ${r.recoveries}`);assert(Number.isFinite(r.body.x+r.body.y+r.body.z+r.body.suspension));}
@@ -112,7 +112,7 @@ test('Road crests affect ride, grip and airtime; suspension reduces movement and
 
 test('Legacy profiles retain purchases, tuning and records; invalid region progress is bounded',()=>{
   const p=validateProfile({credits:6000,owned:['viper','volt'],selected:'volt',upgrades:{volt:{engine:4}},best:38,bossWon:true,races:7});
-  assert.equal(p.credits,6000);assert.equal(p.upgrades.volt.engine,4);assert.equal(p.tour[0].best,38);assert(regionUnlocked(p,1));assert.equal(p.tour.length,10);
+  assert.equal(p.credits,6000);assert.equal(p.upgrades.volt.engine,4);assert.equal(p.tour[0].best,38);assert(regionUnlocked(p,1));assert.equal(p.tour.length,CIRCUITS.length);
   const broken=validateProfile({selectedRegion:Infinity,tour:[{best:NaN,events:[-4,Infinity,100],boss:'yes'}]});
   assert.equal(broken.selectedRegion,0);assert.deepEqual(broken.tour[0],{best:0,events:[0,0,12],boss:false});
 });
@@ -131,23 +131,23 @@ test('Changed layouts archive old lap times while keeping tour progress and tuni
 
 test('All tour events unlock each boss and next region; rewards and points cannot be farmed',()=>{
   const p=defaults();p.races=100;assert(!bossUnlocked(p,0));p.paints.bulldog='#ffffff';recordRace(p,4,result('boss'));assert(!p.tour[4].boss);assert(!regionUnlocked(p,1));
-  for(let region=0;region<10;region++){
+  for(let region=0;region<TOUR_COUNT;region++){
     assert(regionUnlocked(p,region));assert(!bossUnlocked(p,region));
     for(const mode of ['classic','combat','time'] as const)recordRace(p,region,result(mode));
     assert(bossUnlocked(p,region));recordRace(p,region,result('boss',2));assert(!p.tour[region].boss);
     recordRace(p,region,result('boss'));const credits=p.credits;recordRace(p,region,result('boss'));assert.equal(p.credits,credits);
     assert(p.owned.includes(CIRCUITS[region].boss.car));assert(p.cosmetics[CIRCUITS[region].boss.car].includes('armor'));
   }
-  assert(p.tour.every(r=>r.boss));assert.equal(tourPoints(p),1050);assert.equal(p.paints.bulldog,'#ffffff');
+  assert(p.tour.slice(0,TOUR_COUNT).every(r=>r.boss));assert.equal(tourPoints(p),1050);assert.equal(p.paints.bulldog,'#ffffff');
   recordRace(p,0,result('classic',4,45));assert.equal(p.tour[0].events[0],1);assert.equal(p.tour[0].best,40);
 });
 
 test('Regional online snapshots preserve surface state and cannot apply another course',()=>{
   const members=[{peer:'host',car:'viper',ready:true},{peer:'guest',car:'raptor',ready:true}];
-  for(let region=0;region<10;region++){
+  for(let region=0;region<CIRCUITS.length;region++){
     const host=networkRace(members,'host',7,region),guest=networkRace(members,'guest',7,region);
     Object.assign(host.racers[1].body,{groundHeight:3,suspension:1,suspensionVelocity:2,roadSlope:.02});
     const state=snapshot(host,1,[]);assert(validSnapshot(state));applySnapshot(guest,state);assert.equal(guest.track.region,region);assert.equal(guest.player.body.suspension,1);
-    assert(!validSnapshot({...state,region:10}));const old=guest.tick;applySnapshot(guest,{...state,region:(region+1)%10,tick:999});assert.equal(guest.tick,old);
+    assert(!validSnapshot({...state,region:CIRCUITS.length}));const old=guest.tick;applySnapshot(guest,{...state,region:(region+1)%CIRCUITS.length,tick:999});assert.equal(guest.tick,old);
   }
 });

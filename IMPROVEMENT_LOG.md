@@ -511,3 +511,35 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - **재검증**　Chromium 데스크톱 1120×700 및 모바일 에뮬레이션 844×390 각각 36/36 통과. 새 입자 1034개와 632개 모두 재질 일치. 각 환경에서 양쪽이 마른 포장인 대조군 4건의 신규 노면 입자 0개, 방출 중단 61프레임 뒤 잔존 0개. [수정 전](artifacts/improvements/terrain/compat/before/report.json) · [수정 후](artifacts/improvements/terrain/compat/after/report.json) · [모바일](artifacts/improvements/terrain/compat/mobile/report.json). 실물 휴대폰 미검증.
 - **최종 결과**　tsc --noEmit, npm run build, npm test 71/71, git diff --check 통과. Chromium에서 로컬 /road-havoc/assets/index-C6Pws0Vc.js 응답과 dist 파일 일치, 니트로 ON·좌회전·OFF 확인. 이전 빌드 증빙은 보존했다. [새 빌드](artifacts/improvements/terrain/compat/production/report.json) · [검증 요약](artifacts/improvements/terrain/compat/summary.json). 검사 스크립트와 실행 로그는 test-results/terrain-check/에 있다.
 - [비교 페이지](artifacts/improvements/terrain/index.html)의 이미지 45개와 링크 109개, 지역별 주행 전후 JPG 20개 및 미니맵 PNG 20개를 확인했다. [10개 지역 전후 미니맵 한 장](artifacts/improvements/terrain/compat/maps.png) · [파일 목록](artifacts/improvements/terrain/compat/gallery.json). 기존 코스 자료 234개와 사용자 문서·니트로 자료 49개 해시 유지. 작업 전후 git status 목록 동일. 커밋·푸시·PR·배포 없음.
+
+## MAGMA RIFT · 11번째 보너스 코스
+### 1. 기준점
+- HEAD 66cee0b, Darwin arm64, Node 24.21.0. 사용자 문서와 이전 증빙 해시를 test-results/magma-rift에 보관했다. 공개판 v5 소스는 git archive로 이 저장소 안에 분리했다.
+- 0~9 투어와 보너스의 누적 포인트·챔피언 조건을 분리하고 저장 슬롯은 뒤에 붙인다. Chromium 요청은 다른 서버와 공유하지 않는 격리 주소에서 로컬 파일로 응답한다. 증빙은 artifacts/improvements/magma-rift에만 추가한다.
+
+### 2. 보너스 접근과 고정 낙하지점
+- ID 10, layoutVersion 1을 끝에 추가했다. 투어 조건은 0~9만 집계한다. 일반·전투·타임어택 기록은 별도 슬롯에 보관하고 ASH WARDEN은 연습 상대로만 등장한다.
+- 트랙 거리의 9.4 / 28.1 / 53.1 / 65.6 / 84.4%에서 2.5초간 예고한다. 타임어택 일정은 고정이며 나머지 경기는 시드와 경과 틱을 공유한다. v6 게스트는 호스트 시간으로 재구성한다. first/grid.json의 3시드 15경기 105대 전원 3랩 완주, 막힘 복귀 0회.
+
+### 3. 첫 두 차례 브라우저 주행
+- 빠른 경기 → 11 MAGMA RIFT → TIME ATTACK을 선택했다. 직진 시 첫 낙석 피해는 26이었다. first에서 늦게 조향한 차량이 원 안에 남아 피격됐고 중앙 알림이 낙하 궤적을 가렸다. 남은 시간과 방향을 좌측에 옮기고 용암 지역 카메라 시야를 넓혔다. 바닥 아이콘을 카메라 방향과 맞추고 비산 파편을 보강했다.
+- second에서는 2.98초에 A를 누르고 D로 복귀했다. 직진 HP 89, 회피 HP 115를 확인했다. mobile-one은 작은 세로 화면에서 원 가장자리가 잘리고 브라우저 터치 지연으로 844·568 가로 화면에서 레일 접촉이 있었다. 세로 화면에서 예고 지점을 향해 시선을 보정하고 소프트웨어 렌더링 중 입력 전달 지연과 화면 복사 시간만 멈추는 검사를 추가했다. 이전 실패 기록은 별도 보존했다.
+
+### 4. 작은 화면과 친구 대전 재검사
+- mobile-two에서 손가락 입력 전송 중에만 시뮬레이션을 정지해 지연을 분리했다. 작은 세로 화면에서 돌이 미니맵과 겹쳤고 일반 경기의 아이템 정보가 경고와 만났다. 돌의 시작 높이를 조정하고 경고 동안 미니맵·랩 시간·아이템 표시를 간소화했다. mobile-grid-final에서 남은 320px 랩 시계와 미니맵 겹침까지 수정했다.
+- mobile-grid-check에서 320×568, 390×844, 568×320, 844×390 네 화면의 일반 경기 HUD 교차와 잘림은 0건, 네 버튼 중심의 실제 터치 대상 판정은 16/16이었다. mobile-final에서 네 화면의 신뢰된 터치 조향이 모두 HP 115로 통과했다. final에서 A·D 회피 HP 115, 자동 가속 직진 HP 89. 차량 위치나 경기 시간을 주입하지 않았다.
+- tests/magma-rooms.mjs에서 66cee0b v5와 v6를 각각 빌드했다. 양방향 혼합 버전 모두 입장 전 오류, 기존 2인 방과 준비·경기 상태 유지. v6끼리 MAGMA RIFT에서 시드·경고 좌표·경과 틱, 게스트 A 입력의 호스트 수신, 첫 충돌 이벤트 1회 확인. 로컬 신호 처리와 BroadcastChannel 대체 통신을 썼다. 인터넷 WebRTC는 미검증. 결과는 rooms/versions.json에 있다.
+
+### 5. 저장·보상 및 다섯 지점 주행
+- saves-reload/browser.json에서 격리된 IndexedDB에 정규 투어 10개 완료, JACK IRON 첫 승 완료, 1,050점, 32,003 CR, BULLDOG·터보·도색·장갑·범퍼, VIPER 엔진, 코스별 베스트와 고스트 10개, NEON 구기록 2개를 넣었다. 재로딩으로 챔피언을 확인하고 지역 목록의 11번 자유 주행에서 타임어택에 진입했다. 경고 중 일시정지 400ms 동안 틱과 카운트가 유지됐다. 니트로를 켜고 재시작한 뒤 0초·첫 충돌까지 570틱·경고 없음·니트로 OFF를 확인했다.
+- 완주는 브라우저에서 실제 물리 틱으로 AI 운전을 가속했다. 124.392초 완주 후 CR 증가량이 완주 상금과 일치했다. 재로딩 뒤 기존 10개 기록과 고스트·보유품이 그대로이고 ghost-10-v1과 신규 베스트를 읽었다.
+- VOLT 3랩 주행 도중 다섯 지점에서 좌우 예고와 링 위치를 비교했다. 멀리서 이미 끝날 경고가 잠깐 뜨던 현상을 줄이고 한 번 띄운 타이머는 지나거나 충돌할 때까지 유지했다. 용암 위에 거꾸로 보이던 지명 표식을 제거하고 현무암 윗면 겹침을 조정했다. 수정 전 sites, 수정 후 sites-final에 주행 화면이 있다.
+- 일반 경기와 친구 대전에서 중앙 아이템·지연 시간 표시가 원을 잠시 가려 경고 중에는 좌측에 배치했다. 시드가 다른 스냅샷은 좌표 보간 전에 걸러내도록 수신 경로도 점검했다.
+
+### 6. 최종 확인 · 2026-12-29
+- [비교 페이지](artifacts/improvements/magma-rift/index.html)에서 기존 EMBER PASS, 신규 다섯 지점, 낙하·피격·회피, 모바일 및 친구 대전을 비교할 수 있다. Chromium에서 320px 및 1200px 폭으로 이미지 14장 디코딩, 가로 잘림 없음, 링크 29개 존재를 확인했다.
+- [테스트](artifacts/improvements/magma-rift/checks/verified-tests.txt) 79/79, [타입 및 빌드](artifacts/improvements/magma-rift/checks/verified-build.txt), git diff --check 통과. 반경 92 경계 안쪽·정확한 경계·바깥쪽, 경고 중 무피해, 1회 판정, 지연 진입, 보호막·장갑·복귀·공중 상태, 시드와 네트워크 틱을 검사했다.
+- [AI 3랩](artifacts/improvements/magma-rift/final/grid.json) 시드 17·29·401에서 일반 8/12대, 전투 12대, 보스 2대, 타임어택 1대를 모두 AI로 진행했다. 15경기 105/105 완주, 49게이트, 복귀 0회, 지름길 이용 35대, 낙석 피격 0회. 이 표본 밖의 모든 조합까지 보장하지 않는다.
+- [친구 대전 최종](artifacts/improvements/magma-rift/rooms-final/versions.json)에서 v5↔v6 혼합 방 양방향 거절과 기존 대기 상태 보존, v6 게스트 입력·낙석 동기화·다른 시드 무시 통과. [최종 일반 경기 HUD](artifacts/improvements/magma-rift/mobile-grid-verified/browser.json) 네 화면의 잘림과 겹침 0건.
+- 테스트 훅 없는 dist의 /road-havoc/assets/index-Cm9hH8UY.js 응답 SHA-256 3c4739f4503b8d65258f03f36bf23502f46f92d0c58414a3def22831b0f701e6과 디스크 파일 일치. [직진·재시작·니트로](artifacts/improvements/magma-rift/production-verified/browser.json)에서 경고 시 체력 100%, 4.75초 피격 후 77.3913%, 재시작 시 100%와 니트로 OFF. 니트로 전환을 보는 별도 조향 중에는 왼쪽 레일에 닿았다. [터치 회피](artifacts/improvements/magma-rift/production-drive/browser.json)는 화면에 표시된 시간과 경고만 사용했다. 844×390 화면에서 왼쪽 3.08~3.40초, 오른쪽 3.68~4.18초 터치, 5.35초 체력 100%와 속도 247 확인. 이 두 검사는 위치·경과 시간 주입이나 촬영 정지가 없다.
+- 루프백 포트 바인딩이 EPERM으로 제한돼 브라우저의 127.0.0.1:46371/road-havoc/ 요청에 로컬 파일을 직접 응답했다. 외부 서버나 공용 포트를 사용하지 않았다. 실물 폰, 인터넷 WebRTC, 실제 배포·오프라인 재접속, 물리 스피커·기기 진동은 미검증이다. 사용자 프로필은 사용하지 않았다. 이전 증빙 740개와 ROAD-HAVOC-WEB.md의 기준 해시 741개 일치. HEAD 66cee0b 유지, 커밋·푸시·PR·배포 없음.

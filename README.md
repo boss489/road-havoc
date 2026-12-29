@@ -4,7 +4,17 @@
 
 **[게임 플레이](https://boss489.github.io/road-havoc/)** · [소스 저장소](https://github.com/boss489/road-havoc)
 
-## 10개 코스와 노면 요철
+## 11번째 코스 MAGMA RIFT · 보너스 도전
+
+**빠른 경기 → 주행 코스 → 11 MAGMA RIFT** 또는 **CHAMPIONSHIP → 11번 카드 → 이 코스 자유 주행**에서 바로 출발할 수 있습니다. 이 변경은 로컬 빌드에서 확인했습니다. 위 공개판 링크에는 이번 변경을 배포하지 않았습니다.
+
+- 화산재와 자갈이 있는 기존 EMBER PASS는 그대로입니다. MAGMA RIFT에서는 용암 위의 높은 다리, 현무암 기둥과 분화구를 지나 고저차가 있는 급커브와 점프 지름길을 달립니다.
+- 다섯 낙하지점은 고정돼 있습니다. **줄무늬 원 안이 피격 범위**입니다. 충돌 2.5초 전에 바닥과 미니맵에 표시되고 노란 고리가 줄어듭니다. 화면의 좌우 안내는 낙하하는 쪽입니다. 반대쪽으로 이동해 차량 중심을 원 밖에 두세요. 첫 낙석은 경기 시간 4.75초에 오른쪽에 떨어집니다.
+- 마지막 0.8초에 돌이 내려옵니다. 착지 순간 반경 92 안의 지상 차량에 한 번만 기본 피해 26과 32% 감속을 줍니다. 보호막과 복귀 무적이 적용되며 이후 1.2초간 남는 흔적은 통과해도 안전합니다.
+- 일반·전투·타임어택과 친구 대전을 지원합니다. 타임어택은 매번 같은 일정이고 다른 경기는 시드별 일정입니다. 친구 대전은 같은 프로토콜 v6끼리 참가합니다. 보너스 기록과 완주 상금은 별도 집계되며 ASH WARDEN은 1대1 연습 상대입니다. 정규 투어 10개 지역의 해금·보스 보상과 월드 챔피언 조건은 유지됩니다.
+- [주행 화면과 검증 기록](artifacts/improvements/magma-rift/index.html)에서 회피와 피격, 4개 모바일 화면, EMBER PASS 비교를 볼 수 있습니다. Chromium 모바일 에뮬레이션과 로컬 대체 통신으로 검사했습니다. 실물 휴대폰, 인터넷 WebRTC, 실제 배포 서버와 오프라인 재접속은 이번에 검사하지 않았습니다.
+
+## 정규 투어 10개 코스와 노면 요철
 
 SUNSET BAY, NEON DISTRICT, DUST RUN, IRON HARBOR, CLIFF EDGE, FROSTLINE, RAIN CITY, EMBER PASS, VELOCITY, CHAMPION CIRCUIT이 서로 다른 코스 형태·지름길·배경·노면 접지력을 가집니다. 사막의 비포장, 설산의 낮은 접지력, 빗길, 네온·미래 도시, 항구와 챔피언 경기장을 선택할 수 있습니다.
 
@@ -117,9 +127,10 @@ npm run test:browser
 
 - `node tests/nitro-review.mjs after`와 빌드 후 `node tests/nitro-review.mjs production`으로 니트로 전환, 잔량, 취소, Shift와 모바일 배치를 확인합니다. 계측 빌드에서는 아이템 분리, 소진·재충전, 일시정지·재시작, 구형 설정도 검사합니다.
 - `node tests/painted-nitro.mjs`: 2D 에셋, 실제 키보드·모바일 터치 니트로, 아이템/브레이크 전환, 렌즈·불꽃·먼지·속도선 검사.
-- `node tests/world-tour.mjs`: 10개 코스·보스 선택, 8종 차체, 노면 높이·차체·그림자, 실제 키 입력 요철 주행, 20회 코스 전환 자원 해제, 모바일 배치·저장 이전·지역별 고스트를 검사합니다. 증거는 기본 `test-results/world-tour/browser/`에 저장합니다.
+- `node tests/world-tour.mjs`: 11개 코스와 정규 보스 10명·보너스 연습 선택, 8종 차체, 노면 높이·차체·그림자, 실제 키 입력 요철 주행, 22회 코스 전환 자원 해제, 모바일 배치·저장 이전·지역별 고스트를 검사합니다. 증거는 기본 `test-results/world-tour/browser/`에 저장합니다.
 - `REGION=5 OUTPUT_DIR=test-results/world-tour/online node tests/multiplayer.mjs`: 설산을 선택한 실제 4인 WebRTC 경기.
-- `npm test`: 8종×10코스 단독 완주와 지역별 12대 Classic/Combat·보스 경기, 투어 해금·저장 이전·보상 중복 방지, 노면·서스펜션·온라인 높이 동기화에 더해 가속/제동/부스터, 드리프트와 직선 보너스 방지, OBB/연속 충돌, 저장 검증, 체크포인트, 전투·리스폰.
+- `node --experimental-strip-types tests/magma-grid.mjs rerun`으로 세 시드의 AI 3랩 완주를 검사합니다. `node tests/magma-browser.mjs` 뒤에 `desktop-rerun`, `mobile-rerun`, `mobile-grid-rerun`, `saves-rerun`, `sites-rerun` 중 하나를 붙이면 격리된 Chromium에서 검사합니다. 빌드 후에는 `production-rerun`으로 dist 파일의 피격·재시작·니트로를, `production-drive-rerun`으로 게임 정지 없이 터치 회피를 확인합니다. `node tests/magma-rooms.mjs rooms-rerun`은 66cee0b와 현재 소스를 별도로 빌드합니다. 검증 파일은 `artifacts/improvements/magma-rift/` 아래의 각 실행 이름으로 저장합니다.
+- `npm test`: 8종×11코스 단독 완주와 지역별 12대 Classic/Combat·보스 경기, 투어 해금·저장 이전·보상 중복 방지, 노면·서스펜션·온라인 높이 동기화에 더해 가속/제동/부스터, 드리프트와 직선 보너스 방지, OBB/연속 충돌, 저장 검증, 체크포인트, 전투·리스폰.
 - `node tests/multiplayer.mjs`: 실제 Chrome 4인 WebRTC, 모바일 입력·아이템·결과·재경기·이탈. macOS에서는 설치된 Google Chrome을 사용합니다.
 - `node tests/multiplayer-race.mjs`: 두 브라우저의 연속 3바퀴 온라인 경기.
 - `node tests/multiplayer-start.mjs`: 참가 중인 연결과 경기 시작의 경합 검사.
@@ -150,7 +161,9 @@ PWA는 HTTPS 또는 localhost에서 작동합니다. 첫 온라인 방문 후 �
 
 ```text
 src/data.ts       차량·강화·아이템·지역 정의
-src/circuits.ts   10개 지역별 코스·환경·노면·보스 정의
+src/circuits.ts   정규 10개 지역 및 보너스 코스·환경·노면·보스 정의
+src/rockfall.ts   고정 물리 틱에 따른 화산암 예고·피격 판정
+src/magma.ts      용암·현무암·화산재와 원형 예고·화산암 렌더링
 src/terrain.ts    구간별 재질·경사와 타이어 반응·주행음 설정
 src/track.ts      Catmull–Rom 트랙, 지름길, 구간 투영, 공통 노면 높이
 src/physics.ts    120 Hz 차량 물리, OBB와 swept OBB, 피해

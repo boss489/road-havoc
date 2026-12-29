@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { track as defaultTrack, type Track } from './track.ts';
-import { CIRCUITS } from './circuits.ts';
+import {lavaField,volcanicOutcrop,cinders} from './magma.ts';
+import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { slopeAt,surfaces,type Surface } from './terrain.ts';
 import { rng } from './data.ts';
 import { UNIT, box, cylinder, rock, part, bake, illustrationTexture } from './models.ts';
@@ -265,6 +266,13 @@ function surfaceTexture(kind:Surface,base:string,region:number){
         g.addColorStop(0,'#25191900');g.addColorStop(.5,paved?'#14152330':'#49362649');g.addColorStop(1,'#25191900');
         c.fillStyle=g;c.fillRect(x-36,0,72,512);
       }
+      if(region===MAGMA_RIFT){
+        const glow=c.createLinearGradient(0,0,512,0);
+        for(const edge of [0,1]){
+          glow.addColorStop(edge,'#ff3c0ac2');glow.addColorStop(edge?.84:.16,'#ff390000');
+        }
+        c.fillStyle=glow;c.fillRect(0,0,512,512);
+      }
       if(paved){
         c.fillStyle=region===1?'#92ecffc0':'#fff6d4a0';
         for(let i=0;i<2;i++)c.fillRect(253,24+i*256,6,88);
@@ -312,7 +320,8 @@ function embankments(scene:THREE.Object3D,track:Track){
 function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   const theme=CIRCUITS[track.region],region=track.region,random=rng(9000+region),scenery:{kind:string;x:number;z:number;radius:number;clearance:number}[]=[];
   scene.userData.scenery=scenery;
-  const groundTexture=canvasTexture(512,512,c=>{
+  const magma=region===MAGMA_RIFT;
+  const groundTexture=magma?null:canvasTexture(512,512,c=>{
     c.fillStyle=theme.ground;c.fillRect(0,0,512,512);
     for(let i=0;i<12000;i++){c.fillStyle=i%2?'#ffffff08':'#00000008';c.fillRect(random()*512,random()*512,1,1);}
     // Repeating topographic bands, fractured lava and dock markings below the road.
@@ -344,8 +353,11 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       }
     }
     if([1,3,6,8,9].includes(region)){c.strokeStyle='#a9bdc51a';c.lineWidth=1;for(let i=0;i<512;i+=128){c.beginPath();c.moveTo(i,0);c.lineTo(i,512);c.moveTo(0,i);c.lineTo(512,i);c.stroke();}}
-  });groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(12,12);groundTexture.anisotropy=16;
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),new THREE.MeshBasicMaterial({map:groundTexture}));ground.rotation.x=-Math.PI/2;ground.position.set(90,-.08,85);scene.add(ground);
+  });
+  if(groundTexture){groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(12,12);groundTexture.anisotropy=16;}
+  const lava=magma?lavaField():null;
+  if(lava){scene.userData.lavaTime=lava.uniforms.seconds;scene.add(cinders(lava.uniforms.seconds));}
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),lava??new THREE.MeshBasicMaterial({map:groundTexture}));ground.rotation.x=-Math.PI/2;ground.position.set(90,-.08,85);scene.add(ground);
   const mats=new Map<Surface,THREE.Material>();
   function pavement(kind:Surface){
     const previous=mats.get(kind);if(previous)return previous;
@@ -370,7 +382,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   addRoadMarks(scene,track);
   const props=new Map<string,THREE.Group>();
   function group(x:number,z:number){const key=Math.floor(x/20)+','+Math.floor(z/20);let g=props.get(key);if(!g){g=new THREE.Group();props.set(key,g);}return g;}
-  const viaduct=region===1||region===8;
+  const viaduct=region===1||region===8||magma;
   if([2,4,5,7].includes(region))embankments(scene,track);
   // Directional reflectors line the outside of bends and long grades.
   for(let i=0;i<track.samples.length;i+=12){
@@ -407,13 +419,15 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   }
   const painted=new Map<THREE.Texture,THREE.Matrix4[]>(),transform=new THREE.Object3D();
   function stamp(texture:THREE.Texture,x:number,z:number,w:number,h:number,rotation=0){transform.position.set(x,.09,z);transform.rotation.set(-Math.PI/2,0,rotation);transform.scale.set(w,h,1);transform.updateMatrix();if(!painted.has(texture))painted.set(texture,[]);painted.get(texture)!.push(transform.matrix.clone());}
-  const natural=[2,4,5,7].includes(region),night=region===1,treeGeometry=new THREE.ConeGeometry(1,1,7);
+  const natural=magma||[2,4,5,7].includes(region),night=region===1,treeGeometry=new THREE.ConeGeometry(1,1,7);
   for(let i=0;i<165;i++)for(const side of [-1,1]){
     const p=track.at((i+.25)/165*track.length),size=1.4+random()*2.2,d=(p.width*UNIT/2+size+1.8+random()*8)*side;
     const x=p.x*UNIT-Math.sin(p.heading)*d,z=p.y*UNIT+Math.cos(p.heading)*d,radius=size*1.2,clearance=roadClearance(x,z,radius,track);
     if(clearance<1||scenery.some(s=>Math.hypot(s.x-x,s.z-z)<s.radius+radius+.4))continue;
     scenery.push({kind:natural?'landscape':'building',x,z,radius,clearance});const g=group(x,z);
-    if(natural){
+    if(magma){
+      volcanicOutcrop(g,x,z,size,random,i%4===0);
+    }else if(natural){
       if(region===4||region===5&&i%3!==0){
         cylinder(g,'#6b6354',x,.5,z,.12,1);for(let j=0;j<3;j++){part(g,treeGeometry,region===5?'#d4e6df':'#435f46',x,1+j*.65,z,size*(.55-j*.12),1.8-j*.25,size*(.55-j*.12));}
       }else {rock(g,region===2?'#a97950':region===5?'#d4e7ec':'#66504c',x,size*.35,z,size,size*.65,size*.8);rock(g,region===2?'#d5ab70':region===5?'#f2f9f3':'#927365',x-.25,size*.65,z-.25,size*.65,size*.25,size*.6);}
@@ -439,7 +453,8 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       if(night||region===8)for(const side of [-1,1])box(g,theme.accent,x+side*size*.6,h*.55,z,.025,.06,size*.9);
     }
   }
-  for(let i=0;i<7;i++){
+  // Floating ground labels would sit on molten lava. The HUD still names each section.
+  if(!magma)for(let i=0;i<7;i++){
     const p=track.at((i+.03)/7*track.length),d=p.width/2+(natural?275:125),x=(p.x-Math.sin(p.heading)*d)*UNIT,z=(p.y+Math.cos(p.heading)*d)*UNIT;
     if(roadClearance(x,z,2.5,track)>.5)stamp(labelTexture(theme.sections[i],theme.asphalt,theme.accent),x,z,4.8,1,-p.heading-Math.PI/2);
   }

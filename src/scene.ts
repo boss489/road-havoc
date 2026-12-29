@@ -5,6 +5,7 @@ import { Race, type Racer, type RaceEvent, type Hazard } from './race.ts';
 import type { Profile, Ghost } from './storage.ts';
 import { track, type Track } from './track.ts';
 import { slopeAt,type Surface } from './terrain.ts';
+import { rockMarker } from './magma.ts';
 import { CIRCUITS } from './circuits.ts';
 import { buildWorld, canvasTexture, labelTexture } from './world.ts';
 import { createCar, UNIT, matte, paint } from './models.ts';
@@ -21,6 +22,7 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  private rockMarkers:ReturnType<typeof rockMarker>[]=[];
   chargePath=new THREE.Group();
   chargeMark=mesh(ringGeo,'#ffca55');
   race?:Race;profile!:Profile;controls!:Controls;onFrame:(race:Race,fps:number,full:boolean)=>void=()=>{};onFinish:(race:Race)=>void=()=>{};onEvent:(event:RaceEvent)=>void=()=>{};
@@ -68,11 +70,18 @@ export class RoadScene {
     const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
     this.scenery.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m!==matte&&m!==paint)materials.add(m);if(m.map?.userData.generated)textures.add(m.map);}}});
     geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());this.scenery.clear();
+    this.rockMarkers=[];delete this.scenery.userData.lavaTime;
     buildWorld(this.scenery,track);this.world.userData.scenery=this.scenery.userData.scenery;this.region=track.region;
     this.renderer.setClearColor(CIRCUITS[this.region].sky);this.renderer.domElement.setAttribute('aria-label',CIRCUITS[this.region].name+' 2D 쿼터뷰 레이스');
   }
   startRace(race:Race,profile:Profile){
     this.setCircuit(race.track);
+    if(race.rockfall){
+      if(!this.rockMarkers.length)this.rockMarkers=race.rockfall.sites.map(site=>{
+        const marker=rockMarker(race.track,site);this.scenery.add(marker.root);return marker;
+      });
+      for(const marker of this.rockMarkers)marker.root.visible=false;
+    }
     this.race=race;this.profile=profile;this.shake=0;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.chips.count=0;this.skidCount=0;this.skidMesh.count=0;
     for(const v of this.views){release(v.body);release(v.shadow);release(v.label);}for(const p of this.pickupViews)release(p);for(const v of [...this.hazardViews.values(),...this.projectileViews.values()])release(v);for(const fx of this.itemEffects)release(fx.object);this.hazardViews.clear();this.projectileViews.clear();this.itemEffects=[];
     this.views=race.racers.map(r=>{
@@ -117,21 +126,30 @@ export class RoadScene {
     this.accumulator+=dt*(race.practice&&race.countdown<=0?.48:race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
     const t=race.remote?1:clamp(this.accumulator/STEP,0,1);this.updateCamera(dt,t);
     for(const r of race.racers)this.drawCar(r,dt,t);this.drawTrackObjects();this.drawGhost();
+    const impact=race.rockfall&&race.events.some(e=>e.type==='rock');
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
     const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.tone(count>0?520:1040,count>0?.15:.45,'sine',.16);}sound.update(race.player.body,false,race.track.material(race.player.s));
-    this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0);
+    this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0||!!impact);
     if(race.result&&(!race.networked||race.matchOver)&&!this.finished){this.resultDelay+=dt;if(this.resultDelay>1.7){this.finished=true;race.paused=true;this.onFinish(race);}}
   }
   updateCamera(dt:number,t:number,immediate=false){
     const r=this.race!,b=r.player.body,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t,rotation=this.profile.settings.rotation,landscape=innerWidth>innerHeight&&innerHeight<550;
     if(rotation>0)this.cameraAngle+=angleDelta(-heading-Math.PI/2+.38,this.cameraAngle)*Math.min(1,dt*(1+rotation*2));else this.cameraAngle=.4;
-    const speed=Math.hypot(b.vx,b.vy),look=landscape?0:innerHeight>innerWidth?95:120;
-    const tx=b.px+(b.x-b.px)*t+Math.cos(heading)*look,ty=b.py+(b.y-b.py)*t+Math.sin(heading)*look;
+    const speed=Math.hypot(b.vx,b.vy),look=(landscape?0:innerHeight>innerWidth?95:120)+(r.rockfall?70:0);
+    let tx=b.px+(b.x-b.px)*t+Math.cos(heading)*look,ty=b.py+(b.y-b.py)*t+Math.sin(heading)*look;
+    // Narrow displays need room for the opposite lane while the driver evades a strike.
+    if(r.rockfall&&innerHeight>innerWidth){
+      const site=r.rockfall.ahead(r.player.s);
+      if(site){
+        const focus=.4*clamp((800-Math.hypot(b.x-site.x,b.y-site.y))/380,0,1);
+        tx+=focus*(site.x-tx);ty+=focus*(site.y-ty);
+      }
+    }
     const smooth=immediate?1:1-Math.exp(-dt*8);this.cameraX+=(tx-this.cameraX)*smooth;this.cameraY+=(ty-this.cameraY)*smooth;
     // A closer cruising lens gives road detail motion; nitro opens it smoothly on ignition.
     this.boostLens+=((b.boosting?1:0)-this.boostLens)*(1-Math.exp(-dt*(b.boosting?8:3)));
     const fov=38+this.boostLens*7;if(Math.abs(this.camera.fov-fov)>.01){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
-    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025,angle=this.cameraAngle;
+    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
     this.shake=Math.max(0,this.shake-dt*3);const jitter=this.profile.settings.shake?Math.sin(r.time*90)*(this.shake*.12+this.boostLens*.025):0;
     const target=new THREE.Vector3(this.cameraX*UNIT,r.track.heightAt(b.x,b.y)*UNIT,this.cameraY*UNIT);
     // Tilt into long climbs, open the view over a descent without following the short bumps.
@@ -265,6 +283,10 @@ export class RoadScene {
       arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
     });
     const race=this.race!;
+    if(race.rockfall){
+      this.scenery.userData.lavaTime.value=race.time;
+      race.rockfall.sites.forEach((p,i)=>this.rockMarkers[i].update(race.countdown>0||race.matchOver?Infinity:p.remaining,this.cameraAngle));
+    }
     race.pickups.forEach((p,i)=>{const v=this.pickupViews[i];v.visible=p.cooldown<=0&&(p.kind!=='item'||race.mode!=='time');if(p.kind==='item'){
       const item=ITEMS[(Math.floor(race.time*.7)+i*3)%ITEMS.length];v.position.y=race.track.heightAt(p.x,p.y)*UNIT+1.05+Math.sin(race.time*3+i)*.1;v.children[0].rotation.set(.1,race.time*.8+i,.12);
       if(v.userData.item!==item){v.userData.item=item;v.children[0].clear();v.children[0].add(this.itemModels.get(item)!.clone(true));((v.children[1] as THREE.Sprite).material as THREE.SpriteMaterial).map=this.iconTextures.get(item)!;((v.children[2] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(ITEM_ART[item].color);}
@@ -299,6 +321,19 @@ export class RoadScene {
   }
   effect(e:RaceEvent){
     const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000;if(near)sound.effect(e.type);
+    if(near&&e.type==='rock'){
+      const y=.25+this.race!.track.heightAt(e.x,e.y)*UNIT;
+      this.shake=Math.max(this.shake,.45*(1-Math.hypot(e.x-b.x,e.y-b.y)/1000));
+      const first=this.particles.length;
+      this.emitParticles(e.x*UNIT,y,e.y*UNIT,'#ffd13c',20,false,.18);
+      this.emitParticles(e.x*UNIT,y,e.y*UNIT,'#ff5015',12,false,.26);
+      for(let i=first;i<this.particles.length;i++){
+        const spark=this.particles[i],angle=i*2.4,speed=4+Math.random()*7;
+        spark.vx=Math.cos(angle)*speed;spark.vz=Math.sin(angle)*speed;
+        spark.vy=2+Math.random()*5;spark.chip=true;spark.size=.12;
+      }
+      this.emitParticles(e.x*UNIT,y+.25,e.y*UNIT,'#713932',9,true,.3);
+    }
     if(near&&(e.type==='collision'||e.type==='explosion')){
       const strength=clamp(e.type==='collision'?e.value/420:e.value,0,1);
       this.emitParticles(e.x*UNIT,.3+this.race!.track.heightAt(e.x,e.y)*UNIT,e.y*UNIT,e.type==='explosion'?'#ffb755':'#ffe0a3',e.type==='explosion'?32:Math.round(4+strength*14),false,.13);

@@ -1,0 +1,208 @@
+{
+  "phase": "mobile-grid",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-CZUq6s7v.js",
+  "sha256": "b3efe13d8dcca098f4644a95b1b6537ca9f6777e98694cfa9b94a278b2d1c4da",
+  "grids": [
+    {
+      "width": 320,
+      "height": 568,
+      "time": 3.5583333333333234,
+      "x": 1563.0185993231405,
+      "y": 3157.781788007644,
+      "hp": 115,
+      "hits": 0,
+      "speed": 521.2613619705389,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 143
+      },
+      "range": 617.9202328148845,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        250.7964753331268,
+        85.81785587933365
+      ],
+      "conflicts": [
+        [
+          "#guide",
+          ".item-status"
+        ]
+      ],
+      "particles": 103,
+      "draws": 88,
+      "triangles": 69660,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "time": 3.5833333333333233,
+      "x": 1571.402428762099,
+      "y": 3117.108281049192,
+      "hp": 115,
+      "hits": 1,
+      "speed": 527.3939820359342,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 140
+      },
+      "range": 576.8000102098305,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        353.40620204412016,
+        6.606898568117536
+      ],
+      "conflicts": [],
+      "particles": 68,
+      "draws": 96,
+      "triangles": 71432,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "time": 3.5833333333333233,
+      "x": 1569.2498059192965,
+      "y": 3115.683117741616,
+      "hp": 115,
+      "hits": 1,
+      "speed": 529.2356763048416,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 140
+      },
+      "range": 575.5063014498188,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        309.70048547695313,
+        161.88291219414393
+      ],
+      "conflicts": [],
+      "particles": 103,
+      "draws": 87,
+      "triangles": 73654,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "time": 3.6166666666666565,
+      "x": 1564.854639765532,
+      "y": 3127.405539216674,
+      "hp": 115,
+      "hits": 0,
+      "speed": 521.985489605,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 136
+      },
+      "range": 587.4894083202678,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        510.35567745580687,
+        7.972620644435005
+      ],
+      "conflicts": [],
+      "particles": 46,
+      "draws": 89,
+      "triangles": 78650,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "phase": "production",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-C4ILw-9M.js",
+  "sha256": "0d290e7ebf23bd67770859d00876448ef33121a87a1c1837940670ecbf73fc9e",
+  "keys": [
+    [
+      "pointerdown",
+      "left",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      null
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      null
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      null
+    ]
+  ],
+  "passed": true
+}

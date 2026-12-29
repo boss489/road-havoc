@@ -1,0 +1,208 @@
+{
+  "phase": "mobile-grid-final",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-BXs8h5cj.js",
+  "sha256": "b3efe13d8dcca098f4644a95b1b6537ca9f6777e98694cfa9b94a278b2d1c4da",
+  "grids": [
+    {
+      "width": 320,
+      "height": 568,
+      "time": 3.5666666666666567,
+      "x": 1563.2807334651113,
+      "y": 3153.4449271579224,
+      "hp": 115,
+      "hits": 0,
+      "speed": 521.3730902823709,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 142
+      },
+      "range": 613.5755748816657,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        248.95532132095502,
+        89.56293719695724
+      ],
+      "conflicts": [
+        [
+          "#minimap",
+          ".lap-panel>strong"
+        ]
+      ],
+      "particles": 79,
+      "draws": 88,
+      "triangles": 72934,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "time": 3.5833333333333233,
+      "x": 1539.9157649164113,
+      "y": 3111.0876448441622,
+      "hp": 115,
+      "hits": 2,
+      "speed": 529.5667392191483,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 140
+      },
+      "range": 573.4953393270262,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        368.83425816353105,
+        10.86114898020833
+      ],
+      "conflicts": [],
+      "particles": 80,
+      "draws": 95,
+      "triangles": 75128,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "time": 3.633333333333323,
+      "x": 1565.3796625292596,
+      "y": 3118.7193350766697,
+      "hp": 115,
+      "hits": 0,
+      "speed": 522.1685271705892,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 134
+      },
+      "range": 578.7876147131973,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        313.36286547579016,
+        162.2050259630634
+      ],
+      "conflicts": [],
+      "particles": 56,
+      "draws": 72,
+      "triangles": 73122,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "time": 3.5833333333333233,
+      "x": 1563.8051646009155,
+      "y": 3144.7685111666874,
+      "hp": 115,
+      "hits": 0,
+      "speed": 521.5880976533488,
+      "warning": "⚠ 오른쪽 낙석  1.2초",
+      "site": {
+        "s": 1668.3134847779527,
+        "lane": 60,
+        "x": 1604.8250023803562,
+        "y": 2541.2774175564537,
+        "first": 570,
+        "remaining": 140
+      },
+      "range": 604.8835649596767,
+      "marker": true,
+      "stone": false,
+      "screen": [
+        513.084717202541,
+        1.9273167574214434
+      ],
+      "conflicts": [],
+      "particles": 102,
+      "draws": 97,
+      "triangles": 78778,
+      "controls": [
+        [
+          "pause",
+          true
+        ],
+        [
+          "item",
+          true
+        ],
+        [
+          "drift",
+          true
+        ],
+        [
+          "boost",
+          true
+        ]
+      ]
+    }
+  ]
+}

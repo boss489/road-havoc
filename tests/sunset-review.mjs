@@ -91,7 +91,7 @@ async function harbor(){
 }
 async function quick(mode,region='0'){
   await click('race-menu');
-  assert.equal(await page.locator('#race-region option').count(),10);
+  assert.equal(await page.locator('#race-region option').count(),11);
   await page.locator('#race-region').selectOption(region);
   await page.locator('[data-mode="'+mode+'"]').click();
   await click('start');await ready();

@@ -1,0 +1,1212 @@
+{
+  "phase": "saves-reload",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-BOzExCea.js",
+  "sha256": "4ef577d8926088b2a15705965fd119b1ed83dfa72a7e82e6882b9ad3025dec3f",
+  "before": {
+    "profile": {
+      "version": 1,
+      "harbor": {
+        "intro": false,
+        "classic": false,
+        "combat": false,
+        "best": 0
+      },
+      "credits": 32003,
+      "selected": "viper",
+      "owned": [
+        "viper",
+        "bulldog"
+      ],
+      "upgrades": {
+        "viper": {
+          "engine": 4,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        },
+        "bulldog": {
+          "engine": 0,
+          "turbo": 3,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        }
+      },
+      "paints": {
+        "bulldog": "#123456"
+      },
+      "cosmetics": {
+        "bulldog": [
+          "armor",
+          "bumper"
+        ]
+      },
+      "best": 0,
+      "races": 48,
+      "wins": 0,
+      "kills": 0,
+      "drift": 0,
+      "bossWon": true,
+      "legacyBossAccess": false,
+      "selectedRegion": 9,
+      "tour": [
+        {
+          "best": 40,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true
+        },
+        {
+          "best": 41,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3,
+          "archivedBests": {
+            "1": 59,
+            "2": 44
+          },
+          "previousBest": 44
+        },
+        {
+          "best": 42,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 43,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 44,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 45,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 46,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 47,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 48,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 49,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        }
+      ],
+      "settings": {
+        "volume": 0.55,
+        "music": true,
+        "rotation": 0.8,
+        "quality": "auto",
+        "controls": "buttons",
+        "buttonSize": 1,
+        "controlHeight": 0,
+        "itemButton": true,
+        "autoThrottle": true,
+        "shake": true,
+        "racers": 8
+      }
+    },
+    "ghosts": {
+      "ghost": {
+        "region": 0,
+        "car": "viper",
+        "time": 180,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1501,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-1-v3": {
+        "region": 1,
+        "car": "viper",
+        "time": 181,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1502,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-2-v3": {
+        "region": 2,
+        "car": "viper",
+        "time": 182,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1503,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-3-v3": {
+        "region": 3,
+        "car": "viper",
+        "time": 183,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1504,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-4-v3": {
+        "region": 4,
+        "car": "viper",
+        "time": 184,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1505,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-5-v3": {
+        "region": 5,
+        "car": "viper",
+        "time": 185,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1506,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-6-v3": {
+        "region": 6,
+        "car": "viper",
+        "time": 186,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1507,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-7-v3": {
+        "region": 7,
+        "car": "viper",
+        "time": 187,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1508,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-8-v3": {
+        "region": 8,
+        "car": "viper",
+        "time": 188,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1509,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-9-v3": {
+        "region": 9,
+        "car": "viper",
+        "time": 189,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1510,
+            4199,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "migrated": {
+    "profile": {
+      "version": 1,
+      "harbor": {
+        "intro": false,
+        "classic": false,
+        "combat": false,
+        "best": 0
+      },
+      "credits": 32003,
+      "selected": "viper",
+      "owned": [
+        "viper",
+        "bulldog"
+      ],
+      "upgrades": {
+        "viper": {
+          "engine": 4,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        },
+        "bulldog": {
+          "engine": 0,
+          "turbo": 3,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        }
+      },
+      "paints": {
+        "bulldog": "#123456"
+      },
+      "cosmetics": {
+        "bulldog": [
+          "armor",
+          "bumper"
+        ]
+      },
+      "best": 0,
+      "races": 48,
+      "wins": 0,
+      "kills": 0,
+      "drift": 0,
+      "bossWon": true,
+      "legacyBossAccess": false,
+      "selectedRegion": 9,
+      "tour": [
+        {
+          "best": 40,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true
+        },
+        {
+          "best": 41,
+          "archivedBests": {
+            "1": 59,
+            "2": 44
+          },
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3,
+          "previousBest": 44
+        },
+        {
+          "best": 42,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 43,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 44,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 45,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 46,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 47,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 48,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 49,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 0,
+          "events": [
+            0,
+            0,
+            0
+          ],
+          "boss": false
+        }
+      ],
+      "settings": {
+        "volume": 0.55,
+        "music": true,
+        "rotation": 0.8,
+        "quality": "auto",
+        "controls": "buttons",
+        "buttonSize": 1,
+        "controlHeight": 0,
+        "itemButton": true,
+        "autoThrottle": true,
+        "shake": true,
+        "racers": 8
+      }
+    },
+    "ghosts": {
+      "ghost": {
+        "region": 0,
+        "car": "viper",
+        "time": 180,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1501,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-1-v3": {
+        "region": 1,
+        "car": "viper",
+        "time": 181,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1502,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-2-v3": {
+        "region": 2,
+        "car": "viper",
+        "time": 182,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1503,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-3-v3": {
+        "region": 3,
+        "car": "viper",
+        "time": 183,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1504,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-4-v3": {
+        "region": 4,
+        "car": "viper",
+        "time": 184,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1505,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-5-v3": {
+        "region": 5,
+        "car": "viper",
+        "time": 185,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1506,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-6-v3": {
+        "region": 6,
+        "car": "viper",
+        "time": 186,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1507,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-7-v3": {
+        "region": 7,
+        "car": "viper",
+        "time": 187,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1508,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-8-v3": {
+        "region": 8,
+        "car": "viper",
+        "time": 188,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1509,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-9-v3": {
+        "region": 9,
+        "car": "viper",
+        "time": 189,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1510,
+            4199,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "paused": {
+    "time": 2.61666666666666,
+    "x": 1537.742047379996,
+    "y": 3575.9680178287645,
+    "hp": 115,
+    "hits": 0,
+    "speed": 512.4564087782277,
+    "warning": "⚠ 오른쪽 낙석  2.2초",
+    "site": {
+      "s": 1668.3134847779527,
+      "lane": 60,
+      "x": 1604.8250023803562,
+      "y": 2541.2774175564537,
+      "first": 570,
+      "remaining": 256
+    },
+    "range": 1036.8629423137154,
+    "marker": true,
+    "stone": false,
+    "screen": [
+      783.9714254311933,
+      -92.16698908014367
+    ],
+    "conflicts": [],
+    "particles": 0,
+    "draws": 36,
+    "triangles": 61890
+  },
+  "fresh": {
+    "time": 0,
+    "x": 1493.8745532893645,
+    "y": 4301.730851569895,
+    "hp": 115,
+    "hits": 0,
+    "speed": 0,
+    "warning": "",
+    "site": {
+      "s": 1668.3134847779527,
+      "lane": 60,
+      "x": 1604.8250023803562,
+      "y": 2541.2774175564537,
+      "first": 570,
+      "remaining": 570
+    },
+    "range": 1763.9462280588973,
+    "marker": false,
+    "stone": false,
+    "screen": [
+      881.0155135756869,
+      -288.25570119475987
+    ],
+    "conflicts": [
+      [
+        "#race-mode",
+        ".position"
+      ]
+    ],
+    "particles": 0,
+    "draws": 47,
+    "triangles": 71134
+  },
+  "simulated": {
+    "position": 1,
+    "time": 124.39166666671173,
+    "bestLap": 41.35833333333163,
+    "speed": 924.0538873549688,
+    "drift": 0,
+    "boosts": 65,
+    "kills": 0,
+    "near": 0,
+    "air": 5.058333333333374,
+    "base": 900,
+    "bonus": 1100,
+    "total": 2000,
+    "clean": true,
+    "noRespawn": true,
+    "comeback": true,
+    "mode": "time"
+  },
+  "after": {
+    "profile": {
+      "version": 1,
+      "harbor": {
+        "intro": false,
+        "classic": false,
+        "combat": false,
+        "best": 0
+      },
+      "credits": 34003,
+      "selected": "viper",
+      "owned": [
+        "viper",
+        "bulldog"
+      ],
+      "upgrades": {
+        "viper": {
+          "engine": 4,
+          "turbo": 0,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        },
+        "bulldog": {
+          "engine": 0,
+          "turbo": 3,
+          "tires": 0,
+          "brakes": 0,
+          "suspension": 0,
+          "armor": 0,
+          "nitro": 0,
+          "weapon": 0
+        }
+      },
+      "paints": {
+        "bulldog": "#123456"
+      },
+      "cosmetics": {
+        "bulldog": [
+          "armor",
+          "bumper"
+        ]
+      },
+      "best": 0,
+      "races": 49,
+      "wins": 1,
+      "kills": 0,
+      "drift": 0,
+      "bossWon": true,
+      "legacyBossAccess": false,
+      "selectedRegion": 10,
+      "tour": [
+        {
+          "best": 40,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true
+        },
+        {
+          "best": 41,
+          "archivedBests": {
+            "1": 59,
+            "2": 44
+          },
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3,
+          "previousBest": 44
+        },
+        {
+          "best": 42,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 43,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 44,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 45,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 46,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 47,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 48,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 49,
+          "events": [
+            1,
+            1,
+            1
+          ],
+          "boss": true,
+          "layoutVersion": 3
+        },
+        {
+          "best": 41.35833333333163,
+          "events": [
+            0,
+            0,
+            1
+          ],
+          "boss": false
+        }
+      ],
+      "settings": {
+        "volume": 0.55,
+        "music": true,
+        "rotation": 0.8,
+        "quality": "auto",
+        "controls": "buttons",
+        "buttonSize": 1,
+        "controlHeight": 0,
+        "itemButton": true,
+        "autoThrottle": true,
+        "shake": true,
+        "racers": 8
+      }
+    },
+    "ghosts": {
+      "ghost": {
+        "region": 0,
+        "car": "viper",
+        "time": 180,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1501,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-1-v3": {
+        "region": 1,
+        "car": "viper",
+        "time": 181,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1502,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-10-v1": {
+        "time": 124.39166666671173,
+        "frames": 1244
+      },
+      "ghost-2-v3": {
+        "region": 2,
+        "car": "viper",
+        "time": 182,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1503,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-3-v3": {
+        "region": 3,
+        "car": "viper",
+        "time": 183,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1504,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-4-v3": {
+        "region": 4,
+        "car": "viper",
+        "time": 184,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1505,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-5-v3": {
+        "region": 5,
+        "car": "viper",
+        "time": 185,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1506,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-6-v3": {
+        "region": 6,
+        "car": "viper",
+        "time": 186,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1507,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-7-v3": {
+        "region": 7,
+        "car": "viper",
+        "time": 187,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1508,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-8-v3": {
+        "region": 8,
+        "car": "viper",
+        "time": 188,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1509,
+            4199,
+            0
+          ]
+        ]
+      },
+      "ghost-9-v3": {
+        "region": 9,
+        "car": "viper",
+        "time": 189,
+        "frames": [
+          [
+            0,
+            1500,
+            4200,
+            0
+          ],
+          [
+            0.1,
+            1510,
+            4199,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "passed": true
+}

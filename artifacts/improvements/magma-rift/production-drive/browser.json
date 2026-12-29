@@ -1,0 +1,57 @@
+{
+  "phase": "production-drive",
+  "base": "http://127.0.0.1:46371/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:46371/road-havoc/assets/index-Cm9hH8UY.js",
+  "sha256": "3c4739f4503b8d65258f03f36bf23502f46f92d0c58414a3def22831b0f701e6",
+  "alert": {
+    "time": "00:02.80",
+    "hp": 100,
+    "warning": "⚠ 오른쪽 낙석  2.0초",
+    "notice": "",
+    "speed": "236"
+  },
+  "fall": {
+    "time": "00:04.48",
+    "hp": 100,
+    "warning": "⚠ 오른쪽 낙석  0.2초",
+    "notice": "",
+    "speed": "241"
+  },
+  "after": {
+    "time": "00:05.35",
+    "hp": 100,
+    "warning": "",
+    "notice": "",
+    "speed": "247"
+  },
+  "keys": [
+    [
+      "pointerdown",
+      "left",
+      true,
+      "00:03.08"
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      "00:03.40"
+    ],
+    [
+      "pointerdown",
+      "right",
+      true,
+      "00:03.68"
+    ],
+    [
+      "pointerup",
+      "right",
+      true,
+      "00:04.18"
+    ]
+  ],
+  "passed": true
+}

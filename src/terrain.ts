@@ -26,6 +26,7 @@ const stages:Record<number,Stage>={
   7:{zones:[[0,'asphalt'],[.154,'ash'],[.33,'gravel'],[.41,'asphalt'],[.518,'ash'],[.668,'asphalt'],[.82,'gravel'],[.9,'asphalt']],climb:[3940,1460,267]},
   8:{zones:[[0,'asphalt'],[.39,'wet'],[.49,'asphalt']],climb:[3270,1410,202]},
   9:{zones:[[0,'asphalt'],[.113,'gravel'],[.202,'asphalt'],[.355,'wet'],[.453,'asphalt'],[.626,'dirt'],[.737,'asphalt'],[.83,'wet'],[.925,'asphalt']],climb:[3310,1280,163],bank:-.21},
+  10:{zones:[[0,'asphalt'],[.21,'ash'],[.29,'asphalt'],[.54,'gravel'],[.61,'asphalt'],[.76,'ash'],[.83,'asphalt']],climb:[3710,1250,235],bank:.09},
 };
 export function surfaceList(region:number){
   return [...new Set(stages[region]?.zones.map(([,kind])=>kind)??['asphalt' as const])];
