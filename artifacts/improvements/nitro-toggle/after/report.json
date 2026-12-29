@@ -1,0 +1,504 @@
+{
+  "phase": "after",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "states": {
+    "start": {
+      "time": 0.866666666666666,
+      "boost": false,
+      "using": false,
+      "nitro": 65,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 65
+    },
+    "release": {
+      "time": 1.8333333333333293,
+      "boost": true,
+      "using": true,
+      "nitro": 46.21666666666638,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 46
+    },
+    "later": {
+      "time": 2.749999999999993,
+      "boost": true,
+      "using": true,
+      "nitro": 25.133333333332807,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 25
+    },
+    "stop": {
+      "time": 3.3499999999999908,
+      "boost": false,
+      "using": false,
+      "nitro": 20.14999999999948,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 20
+    },
+    "settled": {
+      "time": 3.7833333333333226,
+      "boost": false,
+      "using": false,
+      "nitro": 20.14999999999948,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 20
+    },
+    "rapid": {
+      "time": 4.783333333333361,
+      "boost": false,
+      "using": false,
+      "nitro": 10.949999999999491,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 11
+    },
+    "held": {
+      "time": 1.2166666666666648,
+      "boost": true,
+      "using": true,
+      "nitro": 50.43333333333312,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 50
+    },
+    "cancel": {
+      "time": 1.466666666666664,
+      "boost": false,
+      "using": false,
+      "nitro": 46.98333333333306,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 47
+    },
+    "shift": {
+      "time": 1.8499999999999959,
+      "boost": true,
+      "using": true,
+      "nitro": 39.31666666666626,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 39
+    },
+    "shift-up": {
+      "time": 2.066666666666662,
+      "boost": false,
+      "using": false,
+      "nitro": 37.7833333333329,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 38
+    },
+    "brake": {
+      "time": 2.7333333333333263,
+      "boost": true,
+      "using": false,
+      "nitro": 37.7833333333329,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON 대기",
+      "pressed": "true",
+      "streaks": false,
+      "meter": 38
+    },
+    "brake-held": {
+      "time": 3.1833333333333247,
+      "boost": true,
+      "using": false,
+      "nitro": 37.7833333333329,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nON 대기",
+      "pressed": "true",
+      "streaks": false,
+      "meter": 38
+    },
+    "double": {
+      "time": 4.966666666666703,
+      "boost": false,
+      "using": false,
+      "nitro": 29.34999999999947,
+      "item": "shield",
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 29
+    },
+    "paused": {
+      "time": 2.5999999999999934,
+      "boost": false,
+      "using": false,
+      "nitro": 38.86999999999992,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 39
+    },
+    "resume": {
+      "time": 2.61666666666666,
+      "boost": false,
+      "using": false,
+      "nitro": 38.898333333333255,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 39
+    },
+    "blur": {
+      "time": 3.333333333333324,
+      "boost": false,
+      "using": false,
+      "nitro": 25.296666666666493,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 25
+    },
+    "restart": {
+      "time": 0,
+      "boost": false,
+      "using": false,
+      "nitro": 71.5,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 72
+    },
+    "refill": {
+      "time": 1.6499999999999966,
+      "boost": false,
+      "using": false,
+      "nitro": 1.1474999999999997,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 1
+    },
+    "still-off": {
+      "time": 2.199999999999995,
+      "boost": false,
+      "using": false,
+      "nitro": 2.0824999999999996,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 2
+    },
+    "finish": {
+      "time": 120.10833333333342,
+      "boost": false,
+      "using": false,
+      "nitro": 67.8175000000003,
+      "item": null,
+      "steer": 1,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 68
+    },
+    "retry": {
+      "time": 0,
+      "boost": false,
+      "using": false,
+      "nitro": 71.5,
+      "item": null,
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 72
+    },
+    "time": {
+      "time": 0.8333333333333328,
+      "boost": false,
+      "using": false,
+      "nitro": 72.9166666666668,
+      "item": "shield",
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 73
+    },
+    "lesson": {
+      "time": 0.33333333333333354,
+      "boost": false,
+      "using": false,
+      "nitro": 65,
+      "item": "shield",
+      "steer": 0,
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 65
+    }
+  },
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-BuFxZ_4F.js",
+  "sha256": "f2bf1ff6b397d0828d36789da8718f004f3d3c3fb2c9d12322feb2dc4fefc544",
+  "layouts": [
+    {
+      "width": 390,
+      "height": 844,
+      "conflicts": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "conflicts": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "conflicts": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "conflicts": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "conflicts": []
+    }
+  ],
+  "inputs": [
+    [
+      "pointerdown",
+      "boost",
+      true,
+      5772,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      5960,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      8385,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      8590,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      9415,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      9464,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      9534,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      9585,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      15190,
+      "true"
+    ],
+    [
+      "pointercancel",
+      "boost",
+      true,
+      15970,
+      "false"
+    ],
+    [
+      "keydown",
+      "ShiftLeft",
+      true,
+      16215,
+      "false"
+    ],
+    [
+      "keyup",
+      "ShiftLeft",
+      true,
+      16604,
+      "true"
+    ],
+    [
+      "keydown",
+      "KeyS",
+      true,
+      16817,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      16972,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      17124,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      17926,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      18072,
+      "false"
+    ],
+    [
+      "keyup",
+      "KeyS",
+      true,
+      18399,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      18830,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      18880,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      18949,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      18999,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "left",
+      true,
+      20432,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "item",
+      true,
+      20572,
+      "false"
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      21350,
+      "false"
+    ],
+    [
+      "pointerup",
+      "item",
+      true,
+      21350,
+      "false"
+    ]
+  ],
+  "legacy": [
+    true,
+    9021,
+    "volt",
+    3
+  ],
+  "passed": true
+}

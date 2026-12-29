@@ -146,7 +146,7 @@ async function duel(){
 }
 async function mobile(){
   await page.setViewportSize({width:390,height:844});await shot('portrait');
-  await click('settings');await page.locator('[name=itemButton]').check();
+  await click('settings');assert.equal(await page.locator('[name=itemButton]').count(),0);
   await page.locator('#settings-form button').click();await page.waitForSelector('.modal',{state:'detached'});
   await home();assert((await profile()).settings.itemButton);
   await page.setViewportSize({width:844,height:390});await quick('combat');
@@ -307,6 +307,18 @@ async function friends(){
   await page.waitForFunction(()=>window.__havoc.race?.racers[1].input.steer===-1);
   await guest.keyboard.up('a');
   await page.waitForFunction(()=>window.__havoc.race.time>.2);
+  const nitro=guest.locator('[data-control=boost]');
+  await nitro.tap();
+  await page.waitForFunction(()=>window.__havoc.race.racers[1].input.boost&&window.__havoc.race.racers[1].body.boosting);
+  await guest.waitForSelector('.boost-button.active');
+  await nitro.tap();
+  await page.waitForFunction(()=>!window.__havoc.race.racers[1].input.boost&&!window.__havoc.race.racers[1].body.boosting);
+  await guest.waitForSelector('.boost-button[aria-pressed=false]');
+  await page.evaluate(()=>Object.assign(window.__havoc.race.racers[1],{item:'shield',itemCooldown:0}));
+  await guest.waitForSelector('.item-button.loaded');
+  await guest.locator('[data-control=item]').tap();
+  await page.waitForFunction(()=>window.__havoc.race.racers[1].body.shieldTime>0);
+  report.guestControls=['nitro on','nitro off','shield used'];
   report.drivers=await page.evaluate(()=>window.__havoc.race.racers.slice(0,2).map(driver=>[driver.body.spec.id,driver.body.upgrades.engine]));
   assert.deepEqual(report.drivers,[['viper',0],['volt',0]]);
   assert.equal(await guest.evaluate(()=>window.__havoc.race.track.region),1);

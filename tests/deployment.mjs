@@ -45,6 +45,8 @@ try {
   report.nitroSpeedKmh=Number(await page.locator('#speed').textContent());
   await page.screenshot({ path: 'artifacts/screenshots/20-live-mobile-race.png' });
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await page.locator('.boost-button').getAttribute('aria-pressed'),'true');
+  await page.locator('.boost-button').tap();
   await page.waitForFunction(()=>!document.querySelector('.speed-lines')?.classList.contains('boosting'));
   report.checks.push('Original 256 × 512 painted car art and native mobile nitro input with visible speed lines');
   assert.equal(await page.locator('[data-control="left"]').count(),1,'Fresh profiles default to Tap to Steer');

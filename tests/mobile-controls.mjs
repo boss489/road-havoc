@@ -24,8 +24,16 @@ const expectSteer=async(min,max=min)=>{
   await page.waitForFunction(({min,max})=>{const value=Number(document.querySelector('.steer-pad')?.getAttribute('aria-valuenow'));return value>=min&&value<=max;},{min,max},{timeout:1000});
   report.longestSteeringWaitMs=Math.max(report.longestSteeringWaitMs||0,Date.now()-start);
 };
-const pressed=async action=>page.locator(`[data-control="${action==='brake'?'drift':action==='item'?'boost':action}"].pressed${['brake','item'].includes(action)?'.secondary-pressed':':not(.secondary-pressed)'}`).count();
-const doubleHold=async(action,held=[],id=2)=>{const p=await point(action,id);await touch('touchStart',[...held,p]);await touch('touchEnd',[p]);await touch('touchStart',[...held,p]);return p;};
+const pressed=async action=>page.locator(`[data-control="${action==='brake'?'drift':action}"].pressed${action==='brake'?'.secondary-pressed':':not(.secondary-pressed)'}`).count();
+const doubleHold=async(action,held=[],id=2)=>{
+  // Keep the short tap within the gesture window even under software WebGL.
+  const p=await point(action,id),now=Date.now()/1000;
+  for(const [type,touchPoints,timestamp] of [['touchStart',[...held,p],now],['touchEnd',[p],now+.06],['touchStart',[...held,p],now+.14]]){
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints,timestamp});
+  }
+  await page.waitForSelector('[data-control=drift].secondary-pressed');
+  return p;
+};
 const resize=async(width,height)=>{
   await page.setViewportSize({width,height});
   await page.waitForFunction(()=>{const b=document.querySelector('#game canvas').getBoundingClientRect();return Math.abs(b.width-innerWidth)<2&&Math.abs(b.height-innerHeight)<2;});
@@ -110,16 +118,23 @@ try{
   await touch('touchEnd',[nitro]);assert.equal(await pressed('boost'),0);assert.equal(await pressed('drift'),1);assert((await steer())>.5);
   await touch('touchEnd',[drift]);await doubleHold('drift',[a,gas],5);
   assert.equal(await pressed('brake'),1);
-  if(dev)assert.equal(await page.evaluate(()=>window.__havoc.race.player.input.brake),true);
+  if(dev)await page.waitForFunction(()=>window.__havoc.race.player.input.brake);
   await touch('touchCancel',[]);await neutral();
   report.checks.push('Four simultaneous touches steer, drift, boost and accelerate; selective release, brake and cancellation work');
 
+  assert.equal(await page.locator('[data-control=item]').count(),0);
+  await page.reload();
+  await page.locator('[data-action=race-menu]').first().tap();
+  await page.locator('[data-mode=classic]').tap();
+  await page.locator('[data-action=start]').tap();
+  await page.waitForSelector('[data-control=item]');
+  await page.waitForFunction(()=>document.querySelector('#timer').textContent!=='00:00.00');
   if(dev){
     await page.evaluate(()=>{window.__havoc.setItem('repair');window.itemUses=0;const scene=window.__havoc.scene,original=scene.onEvent;scene.onEvent=e=>{if(e.type==='item'&&e.racer===0)window.itemUses++;original(e);};});
-    a=await point('steer');await touch('touchStart',[a]);a={...a,x:a.x+30};await touch('touchMove',[a]);await doubleHold('boost',[a]);
+    a=await point('steer');await touch('touchStart',[a]);a={...a,x:a.x+30};await touch('touchMove',[a]);await touch('touchStart',[a,await point('item',2)]);
     assert.equal(await pressed('boost'),0);assert.equal(await pressed('item'),1);
     await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.itemUses),1);assert((await steer())>.5);
-    await touch('touchEnd',[]);report.checks.push('Double-tap nitro uses an item once while steering with another finger');
+    await touch('touchEnd',[]);report.checks.push('ITEM uses an item once while steering with another finger');
   }
 
   a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+30}]);

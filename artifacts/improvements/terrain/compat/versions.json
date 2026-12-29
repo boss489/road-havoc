@@ -1,0 +1,261 @@
+{
+  "browser": "161.0.8219.4",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "v4": "2415cb0009632229cd202278f9266d835913f2bc",
+  "v5": "local",
+  "signaling": "Local in-memory PeerJS signaling",
+  "cases": [
+    {
+      "host": 4,
+      "guest": {
+        "room": false,
+        "race": false,
+        "races": 0
+      },
+      "bundles": {
+        "host": {
+          "version": 4,
+          "file": "assets/index-Decw79cg.js",
+          "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29"
+        },
+        "existing": {
+          "version": 4,
+          "file": "assets/index-Decw79cg.js",
+          "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29"
+        },
+        "mismatch": {
+          "version": 5,
+          "file": "assets/index-o0NUYHsa.js",
+          "sha256": "5807de6c32abe9ade55ce0a6638e8746fc2d8434084961594f38bb3d75fce1e0"
+        }
+      },
+      "signaling": [
+        "OFFER",
+        "ANSWER",
+        "OFFER",
+        "ANSWER"
+      ],
+      "pipes": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ],
+      "before": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-5ZKLFW6R",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "after": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-5ZKLFW6R",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "events": [
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "hello",
+            "version": 5,
+            "car": "volt"
+          }
+        },
+        {
+          "id": "mismatch",
+          "tx": {
+            "type": "error",
+            "message": "게임 버전이나 방 참가 정보를 확인해 주세요."
+          }
+        },
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "leave"
+          }
+        }
+      ],
+      "incumbent": {
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "members": [
+          {
+            "peer": "road-havoc-v1-5ZKLFW6R",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "host": 5,
+      "guest": {
+        "room": false,
+        "race": false,
+        "races": 0
+      },
+      "bundles": {
+        "host": {
+          "version": 5,
+          "file": "assets/index-o0NUYHsa.js",
+          "sha256": "5807de6c32abe9ade55ce0a6638e8746fc2d8434084961594f38bb3d75fce1e0"
+        },
+        "existing": {
+          "version": 5,
+          "file": "assets/index-o0NUYHsa.js",
+          "sha256": "5807de6c32abe9ade55ce0a6638e8746fc2d8434084961594f38bb3d75fce1e0"
+        },
+        "mismatch": {
+          "version": 4,
+          "file": "assets/index-Decw79cg.js",
+          "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29"
+        }
+      },
+      "signaling": [
+        "OFFER",
+        "ANSWER",
+        "OFFER",
+        "ANSWER"
+      ],
+      "pipes": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ],
+      "before": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-K775FHGD",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "after": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-K775FHGD",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "events": [
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "hello",
+            "version": 4,
+            "car": "volt"
+          }
+        },
+        {
+          "id": "mismatch",
+          "tx": {
+            "type": "error",
+            "message": "게임 버전이나 방 참가 정보를 확인해 주세요."
+          }
+        },
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "leave"
+          }
+        }
+      ],
+      "incumbent": {
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "members": [
+          {
+            "peer": "road-havoc-v1-K775FHGD",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

@@ -1,0 +1,428 @@
+{
+  "phase": "before",
+  "errors": [],
+  "regions": [
+    {
+      "region": 1,
+      "views": [
+        {
+          "x": 1700,
+          "y": 3150,
+          "heading": -1.5707963267948966,
+          "surface": {
+            "height": 0.001765388060672873,
+            "roughness": 0.00044134701516821827,
+            "grip": 0.9799805365966311
+          },
+          "camera": [
+            49.25448041471728,
+            24.600044134701516,
+            91.45945557068102
+          ]
+        },
+        {
+          "x": 1712.7915839281065,
+          "y": 2224.790624552593,
+          "heading": -1.396614290600528,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.98
+          },
+          "camera": [
+            49.26748734834957,
+            24.599999999999998,
+            68.70483887374833
+          ]
+        }
+      ],
+      "inputs": [
+        [
+          "KeyD",
+          true,
+          "keydown"
+        ],
+        [
+          "KeyD",
+          true,
+          "keyup"
+        ],
+        [
+          "ShiftLeft",
+          true,
+          "keydown"
+        ],
+        [
+          "ShiftLeft",
+          true,
+          "keyup"
+        ]
+      ]
+    },
+    {
+      "region": 0,
+      "views": [
+        {
+          "x": 3310.285732259547,
+          "y": 1613.6991583791867,
+          "heading": 0.914423067399211,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 1
+          },
+          "camera": [
+            81.5593680587513,
+            24.599999999999998,
+            59.54878933119151
+          ]
+        }
+      ]
+    },
+    {
+      "region": 2,
+      "views": [
+        {
+          "x": 3925.9199152510946,
+          "y": 1188.6919741167326,
+          "heading": 0.7760559734766916,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.9
+          },
+          "camera": [
+            99.46675580301452,
+            24.599999999999998,
+            48.89892753767411
+          ]
+        }
+      ]
+    },
+    {
+      "region": 3,
+      "views": [
+        {
+          "x": 3021.100002839064,
+          "y": 1328.2108655750164,
+          "heading": 0.9832098231175778,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.97
+          },
+          "camera": [
+            79.12361694494471,
+            24.599999999999998,
+            52.692503140817436
+          ]
+        }
+      ]
+    },
+    {
+      "region": 4,
+      "views": [
+        {
+          "x": 2854.1943238495296,
+          "y": 991.4191953022487,
+          "heading": 0.17167480942613855,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.94
+          },
+          "camera": [
+            77.93103766275145,
+            24.599999999999998,
+            42.01035616292418
+          ]
+        }
+      ]
+    },
+    {
+      "region": 5,
+      "views": [
+        {
+          "x": 3931.308005730145,
+          "y": 3536.7881144244525,
+          "heading": 1.5444943947674497,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.78
+          },
+          "camera": [
+            115.20847001611868,
+            24.599999999999998,
+            88.48730646058578
+          ]
+        }
+      ]
+    },
+    {
+      "region": 6,
+      "views": [
+        {
+          "x": 2983.6019329970313,
+          "y": 829.8055337346548,
+          "heading": -0.0059845590349192875,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.84
+          },
+          "camera": [
+            82.20423354678739,
+            24.599999999999998,
+            37.19287027287229
+          ]
+        }
+      ]
+    },
+    {
+      "region": 7,
+      "views": [
+        {
+          "x": 3373.350029915777,
+          "y": 3585.039906313032,
+          "heading": 0.6153360842524089,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 0.94
+          },
+          "camera": [
+            88.46814010945137,
+            24.599999999999998,
+            108.37451042662985
+          ]
+        }
+      ]
+    },
+    {
+      "region": 8,
+      "views": [
+        {
+          "x": 1870.8077788771664,
+          "y": 1253.6536768867563,
+          "heading": -0.774609609492566,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 1.04
+          },
+          "camera": [
+            53.546144319040884,
+            24.599999999999998,
+            45.703765792128834
+          ]
+        }
+      ]
+    },
+    {
+      "region": 9,
+      "views": [
+        {
+          "x": 4455.985965801497,
+          "y": 4199.909847569126,
+          "heading": 0.13403056213726752,
+          "surface": {
+            "height": 0,
+            "roughness": 0,
+            "grip": 1
+          },
+          "camera": [
+            113.65840896121999,
+            24.599999999999998,
+            122.4837082924343
+          ]
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "name": "SUNSET BAY",
+      "length": 16019,
+      "turnDegrees": 1056,
+      "peakCurvature": 6.664,
+      "height": 10,
+      "grade": [
+        -0.086,
+        0.086
+      ],
+      "grip": [
+        0.955,
+        1
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "NEON DISTRICT",
+      "length": 12163,
+      "turnDegrees": 360,
+      "peakCurvature": 1.316,
+      "height": 8,
+      "grade": [
+        -0.069,
+        0.069
+      ],
+      "grip": [
+        0.945,
+        0.98
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "DUST RUN",
+      "length": 11542,
+      "turnDegrees": 363,
+      "peakCurvature": 3.582,
+      "height": 16,
+      "grade": [
+        -0.139,
+        0.139
+      ],
+      "grip": [
+        0.835,
+        0.9
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "IRON HARBOR",
+      "length": 13023,
+      "turnDegrees": 596,
+      "peakCurvature": 4.621,
+      "height": 13,
+      "grade": [
+        -0.112,
+        0.112
+      ],
+      "grip": [
+        0.913,
+        0.97
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "CLIFF EDGE",
+      "length": 16508,
+      "turnDegrees": 843,
+      "peakCurvature": 5.484,
+      "height": 15,
+      "grade": [
+        -0.129,
+        0.128
+      ],
+      "grip": [
+        0.877,
+        0.94
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "FROSTLINE",
+      "length": 12790,
+      "turnDegrees": 603,
+      "peakCurvature": 4.325,
+      "height": 11.5,
+      "grade": [
+        -0.099,
+        0.099
+      ],
+      "grip": [
+        0.74,
+        0.78
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "RAIN CITY",
+      "length": 15925,
+      "turnDegrees": 920,
+      "peakCurvature": 6.577,
+      "height": 10,
+      "grade": [
+        -0.086,
+        0.086
+      ],
+      "grip": [
+        0.802,
+        0.84
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "EMBER PASS",
+      "length": 17003,
+      "turnDegrees": 755,
+      "peakCurvature": 4.675,
+      "height": 16.5,
+      "grade": [
+        -0.14,
+        0.14
+      ],
+      "grip": [
+        0.87,
+        0.94
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "VELOCITY",
+      "length": 14648,
+      "turnDegrees": 696,
+      "peakCurvature": 5.788,
+      "height": 7,
+      "grade": [
+        -0.06,
+        0.06
+      ],
+      "grip": [
+        1.007,
+        1.04
+      ],
+      "materials": [
+        "uniform"
+      ]
+    },
+    {
+      "name": "CHAMPION CIRCUIT",
+      "length": 16063,
+      "turnDegrees": 1080,
+      "peakCurvature": 8.322,
+      "height": 12,
+      "grade": [
+        -0.103,
+        0.103
+      ],
+      "grip": [
+        0.946,
+        1
+      ],
+      "materials": [
+        "uniform"
+      ]
+    }
+  ],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-BuFxZ_4F.js",
+  "hash": "f2bf1ff6b397d0828d36789da8718f004f3d3c3fb2c9d12322feb2dc4fefc544",
+  "passed": true
+}

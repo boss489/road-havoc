@@ -1,5 +1,6 @@
 import { angleDelta, clamp } from './data.ts';
 import { CIRCUITS, validRegion } from './circuits.ts';
+import {elevation,materialAt,surfaces} from './terrain.ts';
 export interface Point { x: number; y: number }
 export interface Sample extends Point { s: number; heading: number; curvature: number; width: number }
 export interface Barrier extends Point { heading:number; length:number; width:number }
@@ -76,7 +77,7 @@ export class Track {
         height:(kind==='crest'?10:kind==='ripple'?3:4)*CIRCUITS[this.region].roughness,kind});
     }
   }
-  surfaceAt(x:number,y:number){
+  private bumps(x:number,y:number){
     let height=0,roughness=0;
     for(const p of this.patches){
       const dx=x-p.x,dy=y-p.y,a=(dx*Math.cos(p.heading)+dy*Math.sin(p.heading))/p.length,b=(-dx*Math.sin(p.heading)+dy*Math.cos(p.heading))/p.width;
@@ -85,9 +86,15 @@ export class Track {
       const shape=p.kind==='ripple'?.55+.45*Math.cos(a*Math.PI*6):p.kind==='pothole'?1-.85*Math.exp(-18*(a*a+b*b)):1;
       height+=p.height*envelope*shape;roughness=Math.max(roughness,envelope*CIRCUITS[this.region].roughness);
     }
-    return {height,roughness,grip:CIRCUITS[this.region].grip*(1-roughness*.045)};
+    return {height,roughness};
   }
-  heightAt(x:number,y:number){return this.surfaceAt(x,y).height;}
+  material(s:number){return materialAt(this.region,s/this.length);}
+  surfaceAt(x:number,y:number,s?:number){
+    const kind=this.region?this.material(s??this.nearest(x,y).s):'asphalt',road=surfaces[kind];
+    const {height,roughness}=this.bumps(x,y);
+    return {kind,road,height:height+elevation(this.region,x,y),roughness,grip:road.grip*(1-roughness*.045)};
+  }
+  heightAt(x:number,y:number){return elevation(this.region,x,y)+this.bumps(x,y).height;}
 
   at(s:number):Sample {
     s=(s%this.length+this.length)%this.length;

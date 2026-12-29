@@ -1,0 +1,182 @@
+[
+  {
+    "name": "SUNSET BAY",
+    "length": 16019,
+    "turnDegrees": 1056,
+    "peakCurvature": 6.664,
+    "height": 10,
+    "grade": [
+      -0.086,
+      0.086
+    ],
+    "grip": [
+      0.955,
+      1
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "NEON DISTRICT",
+    "length": 12163,
+    "turnDegrees": 360,
+    "peakCurvature": 1.316,
+    "height": 8,
+    "grade": [
+      -0.069,
+      0.069
+    ],
+    "grip": [
+      0.945,
+      0.98
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "DUST RUN",
+    "length": 11542,
+    "turnDegrees": 363,
+    "peakCurvature": 3.582,
+    "height": 16,
+    "grade": [
+      -0.139,
+      0.139
+    ],
+    "grip": [
+      0.835,
+      0.9
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "IRON HARBOR",
+    "length": 13023,
+    "turnDegrees": 596,
+    "peakCurvature": 4.621,
+    "height": 13,
+    "grade": [
+      -0.112,
+      0.112
+    ],
+    "grip": [
+      0.913,
+      0.97
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "CLIFF EDGE",
+    "length": 16508,
+    "turnDegrees": 843,
+    "peakCurvature": 5.484,
+    "height": 15,
+    "grade": [
+      -0.129,
+      0.128
+    ],
+    "grip": [
+      0.877,
+      0.94
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "FROSTLINE",
+    "length": 12790,
+    "turnDegrees": 603,
+    "peakCurvature": 4.325,
+    "height": 11.5,
+    "grade": [
+      -0.099,
+      0.099
+    ],
+    "grip": [
+      0.74,
+      0.78
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "RAIN CITY",
+    "length": 15925,
+    "turnDegrees": 920,
+    "peakCurvature": 6.577,
+    "height": 10,
+    "grade": [
+      -0.086,
+      0.086
+    ],
+    "grip": [
+      0.802,
+      0.84
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "EMBER PASS",
+    "length": 17003,
+    "turnDegrees": 755,
+    "peakCurvature": 4.675,
+    "height": 16.5,
+    "grade": [
+      -0.14,
+      0.14
+    ],
+    "grip": [
+      0.87,
+      0.94
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "VELOCITY",
+    "length": 14648,
+    "turnDegrees": 696,
+    "peakCurvature": 5.788,
+    "height": 7,
+    "grade": [
+      -0.06,
+      0.06
+    ],
+    "grip": [
+      1.007,
+      1.04
+    ],
+    "materials": [
+      "uniform"
+    ]
+  },
+  {
+    "name": "CHAMPION CIRCUIT",
+    "length": 16063,
+    "turnDegrees": 1080,
+    "peakCurvature": 8.322,
+    "height": 12,
+    "grade": [
+      -0.103,
+      0.103
+    ],
+    "grip": [
+      0.946,
+      1
+    ],
+    "materials": [
+      "uniform"
+    ]
+  }
+]

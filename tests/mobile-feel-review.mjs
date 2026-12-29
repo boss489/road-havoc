@@ -61,7 +61,7 @@ try{
     await page.screenshot({path:`${output}/${viewport.width}-drift-exit.webp`,type:'webp',quality:85});
     await touch('touchEnd',[nitro]);const brake=await point('drift',2);await touch('touchStart',[lock,brake]);await touch('touchEnd',[brake]);await touch('touchStart',[lock,brake]);const braking=await state();
     await drive(.25);const braked=await state();
-    const slot=await page.locator('.item-status').boundingBox(),item={id:2,x:slot.x+slot.width/2,y:slot.y+slot.height/2};await touch('touchMove',[lock,item]);const crossingItem=await state();
+    const slot=await page.locator('#timer').boundingBox(),item={id:2,x:slot.x+slot.width/2,y:slot.y+slot.height/2};await touch('touchMove',[lock,item]);const crossingItem=await state();
     await touch('touchCancel',[]);const neutral=await state();
     assert.equal(neutral.input.steer,0);assert.equal(neutral.input.drift,false);assert.equal(neutral.input.boost,false);assert.equal(neutral.input.brake,false);
     const run={viewport,gentle,drift,slide,exit,braking,braked,crossingItem,brakeOnRight:brake.x>viewport.width/2};
@@ -72,7 +72,7 @@ try{
       assert(exit.miniBoost>0,'Sliding off drift releases the earned boost');
       assert(braking.input.brake&&!braking.input.boost&&!braking.input.drift,'Double-tap drift to brake');
       assert(braked.speed<exit.speed-25,'Brake slows the car while steering stays held');
-      assert(!crossingItem.input.item&&!crossingItem.input.brake&&!crossingItem.input.boost,'Crossing the passive inventory display does not activate an item or keep braking');
+      assert(!crossingItem.input.item&&!crossingItem.input.brake&&!crossingItem.input.boost,'Crossing the time attack HUD does not activate an item or keep braking');
       assert.equal(drift.collisions,0);
     }
     report.runs.push(run);console.log(JSON.stringify({viewport,gentle,brakeOnRight:run.brakeOnRight,slide:slide.input,braking:braking.input}));

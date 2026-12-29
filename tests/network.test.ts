@@ -4,6 +4,20 @@ import {neutralInput} from '../src/physics.ts';
 import {track} from '../src/track.ts';
 import {networkRace,snapshot,validSnapshot,applySnapshot,validInput,validMembers,type Member} from '../src/net-state.ts';
 const members:Member[]=[{peer:'host',car:'viper',ready:true},{peer:'guest',car:'volt',ready:true}];
+test('VOLT stays off after depletion across simulation ticks and a guest snapshot',()=>{
+  const host=networkRace(members,'host',42),guest=networkRace(members,'guest',42);
+  host.countdown=0;host.paused=false;
+  const driver=host.racers[1],body=driver.body;
+  driver.input={...neutralInput(),boost:true,throttle:1};body.nitro=.05;
+  host.update();assert.equal(body.nitro,0);
+  for(let tick=0;tick<24;tick++)host.update();
+  assert(body.nitro>.3&&!body.boosting);
+  const state=snapshot(host,1,[]);assert(validSnapshot(state));applySnapshot(guest,state);
+  assert(guest.player.body.nitroExhausted);
+  delete state.cars[1].nitroExhausted;assert(validSnapshot(state));
+  driver.input.boost=false;host.update();
+  driver.input.boost=true;host.update();assert(body.boosting&&!body.nitroExhausted);
+});
 test('Online snapshots preserve car identity, combat, progress and the local driver',()=>{
   const host=networkRace(members,'host',42),guest=networkRace(members,'guest',42);host.countdown=0;host.paused=false;
   host.racers[1].input={...neutralInput(),steer:.33,throttle:1};for(let i=0;i<120;i++)host.update();

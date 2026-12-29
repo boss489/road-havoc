@@ -1,0 +1,770 @@
+{
+  "phase": "mobile",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "cases": [
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "before",
+      "contacts": [
+        "asphalt",
+        "asphalt"
+      ],
+      "counts": {},
+      "wheels": [
+        0,
+        0
+      ],
+      "alive": 0,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "axle",
+      "contacts": [
+        "asphalt",
+        "asphalt"
+      ],
+      "counts": {},
+      "wheels": [
+        0,
+        0
+      ],
+      "alive": 0,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "left",
+      "contacts": [
+        "water",
+        "asphalt"
+      ],
+      "counts": {
+        "water": 16
+      },
+      "wheels": [
+        16,
+        0
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "right",
+      "contacts": [
+        "asphalt",
+        "water"
+      ],
+      "counts": {
+        "water": 16
+      },
+      "wheels": [
+        0,
+        16
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "after",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 32
+      },
+      "wheels": [
+        16,
+        16
+      ],
+      "alive": 32,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "asphalt",
+      "to": "water",
+      "label": "drive",
+      "contacts": [
+        "asphalt",
+        "asphalt"
+      ],
+      "counts": {
+        "water": 46
+      },
+      "wheels": [
+        24,
+        22
+      ],
+      "alive": 46,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "before",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 32
+      },
+      "wheels": [
+        16,
+        16
+      ],
+      "alive": 32,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "axle",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "left",
+      "contacts": [
+        "wet",
+        "water"
+      ],
+      "counts": {
+        "wet": 8,
+        "water": 8
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "right",
+      "contacts": [
+        "water",
+        "wet"
+      ],
+      "counts": {
+        "water": 8,
+        "wet": 8
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "after",
+      "contacts": [
+        "wet",
+        "wet"
+      ],
+      "counts": {
+        "wet": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "wet",
+      "label": "drive",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 26,
+        "wet": 26
+      },
+      "wheels": [
+        26,
+        26
+      ],
+      "alive": 28,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "before",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 32
+      },
+      "wheels": [
+        16,
+        16
+      ],
+      "alive": 32,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "axle",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "left",
+      "contacts": [
+        "asphalt",
+        "water"
+      ],
+      "counts": {
+        "water": 8
+      },
+      "wheels": [
+        0,
+        8
+      ],
+      "alive": 8,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "right",
+      "contacts": [
+        "water",
+        "asphalt"
+      ],
+      "counts": {
+        "water": 8
+      },
+      "wheels": [
+        8,
+        0
+      ],
+      "alive": 8,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "after",
+      "contacts": [
+        "asphalt",
+        "asphalt"
+      ],
+      "counts": {},
+      "wheels": [
+        0,
+        0
+      ],
+      "alive": 0,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "water",
+      "to": "asphalt",
+      "label": "drive",
+      "contacts": [
+        "water",
+        "water"
+      ],
+      "counts": {
+        "water": 28
+      },
+      "wheels": [
+        14,
+        14
+      ],
+      "alive": 4,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "before",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "axle",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "left",
+      "contacts": [
+        "sand",
+        "dirt"
+      ],
+      "counts": {
+        "sand": 4,
+        "dirt": 8
+      },
+      "wheels": [
+        4,
+        8
+      ],
+      "alive": 12,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "right",
+      "contacts": [
+        "dirt",
+        "sand"
+      ],
+      "counts": {
+        "dirt": 8,
+        "sand": 4
+      },
+      "wheels": [
+        8,
+        4
+      ],
+      "alive": 12,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "after",
+      "contacts": [
+        "sand",
+        "sand"
+      ],
+      "counts": {
+        "sand": 8
+      },
+      "wheels": [
+        4,
+        4
+      ],
+      "alive": 8,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "sand",
+      "label": "drive",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16,
+        "sand": 14
+      },
+      "wheels": [
+        15,
+        15
+      ],
+      "alive": 26,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "before",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "axle",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "left",
+      "contacts": [
+        "gravel",
+        "dirt"
+      ],
+      "counts": {
+        "gravel": 8,
+        "dirt": 8
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "right",
+      "contacts": [
+        "dirt",
+        "gravel"
+      ],
+      "counts": {
+        "dirt": 8,
+        "gravel": 8
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "after",
+      "contacts": [
+        "gravel",
+        "gravel"
+      ],
+      "counts": {
+        "gravel": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "dirt",
+      "to": "gravel",
+      "label": "drive",
+      "contacts": [
+        "dirt",
+        "dirt"
+      ],
+      "counts": {
+        "dirt": 16,
+        "gravel": 28
+      },
+      "wheels": [
+        22,
+        22
+      ],
+      "alive": 40,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "before",
+      "contacts": [
+        "gravel",
+        "gravel"
+      ],
+      "counts": {
+        "gravel": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "axle",
+      "contacts": [
+        "gravel",
+        "gravel"
+      ],
+      "counts": {
+        "gravel": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 16,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "left",
+      "contacts": [
+        "asphalt",
+        "gravel"
+      ],
+      "counts": {
+        "gravel": 8
+      },
+      "wheels": [
+        0,
+        8
+      ],
+      "alive": 8,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "right",
+      "contacts": [
+        "gravel",
+        "asphalt"
+      ],
+      "counts": {
+        "gravel": 8
+      },
+      "wheels": [
+        8,
+        0
+      ],
+      "alive": 8,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "after",
+      "contacts": [
+        "asphalt",
+        "asphalt"
+      ],
+      "counts": {},
+      "wheels": [
+        0,
+        0
+      ],
+      "alive": 0,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    },
+    {
+      "from": "gravel",
+      "to": "asphalt",
+      "label": "drive",
+      "contacts": [
+        "gravel",
+        "gravel"
+      ],
+      "counts": {
+        "gravel": 16
+      },
+      "wheels": [
+        8,
+        8
+      ],
+      "alive": 12,
+      "residual": 0,
+      "wrong": 0,
+      "sample": [],
+      "valid": true
+    }
+  ],
+  "evidence": "Chromium. Fixed 330 speed, sampled game drawCar and animateEffects at 60Hz, plus advancing real physics. Compared each new particle with the rendered Three.js road triangles directly below its spawn.",
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-BW9ula4d.js",
+  "hash": "f035856b5c45c29f8ae345c0b04591b80cb4d1c45d0f23270c1c8c62b04e552d",
+  "wrong": 0,
+  "emitted": 632,
+  "passed": true
+}

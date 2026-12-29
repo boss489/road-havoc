@@ -419,3 +419,95 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - `production-before/`와 `production/`은 실제 구·신 dist, `after/saves.json`은 격리된 IndexedDB 시나리오, `after/prompts.json`은 목표 문구·가림, `after/fallback.json`은 요청 실패/지연과 복구 비교다. `regression/`에는 각 단계의 학습·목표·회피/피격·보상·모바일 조작·친구 대전·3랩·프로덕션 검증을 별도 저장했다. 이전 작업의 sunset-bay 증빙은 덮어쓰지 않았다.
 - 구현 파일은 `src/main.ts`, `src/models.ts`, `src/sunset.ts`, `src/style.css`. 검사는 `tests/sunset.test.ts`, 신규 `tests/start-feedback.mjs`. 저장 형식·해금 조건·보상 계산과 사용자 저장소는 바꾸지 않았다.
 - 브라우저는 Playwright Chromium, 네트워크는 로컬 빌드 경로 매핑, 실제 조작은 키보드와 CDP 터치다. 목표·보상 분기는 일부 개발용 위치/시간 설정을 사용했다. 실물 기기, 실제 인터넷 친구 대전, 공개 사이트와 서비스 워커 갱신은 미검증이다. 사용자가 본 유도선과 개인 기기에서의 흐림 원인은 특정되지 않았다. HEAD와 미추적 문서를 보존했다. 커밋·푸시·PR·배포는 하지 않았다.
+
+## 니트로 화면 버튼 ON/OFF 전환
+
+### 1. 변경 전 점검
+- 기준 HEAD `2415cb0`. 미추적 `ROAD-HAVOC-WEB.md` SHA-256 `c94b7ad8f7d98096d50c142fee6daed077efe1d4b0ffca54197a3edee9b8ef71`. Mac arm64, CLI 0.180.0, Node 24.21.0.
+- 기존 입력은 손가락을 누르는 동안 니트로를 쓰고 설정에 따라 두 번째 탭을 아이템으로 처리한다. 한 렌더 프레임에 물리 계산을 최대 12회 수행하며 VOLT는 소진 다음 계산에서 충전될 수 있다. 프레임 단위 잔량 검사만으로는 소진을 놓칠 수 있다.
+- 사용자 저장소와 분리한 Playwright Chromium에서 로컬 파일을 `/road-havoc/` 아래에 제공해 검증한다. 이번 증빙은 `artifacts/improvements/nitro-toggle/`에만 기록한다.
+
+### 2. 브라우저 기준 동작
+- `node tests/nitro-review.mjs before`에서 Chromium 161.0.8219.4, 모바일 844×390, DPR 2, 계측 번들 `index-Decw79cg.js`로 실행했다. 실제 터치로 누르는 동안 잔량이 65에서 감소했고 손을 떼면 입력과 부스트가 모두 꺼졌다. 실드 지급 후 연속 두 번 탭하면 실드가 소모됐다.
+- `before/report.json`에 신뢰된 포인터 이벤트 시각, 물리 상태와 잔량을 기록했다. 화면은 `before/down.jpg`, `release.jpg`, `double.jpg`에 보관했다.
+
+### 3. 입력 및 HUD 구현
+- 화면 니트로는 전용 포인터를 처음 누를 때 한 번 전환한다. 손을 떼도 유지하고 중복 포인터와 이동 이벤트는 재전환하지 않는다. 조향 중 버튼 사이로 미는 기존 순간 조작, Shift 홀드와 드리프트 두 번 탭 제동은 유지했다.
+- 니트로 소진은 물리 단계에서 기억하고 버튼·Shift 입력을 해제할 때까지 재충전으로 다시 추진하지 않는다. 친구 대전은 소진 여부를 호환 가능한 선택 필드로 공유한다. 화면은 ON/OFF 및 가속·제동 등으로 켜 둔 상태에서 추진하지 못할 때의 대기를 구분한다.
+- 기존 itemButton 값이 없거나 false여도 로드 시 true로 정규화한다. 설정 체크박스와 이전 제스처 안내를 제거했다. 타임어택과 주행 학습은 아이템 버튼 및 E 입력을 끈다. 타입 검사를 통과했다.
+
+### 4. 1차 터치 검증과 발견 사항
+- 844×390에서 손을 뗀 뒤 추진하며 잔량 50.24 → 31.84, 다시 누른 뒤 26.86에서 정지했다. 탭 간격 209ms에서 실드 보존, 왼쪽 조향 중 ITEM 사용 1회, 터치 취소 및 Shift 해제를 확인했다.
+- 568×320에서 미니맵 하단과 ITEM 상단의 경계가 겹쳤다. 일반 HUD가 3프레임마다 갱신되어 부스트 중 잔량 표시도 최대 몇 단위 늦었다. 두 항목을 보완하고 추가로 중단·충전·재시작을 재검증한다.
+
+### 5. UI 간격과 중단 상태 보완
+- 가로 480px 높이 이하 아이템 경기에서 미니맵을 일시정지 옆으로 옮겼다. 320×568, 390×844, 568×320, 667×375, 844×390에서 조작부·미니맵·계기판·안내 충돌이 없었다. HUD 숫자와 속도선은 매 렌더마다 동기화한다.
+- 첫 수명 주기 검사에서 일시정지·창 포커스 이탈 직후 멈춘 입력과 추진 효과가 true로 남았고 VOLT 재시작 첫 화면의 65가 실제 72와 달랐다. 입력을 비울 때 물리의 니트로 요청과 효과를 해제하고 부스터 패드·아이템·미니 부스트는 보존했다. 완주 후 자동 주행도 플레이어 니트로를 사용하지 않는다. 첫 잔량은 차종의 실제 값을 사용한다.
+- 구형 itemButton=false를 저장·새로고침한 격리 프로필에서 9,021 CR, VOLT, 엔진 3단계가 유지됐다. 타임어택과 주행 학습은 ITEM과 보유칸이 숨겨지고 E로도 실드가 소비되지 않았다. README 조작 설명도 변경했다.
+
+### 6. 재검증과 작은 화면 추가 진단
+- 계측 Chromium에서 50ms 터치와 70ms 간격으로 보낸 두 번의 탭이 신뢰된 pointerdown/up에서 true, true, false, false로 기록됐다. 실드는 남았고 ITEM을 조향과 함께 눌렀을 때 1회 사용했다. 중단·포커스 이탈·완주 직후 입력과 물리 추진·속도선·버튼은 모두 OFF였다. VOLT의 잔량이 1.20에서 2.34까지 회복해도 다시 켜지지 않았다.
+- 12종 화면 전환 검사 중 360×800에서 조향 영역이 화면 밖으로 나오는 현상을 재현했다. 오른쪽 영역 자체는 126×800이고, 공용 버튼 누름 효과가 세로로 0.734px 밀었다. 양쪽 전체 높이 조향 영역만 누름 효과의 위치 이동에서 제외했다. 드리프트 두 번 탭 검사는 브라우저 처리 지연에 관계없이 기존 시간 조건으로 CDP 터치를 보낸다.
+- 단위·회귀 검사 64/64, 타입 검사, 프로덕션 빌드 통과. 새 번들 `index-D-l__obZ.js`, `index-Bbg0WCOJ.css`, 오프라인 목록 24개.
+
+### 7. 프로덕션과 회귀 검증
+- `node tests/nitro-review.mjs production`은 로컬 dist를 Playwright 요청 경로 `/road-havoc/`에 연결했다. 개발용 __havoc가 없는 상태로 실제 응답과 디스크의 `assets/index-D-l__obZ.js`가 일치했다. SHA-256 `c33fc246e02b04d8b9d4ed169d85c753797ec35302e6ec91f23fd0ac8ad46cca`, 캐시 `road-havoc-2fdc65c93dcf`. 시작 65, 첫 탭 해제 후 44 → 21, 다시 눌러 14 → 14. 실제 포인터 취소, Shift, 70ms 간격 두 탭과 다섯 화면의 버튼 위치를 확인했다.
+- `tests/mobile-controls.mjs`를 동일한 dist에 연결해 조향 3종 × 화면 12종 × 크기 3종 × 높이 2종 총 216개, 가장자리 터치 72회가 통과했다. 네 손가락 동시 가속·조향·드리프트·니트로와 일부 해제, 브레이크, 회전·재개도 확인했다. `controls/report.json` 참조.
+- `tests/sunset-review.mjs`의 friends, mobile, production 통과. 격리한 탭 두 개에서 게스트의 조향·니트로 ON/OFF·실드 사용을 호스트에서 확인하고 결과까지 진행했다. ICE 연결이 성립하지 않아 기존 테스트의 로컬 BroadcastChannel 대체 통신을 사용했다. 모바일·태블릿 조향 중 아이템 1회, 데스크톱 Shift+D, WebGL, 오디오와 캐시 대상 파일 24개도 확인했다.
+- `tests/painted-nitro.mjs`의 배경 검사가 현재 그룹 안의 오브젝트를 찾도록 검색 범위만 고쳤다. 최소 16개 조건에 30개를 확인했고 데스크톱·모바일 불꽃, 먼지, 속도선, 카메라, 니트로 아이템과 제동 시 효과 해제를 검증했다.
+- 로컬 서버 포트 대신 브라우저 요청 가로채기로 저장소의 빌드 파일을 제공했다. 기존 브라우저 검사는 실행 시 출력 폴더·로컬 경로·Chromium 실행 옵션을 조정했다. 프로덕션은 서비스 워커를 차단한 새 컨텍스트로 확인했다. 실제 스마트폰, 외부망 WebRTC 실대전, 배포 서버·서비스 워커 설치 및 오프라인 전환은 미검증이다.
+- 구형 설정 true/false/누락 검사를 포함한 최종 `npm test` 65/65, `tsc --noEmit`, `npm run build` 통과. 기존 시뮬레이션은 결과 경로를 이번 폴더로 바꿔 실행했고 고정 시드 10경기에서 100대 모두 3바퀴를 완주했다.
+
+### 8. 최종 확인
+- 최종 계측 번들 `index-BuFxZ_4F.js`에서 제동 중 ON 대기와 잔량 37.78 유지까지 검사했다. 첫 탭 해제 후 물리 잔량 46.22 → 25.13, OFF 후 20.15 → 20.15. VOLT 소진 후 1.15 → 2.08로 회복하는 동안 OFF였다. 소진은 낮은 초기 잔량, 아이템은 실드 지급, 완주는 마지막 게이트 설정을 사용했고 실제 입력·물리·결과 화면을 검사했다.
+- `artifacts/improvements/nitro-toggle/`에 전후·프로덕션·조작부·효과·회귀 캡처 38장과 JSON 9개를 남겼다. 브라우저 보고서 8개 모두 통과, 페이지 오류 0건. 테스트 스크립트 문법 및 `git diff --check` 통과.
+- HEAD `2415cb0`, 미추적 `ROAD-HAVOC-WEB.md` 원본 해시와 사용자 저장소를 유지했다. 커밋·푸시·PR·배포는 하지 않았다.
+
+## 코스·노면·고도 개편
+
+### 1. 기준점과 공식 개발 자료
+- HEAD 2415cb0, Mac arm64, CLI 0.180.0, gpt-6.3-astra ultra. 기존 미커밋 src와 diff, 사용자 문서와 니트로 테스트·증빙의 해시를 test-results/terrain-base에 별도로 보관했다. 기존 증빙과 구별해 artifacts/improvements/terrain 아래에 기록한다.
+- [Rush Rally Origins](https://www.brownmonster.co.uk/rushrallyorigins/index.html)와 [Brownmonster의 타이어 개발기](https://brownmonster.co.uk/blog/2024/005_tyre_models/index.html)에서 탑다운 조작에 맞춘 노면별 횡미끄러짐과 반응을 참고했다. [Pixelbite 환경 개발기](https://www.pixelbite.se/environments/)의 높이·경로·재질·소리 연결과 [Trackmania](https://www.trackmania.com/?lang=en&rub=home)의 노면 전환과 점프·급회전 배치를 참고했다. 맵, 수치, 텍스처, 효과음은 프로젝트 자체 자료와 새 설계로 구성한다.
+
+### 2. 변경 전 10개 코스 비교
+- Playwright Chromium에서 빠른 경기 타임어택으로 10개 지역을 열어 실제 HUD 미니맵과 주행 화면을 캡처했다. Neon은 D·Shift 입력과 VIPER 좌표 (1700,3150), 북향, 속도 400의 고정 비교 화면도 보관했다. before/metrics.json은 600점 등거리 분석이며 peakCurvature는 곡률 × 1000이다.
+- Neon 길이 12163, 누적 절대 회전 360°, 최대 곡률 0.001316, 높이차 8, 접지 0.945~0.98이다. Dust도 363°에 그쳤다. 타 지역은 이미 좌우 굴곡이 있지만 고저차 7~16.5가 일곱 국소 요철에 집중돼 있고 같은 지역에서 재질 전환은 없다. Sunset의 학습·보스 경로와 기준 기록은 그대로 둔다.
+
+### 3. NEON DISTRICT 1차 구현과 재확인
+- 직접 그린 22개 제어점, 고가 시케인, 헤어핀, 마지막 장직선, 세 차례 젖은 노면 및 램프 지름길을 적용했다. 높이는 월드 좌표의 부드러운 경사로, 재질은 트랙 거리로 지정했다. 차량과 레일·포장·미니맵·AI가 함께 읽는다.
+- 실제 D·Shift 주행 및 좌표 (1700,3150)에서 카메라 평면 좌표와 방향이 일치하는 before/neon-same.jpg와 neon/neon-same.jpg를 확인했다. 고도에 따라 카메라 높이만 이동했다. 길이 16295, 회전 1025°, 고저차 150.4, 접지 0.80~1.00. 29번 시드 time/classic/combat/boss 모두 완주했지만 combat 한 대가 복귀 2회로 추가 진단한다.
+
+### 4. 나머지 지역과 AI 주행
+- 2~9번 지역에 각기 다른 제어점, 재질 순서, 오르막 길이·방향을 적용했다. 첫 시뮬레이션에서 Dust·Harbor·Champion의 일부 차량이 지름길 레일에 막혔다. 진입각에 비례해 감속하고 입구를 놓치면 본선을 따라가도록 했다. 막힌 AI는 짧게 후진 후 다시 조향한다. 램프는 방향·폭·끝 위치를 확인하고 속도에 따라 체공 거리를 제한한다.
+- 기본 차량 8종 × 10지역 단독 주행을 통과했다. 1차 다인 검사에서 Frostline과 Champion의 입구 정체를 확인해 이탈 기준과 후진을 보완했다. 재검사 tests/terrain-grid.mjs의 10개 지역 × 3개 시드 × 8대 모두 완주했다. 240대의 막힘 강제 복귀는 0회였다.
+
+### 5. 물리·화면·소리 연결과 화면 재검토
+- 공통 노면에서 횡접지, 조향 응답, 가속·제동, 구름 저항과 속도별 타이어 소리를 계산한다. 기존 Web Audio 잡음 버퍼를 필터링해 주행음만 추가했다. 바퀴 위치에서 입자와 자국을 만들고 저사양·휴대폰에서는 지면 입자에 72개 내외의 예산을 배정했다.
+- review/ 첫 주행에서 모래·눈 분진의 대비 부족, 헤어핀을 가리는 상자, 고가 아래 배경의 단조로움을 발견했다. 바퀴 흔적과 분진, 지형 윤곽·경사면과 카메라, 상자 위치를 보완했다. mobile/에서 오르막과 내리막, 흙·모래·자갈·얕은 물을 확인했다. 빙설 화면은 밝은 배경 때문에 추가 대비 조정이 필요하다.
+- Sunset 레이아웃은 1 유지, 나머지 9개는 3으로 변경했다. 기존 버전별 고스트 키를 유지하고 1·2세대 베스트가 함께 있는 경우 둘 다 보존한다. 친구 대전은 새 물리와 맵에 맞춰 로비 프로토콜을 5로 올려 구버전과 섞이지 않게 한다. 기존 검사 65개 통과.
+
+### 6. 주행 비교와 기록 분리 재검사
+- 같은 VIPER가 평지에서 속도 300으로 시작해 120 Hz로 36틱을 달렸다. 포장·흙·얕은 물 순으로 가속 후 속도 353.1 / 343.8 / 330.0, 타력 290.2 / 284.6 / 275.2, 제동 181.5 / 186.8 / 186.1, 조향 회전량 0.142 / 0.125 / 0.113 rad를 측정했다. 속도는 게임 내부 단위다. 눈길은 밝은 바탕에서 자국과 HUD가 더 잘 보이게 조정했다.
+- Chromium에서 지역별 8대씩 80대가 3랩을 마쳤다. 테스트용 이전 저장의 8591 CR, 엔진 4단계, 구기록과 고스트 3개를 유지하고 Neon v3 고스트를 따로 기록한 뒤 다시 읽었다.
+- 새 코스 지름길의 고정 감속 배율을 제거해 표시된 재질과 경사로 속도를 결정하도록 수정했다. 최종 10지역 × 3시드 × 8대 총 240대 완주, 막힘 강제 복귀 0회. 타입 검사와 단위·회귀 테스트 71/71 통과.
+
+### 7. 최종 번들과 브라우저 입력
+- 최종 빌드 /road-havoc/assets/index-DJuOAll8.js의 응답과 dist 파일의 바이트가 일치했다. SHA-256 62ab870c5b861d1693de88e760854ad0a143a077b565318240d1d0383e8980df. WebGL 및 Web Audio 실행, D·Shift와 휴대폰 가로 844×390 니트로 ON → 좌측 조향 → OFF 입력을 확인했다. 오프라인 목록 24개와 리소스 존재 여부를 확인했다. Playwright 로컬 응답을 사용했으며 서비스 워커는 차단했다.
+- Sunset 학습·일시정지·보스 예고와 회피·피격 검사를 통과했다. Neon 친구 대전은 탭 2개에서 게스트 조향·니트로 ON/OFF·실드·결과 전달을 확인했다. 신호 교환은 테스트 환경이며 ICE가 연결되지 않아 로컬 BroadcastChannel로 데이터 경로를 대체했다. 실제 인터넷 대전은 미검증이다.
+
+### 8. 실시간 완주, 호환성 및 증빙 최종 확인
+- Chromium 161에서 빠른 경기 → Neon → TIME ATTACK을 새로 시작했다. tests/terrain-review.mjs keys는 매 프레임 위치와 도로를 읽고 Playwright 키보드로 A·D·S·Shift를 눌렀다. 게임 내부 자동 주행·순간이동·시간 가속 없이 656개 신뢰 입력, 게이트 0 → 49, 42.025 / 40.167 / 39.167초, 결과 화면 02:01.36, 충돌·강제 복귀 0회. 사람의 수동 플레이와 구분한다. 나머지 지역은 구간별 위치 지정과 브라우저 내 가속 자동 주행으로 확인했다.
+- 최종 10개 코스의 3랩 80대 브라우저 완주와 별도로 기존 SUNSET BAY 시뮬레이션 10시드 100대도 전원 완주했다. 최종 Neon의 구간별 경사와 차체 피치는 상승 +0.164 / +0.148 rad, 하강 −0.162 / −0.174 rad다. 모바일 6개 지역의 대표 캡처에서 동시 입자 최대 54개, 드로 콜 최대 64회, 삼각형 최대 43362개였다. 실기기 프레임 속도는 측정하지 않았다.
+- 니트로 개발·프로덕션 회귀를 별도 폴더에서 통과했다. 390×844, 320×568, 568×320, 667×375, 844×390에 조작부 겹침 0건. 투어 구형 저장·보스 보상 중복·차량 구입 및 튜닝 검사 통과. 테스트용 v4 참가 요청이 v5 호스트에서 거부되고 인원이 그대로인 것을 확인했다. Iron Harbor의 실제 Web Audio 주행음 게인은 포장 0, 물 0.160, 젖은 도로 0.051이었다. compat-audio.json에 기록했다. 청취 평가는 하지 않았다.
+- [전후 비교와 주행 캡처](artifacts/improvements/terrain/index.html)를 390 / 844 / 1280 폭에서 열어 이미지 45개와 링크, 가로 넘침을 확인했다. 같은 좌표의 최종 화면은 경사를 따라 카메라가 기울며, 1차 Neon 비교는 이전 카메라 각도를 유지한다. 폴더 전체에는 중간 비교·회귀 포함 캡처 204장과 통과한 브라우저 보고서 16개가 있다. 스크립트 구문, git diff --check, 기존 증빙과 테스트·미추적 사용자 문서의 SHA-256 49개를 확인했다.
+- 재검사 명령은 npm test, npm run build, node --experimental-strip-types tests/terrain-grid.mjs, node --experimental-strip-types tests/terrain-review.mjs 뒤에 after / mobile / keys / laps / saves / production 중 하나를 지정한다. before는 변경 전 증빙이므로 덮어쓰지 않는다.
+- HEAD 2415cb0 유지. 사용자 실저장에 접근하지 않고 격리된 프로필로 검증했다. 실물 휴대폰·인터넷 실대전·공개 서버·오프라인 서비스 워커 동작은 미검증이다. 커밋·푸시·PR·배포는 하지 않았다.
+
+### 9. 추가 호환성 확인 · 2026-12-29
+
+- **양방향 참가 차단**　git archive로 HEAD 2415cb0의 실제 소스를 저장소 안 test-results/terrain-check/v4에 분리해 빌드했다. v4(index-Decw79cg.js)와 기존 코스 v5(index-o0NUYHsa.js)의 Chromium 탭에서 NEON 방을 열고 같은 버전 2명이 준비한 뒤 다른 버전 1명이 참가했다. 양방향 모두 게임이 보낸 hello에 버전 오류로 응답했다. 거절된 쪽에서 연결 오류를 확인했고 기존 2명·준비 상태·코스·경기 번호 0·로비 상태·경기 미생성·잔액과 경기 수가 유지됐다. 신호 교환은 메모리에서 처리했고 ICE 연결이 성립하지 않아 데이터는 로컬 BroadcastChannel로 전달했다. 인터넷 WebRTC는 미검증이다. [양방향 보고서](artifacts/improvements/terrain/compat/versions.json)
+- **기존 투어·저장 증빙 재검토**　기존 [투어](artifacts/improvements/terrain/regression/tour/report.json)와 tests/sunset-review.mjs의 tour 검사에서 JACK IRON 첫 승, BULLDOG 1대·장갑·범퍼·기보유 터보 3단계, 첫 승 1500 CR 1회, 재승 시 일반 보상만 지급, 재로드 후 잔액 및 NEON 해금·BULLDOG 시승 진입을 확인했다. [저장](artifacts/improvements/terrain/saves/report.json)에서 8591 CR·엔진 4단계·Sunset 기록 37, 이전 Neon 기록 42/31, ghost·ghost-1·ghost-1-v2와 새 ghost-1-v3 공존 및 재로딩을 확인했다. 동일한 투어·저장 시나리오는 반복하지 않았다.
+- **경계 문제 재현 및 국소 수정**　Iron Harbor의 포장→물→젖은 포장과 물→포장, Dust Run의 흙→모래, 흙→자갈, 지름길 입구 자갈→포장을 조사했다. VIPER 속도 330의 고정 자세 5종과 120 Hz 물리 진행을 조합해 좌우 뒷바퀴에서 새로 생성한 입자를 실제 렌더링된 도로 삼각형과 대조했다. 차 중심 기준으로 양쪽에 같은 재질을 내보내 36건 중 22건이 실패했고 984개 중 284개가 다른 재질 위에서 발생했다. src/scene.ts에서 각 방출점에 해당하는 도로 단면과 위에 그려지는 지름길 포장을 확인하도록 수정했다. 차체 물리·기록·코스·니트로는 그대로다.
+- **재검증**　Chromium 데스크톱 1120×700 및 모바일 에뮬레이션 844×390 각각 36/36 통과. 새 입자 1034개와 632개 모두 재질 일치. 각 환경에서 양쪽이 마른 포장인 대조군 4건의 신규 노면 입자 0개, 방출 중단 61프레임 뒤 잔존 0개. [수정 전](artifacts/improvements/terrain/compat/before/report.json) · [수정 후](artifacts/improvements/terrain/compat/after/report.json) · [모바일](artifacts/improvements/terrain/compat/mobile/report.json). 실물 휴대폰 미검증.
+- **최종 결과**　tsc --noEmit, npm run build, npm test 71/71, git diff --check 통과. Chromium에서 로컬 /road-havoc/assets/index-C6Pws0Vc.js 응답과 dist 파일 일치, 니트로 ON·좌회전·OFF 확인. 이전 빌드 증빙은 보존했다. [새 빌드](artifacts/improvements/terrain/compat/production/report.json) · [검증 요약](artifacts/improvements/terrain/compat/summary.json). 검사 스크립트와 실행 로그는 test-results/terrain-check/에 있다.
+- [비교 페이지](artifacts/improvements/terrain/index.html)의 이미지 45개와 링크 109개, 지역별 주행 전후 JPG 20개 및 미니맵 PNG 20개를 확인했다. [10개 지역 전후 미니맵 한 장](artifacts/improvements/terrain/compat/maps.png) · [파일 목록](artifacts/improvements/terrain/compat/gallery.json). 기존 코스 자료 234개와 사용자 문서·니트로 자료 49개 해시 유지. 작업 전후 git status 목록 동일. 커밋·푸시·PR·배포 없음.

@@ -3,13 +3,14 @@ import { Race, type Racer, type RaceEvent, type Projectile, type Hazard } from '
 import { validRegion } from './circuits.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
-export const NET_VERSION=4;
+// Version 5 requires the same v3 regional geometry and material profiles.
+export const NET_VERSION=5;
 export interface Member {peer:string;car:string;ready:boolean}
 export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted','groundHeight','suspension','suspensionVelocity','roadSlope'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];
 const projectileKeys=['id','x','y','px','py','heading','speed','owner','target','life','damage'] as const;
 const hazardKeys=['id','x','y','owner','life','arm','radius'] as const;
-type CarState={b:number[];r:number[];item:Item|null;laps:number[];drifting:boolean;boosting:boolean};
+type CarState={b:number[];r:number[];item:Item|null;laps:number[];drifting:boolean;boosting:boolean;nitroExhausted?:boolean};
 export interface Snapshot {type:'state';region:number;match:number;tick:number;time:number;countdown:number;over:boolean;humans:number[];cars:CarState[];projectiles:(number|string)[][];hazards:(number|string)[][];pickups:number[];events:RaceEvent[]}
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<1e8;
 const numbers=(v:unknown,n:number):v is number[]=>Array.isArray(v)&&v.length===n&&v.every(finite);
@@ -21,20 +22,20 @@ export function validInput(v:unknown):v is Input {
 export function networkRace(members:Member[],localPeer:string,seed:number,region=0){
   const race=new Race('viper',emptyUpgrades(),'classic',seed,8,region);race.networked=true;race.localId=members.findIndex(m=>m.peer===localPeer);if(race.localId<0)throw Error('방 참가 정보를 확인하지 못했습니다.');
   race.humanIds=new Set(members.map((_,i)=>i));race.paused=true;
-  members.forEach((m,i)=>{const r=race.racers[i],b=r.body;r.body=createBody(CARS.find(c=>c.id===m.car)!,emptyUpgrades(),b.x,b.y,b.heading);r.name=`DRIVER ${i+1}`;});
+  members.forEach((m,i)=>{const r=race.racers[i],b=r.body;r.body=createBody(CARS.find(c=>c.id===m.car)!,emptyUpgrades(),b.x,b.y,b.heading);r.body.groundHeight=b.groundHeight;r.name=`DRIVER ${i+1}`;});
   return race;
 }
 const round=(v:number)=>Math.round(v*1000)/1000;
 export function snapshot(race:Race,match:number,events:RaceEvent[]):Snapshot {
   return {type:'state',region:race.track.region,match,tick:race.tick,time:race.time,countdown:race.countdown,over:race.matchOver,humans:[...race.humanIds],
-    cars:race.racers.map(r=>({b:bodyKeys.map(k=>round(r.body[k])),r:racerKeys.map(k=>round(r[k])),item:r.item,laps:r.laps.slice(0,3),drifting:r.body.drifting,boosting:r.body.boosting})),
+    cars:race.racers.map(r=>({b:bodyKeys.map(k=>round(r.body[k])),r:racerKeys.map(k=>round(r[k])),item:r.item,laps:r.laps.slice(0,3),drifting:r.body.drifting,boosting:r.body.boosting,nitroExhausted:r.body.nitroExhausted})),
     projectiles:race.projectiles.slice(0,100).map(p=>[...projectileKeys.map(k=>round(p[k])),p.type]),hazards:race.hazards.slice(0,100).map(h=>[...hazardKeys.map(k=>round(h[k])),h.type]),pickups:race.pickups.map(p=>p.cooldown),events:events.slice(-96)};
 }
 export function validSnapshot(v:unknown):v is Snapshot {
   if(!v||typeof v!=='object')return false;const s=v as Snapshot;
   if(s.type!=='state'||!validRegion(s.region)||!Number.isSafeInteger(s.match)||!Number.isSafeInteger(s.tick)||s.tick<0||!finite(s.time)||s.time<0||!finite(s.countdown)||typeof s.over!=='boolean'||!Array.isArray(s.cars)||s.cars.length!==8)return false;
   if(!Array.isArray(s.humans)||s.humans.length<1||s.humans.length>4||new Set(s.humans).size!==s.humans.length||!s.humans.every(n=>Number.isInteger(n)&&n>=0&&n<4))return false;
-  if(!s.cars.every(c=>c&&numbers(c.b,bodyKeys.length)&&numbers(c.r,racerKeys.length)&&(c.item===null||ITEMS.includes(c.item))&&Array.isArray(c.laps)&&c.laps.length<=3&&c.laps.every(n=>finite(n)&&n>=0)&&typeof c.drifting==='boolean'&&typeof c.boosting==='boolean'))return false;
+  if(!s.cars.every(c=>c&&numbers(c.b,bodyKeys.length)&&numbers(c.r,racerKeys.length)&&(c.item===null||ITEMS.includes(c.item))&&Array.isArray(c.laps)&&c.laps.length<=3&&c.laps.every(n=>finite(n)&&n>=0)&&typeof c.drifting==='boolean'&&typeof c.boosting==='boolean'&&(c.nitroExhausted===undefined||typeof c.nitroExhausted==='boolean')))return false;
   const entities=(v:unknown,keys:readonly string[],types:string[])=>Array.isArray(v)&&v.length<=100&&v.every(a=>Array.isArray(a)&&a.length===keys.length+1&&a.slice(0,-1).every(finite)&&types.includes(a.at(-1)));
   if(!entities(s.projectiles,projectileKeys,['bullet','missile'])||!entities(s.hazards,hazardKeys,['mine','oil','crate','airstrike'])||!numbers(s.pickups,15))return false;
   if(!s.projectiles.every(p=>Number.isInteger(p[7])&&Number(p[7])>=0&&Number(p[7])<8&&Number.isInteger(p[8])&&Number(p[8])>=-1&&Number(p[8])<8)||!s.hazards.every(h=>Number.isInteger(h[3])&&Number(h[3])>=-1&&Number(h[3])<8))return false;
@@ -43,7 +44,7 @@ export function validSnapshot(v:unknown):v is Snapshot {
 export function applySnapshot(race:Race,s:Snapshot){
   if(s.region!==race.track.region)return;
   race.tick=s.tick;race.time=s.time;race.countdown=s.countdown;race.matchOver=s.over;race.humanIds=new Set(s.humans);
-  s.cars.forEach((c,i)=>{const r=race.racers[i],b=r.body;bodyKeys.forEach((k,j)=>b[k]=c.b[j]);b.px=b.x;b.py=b.y;b.previousHeading=b.heading;b.drifting=c.drifting;b.boosting=c.boosting;racerKeys.forEach((k,j)=>r[k]=c.r[j]);r.item=c.item;r.laps=c.laps;});
+  s.cars.forEach((c,i)=>{const r=race.racers[i],b=r.body;bodyKeys.forEach((k,j)=>b[k]=c.b[j]);b.px=b.x;b.py=b.y;b.previousHeading=b.heading;b.drifting=c.drifting;b.boosting=c.boosting;b.nitroExhausted=c.nitroExhausted??false;racerKeys.forEach((k,j)=>r[k]=c.r[j]);r.item=c.item;r.laps=c.laps;});
   race.projectiles=s.projectiles.map(a=>Object.fromEntries([...projectileKeys.map((k,i)=>[k,a[i]]),['type',a.at(-1)]]) as unknown as Projectile);
   race.hazards=s.hazards.map(a=>Object.fromEntries([...hazardKeys.map((k,i)=>[k,a[i]]),['type',a.at(-1)]]) as unknown as Hazard);
   s.pickups.forEach((v,i)=>race.pickups[i].cooldown=v);race.events.push(...s.events);

@@ -1,0 +1,184 @@
+{
+  "phase": "production",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "states": {
+    "start": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 65
+    },
+    "release": {
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 44
+    },
+    "later": {
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 20
+    },
+    "stop": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 14
+    },
+    "settled": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 14
+    },
+    "rapid": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 1
+    },
+    "held": {
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 39
+    },
+    "cancel": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 32
+    },
+    "shift": {
+      "display": "NITRO\nON",
+      "pressed": "true",
+      "streaks": true,
+      "meter": 22
+    },
+    "shift-up": {
+      "display": "NITRO\nOFF",
+      "pressed": "false",
+      "streaks": false,
+      "meter": 20
+    }
+  },
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-DJuOAll8.js",
+  "sha256": "62ab870c5b861d1693de88e760854ad0a143a077b565318240d1d0383e8980df",
+  "layouts": [
+    {
+      "width": 390,
+      "height": 844,
+      "conflicts": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "conflicts": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "conflicts": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "conflicts": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "conflicts": []
+    }
+  ],
+  "inputs": [
+    [
+      "pointerdown",
+      "boost",
+      true,
+      7097,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      7313,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      9595,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      9854,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      11149,
+      "true"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      11199,
+      "true"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      11269,
+      "false"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      11319,
+      "false"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      17239,
+      "true"
+    ],
+    [
+      "pointercancel",
+      "boost",
+      true,
+      18603,
+      "false"
+    ],
+    [
+      "keydown",
+      "ShiftLeft",
+      true,
+      19049,
+      "false"
+    ],
+    [
+      "keyup",
+      "ShiftLeft",
+      true,
+      19589,
+      "true"
+    ]
+  ],
+  "passed": true
+}

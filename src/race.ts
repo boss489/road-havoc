@@ -1,3 +1,4 @@
+import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
@@ -25,6 +26,7 @@ export class Race {
       let spec=i===0?tuned(CARS.find(c=>c.id===carId)??CARS[0],upgrades):CARS[(i+Math.floor(this.random()*6))%CARS.length];
       if(mode==='boss'&&i===1){const boss=CIRCUITS[this.track.region].boss,base=CARS.find(c=>c.id===boss.car)!;spec={...base,id:this.track.region===0?'bison':base.id,name:boss.name,hp:Math.max(base.hp,220)+this.track.region*5,mass:Math.max(base.mass,1800),acceleration:Math.max(base.acceleration,240),color:boss.color};}
       const b=createBody(spec,i===0?upgrades:emptyUpgrades(),p.x-Math.sin(p.heading)*lane,p.y+Math.cos(p.heading)*lane,p.heading);
+      b.groundHeight=this.track.heightAt(b.x,b.y);
       this.racers.push({id:i,name:i===0?'YOU':mode==='boss'?CIRCUITS[this.track.region].boss.name:AI_NAMES[i-1],body:b,input:neutralInput(),personality:PERSONALITIES[i%5],s:p.s,previousS:p.s,progress:s,gate:0,lap:1,lastLap:0,laps:[],finished:0,hint:-1,item:null,itemCooldown:2+i,destroyed:0,recovery:0,lane,shortcut:i%4===0,kills:0,respawns:0,hits:0,nearMisses:0,boosts:0,wasBoosting:false,topSpeed:0,airTime:0,slip:0,nearestDistance:0,recoveries:0,wrecks:0,errorTime:0});
     }
     for(const fraction of [.085,.235,.415,.60,.80,.94])for(const offset of [-65,65]){
@@ -32,7 +34,7 @@ export class Race {
     }
     for(const fraction of [.34,.87]){const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
     const jump=this.track.shortcut[14];this.pickups.push({x:jump.x,y:jump.y,s:jump.s,kind:'jump',cooldown:0});
-    for(let i=0;i<9;i++){const p=this.track.at(this.track.length*(.59+i*.006)),offset=(i%2?1:-1)*105;this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
+    for(let i=0;i<9;i++){const p=this.track.at(this.track.length*((this.track.region?.89:.59)+i*.006)),offset=(i%2?1:-1)*Math.min(105,p.width*.5-30);this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
   }
   get player(){return this.racers[this.localId];}
   static lesson(){
@@ -52,9 +54,10 @@ export class Race {
     let target=this.track.at(r.s+look),lane=r.lane*.4,targetSpeed=b.spec.speed*1.04;
     // Brake for each corner at its braking distance, using this car's grip and yaw limit.
     for(let d=0;d<=780;d+=65){
-      const curve=Math.max(.0001,Math.abs(this.track.at(r.s+d).curvature));
-      const turnSpeed=Math.min(Math.sqrt(570*b.spec.grip*CIRCUITS[this.track.region].grip/7.8/curve),(Math.sqrt(810000+6660/curve)-900)/2*.9);
-      targetSpeed=Math.min(targetSpeed,Math.sqrt(turnSpeed**2+2*310*Math.max(0,d-90)));
+      const next=this.track.at(r.s+d),tyre=surfaces[this.track.material(next.s)];
+      const curve=Math.max(.0001,Math.abs(next.curvature));
+      const turnSpeed=Math.min(Math.sqrt(570*b.spec.grip*tyre.grip/7.8/curve),(Math.sqrt(810000+6660*tyre.steer/curve)-900)/2*.9);
+      targetSpeed=Math.min(targetSpeed,Math.sqrt(turnSpeed**2+2*310*tyre.brake*Math.max(0,d-90)));
     }
     const threats=this.racers.filter(o=>o!==r&&o.destroyed<=0).map(o=>{
       const dx=o.body.x-b.x,dy=o.body.y-b.y;
@@ -74,12 +77,20 @@ export class Race {
       const dx=h.x-b.x,dy=h.y-b.y,ahead=dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side=-dx*Math.sin(p.heading)+dy*Math.cos(p.heading);
       if(ahead>0&&ahead<look+90&&Math.abs(side+offset-lane)<h.radius+32)lane=clamp(offset+side+(side>0?-1:1)*(h.radius+48),-p.width*.5+35,p.width*.5-35);
     }
-    if(r.shortcut&&r.s>this.track.shortcutStart-110&&r.s<this.track.shortcutEnd-100){
+    const cut=this.track.shortcutStart-r.s;
+    if(this.track.region&&r.shortcut&&cut>0&&cut<780){
+      const entry=Math.abs(angleDelta(this.track.at(this.track.shortcutStart).heading,this.track.shortcut[0].heading));
+      const speedLimit=entry>.8?185:260;
+      targetSpeed=Math.min(targetSpeed,Math.sqrt(speedLimit**2+2*265*Math.max(0,cut-145)));
+    }
+    if(r.shortcut&&cut<(this.track.region?look:110)&&r.s<this.track.shortcutEnd-100){
       const start=this.track.shortcut[0],end=this.track.shortcut[60],length=Math.hypot(end.x-start.x,end.y-start.y);
       const along=(b.x-start.x)*Math.cos(start.heading)+(b.y-start.y)*Math.sin(start.heading);
       target=this.track.shortcut[Math.floor(clamp((along+look)/length,0,1)*60)];lane=0;
-      targetSpeed=Math.min(targetSpeed,along<100?330:along>length-400?285:460);
+      targetSpeed=Math.min(targetSpeed,this.track.region?(along<180?210:along>length-480?195:365):(along<100?330:along>length-400?285:460));
       if(along+look>length)target=this.track.at(this.track.shortcutEnd+along+look-length);
+      // A driver pushed past the mouth must continue along the outer route.
+      if(this.track.region&&along>95&&Math.abs((b.x-start.x)*Math.sin(start.heading)-(b.y-start.y)*Math.cos(start.heading))>68)target=this.track.at(r.s+look);
     }
     const charge=this.sunset?.charge,attacking=charge?.attacker===r&&charge.phase!=='hit';
     const staging=this.mode==='boss'&&this.sunset&&r.id===1&&this.time<3&&!charge;
@@ -94,6 +105,10 @@ export class Race {
     const error=angleDelta(Math.atan2(ty-b.y,tx-b.x),b.heading),distance=Math.max(70,Math.hypot(tx-b.x,ty-b.y));
     const yaw=2*Math.max(speed,100)*Math.sin(error)/distance-b.driftAngle*.8;
     r.input.steer=b.z>1?clamp(angleDelta(target.heading,b.heading)*3,-1,1):clamp(yaw/(1.85/(1+speed/900)),-1,1);
+    if(this.track.region&&r.recovery>.75&&r.recovery<2.25){
+      // Back away from a rail before trying to steer through the blocked mouth again.
+      r.input.steer=-Math.sign(error)*.78;r.input.brake=true;r.input.throttle=-1;r.input.boost=false;return;
+    }
     if(Math.abs(error)>.8)targetSpeed=Math.min(targetSpeed,170);
     if(r.nearestDistance>p.width*.5-15)targetSpeed=Math.min(targetSpeed,240);
     r.input.throttle=clamp((targetSpeed-speed)/35+.35,0,1);
@@ -134,11 +149,19 @@ export class Race {
       const b=r.body;
       if(r.destroyed>0){r.destroyed-=dt;if(r.destroyed<=0){b.hp=b.maxHp;this.reset(r);}continue;}
       if(!this.humanIds.has(r.id)||r.id===this.localId&&this.playerAutopilot||r.finished){if(this.tick%4===0)this.ai(r);}
+      if(r.finished&&this.humanIds.has(r.id))r.input.boost=false;
       r.itemCooldown=Math.max(0,r.itemCooldown-dt);r.errorTime=Math.max(0,r.errorTime-dt);
-      const near=this.track.nearest(b.x,b.y,r.hint);r.hint=near.index;r.nearestDistance=near.distance;
-      const offroad=near.distance>near.width*.5, surface=offroad?.54:near.branch?.75:1;
+      let near=this.track.nearest(b.x,b.y,r.hint);
+      if(this.track.region&&near.branch&&near.distance>near.width/2){
+        // At a fork the main road can still be under the wheels beyond the narrower lane.
+        const main=this.track.nearest(b.x,b.y,near.index,false);
+        if(main.distance<=main.width/2)near=main;
+      }
+      r.hint=near.index;r.nearestDistance=near.distance;
+      const offroad=near.distance>near.width*.5;
+      const surface=offroad?.54:near.branch&&this.track.region===0?.75:1;
       const prevDrift=b.drifting,charge=b.driftCharge,prevZ=b.z;
-      stepBody(b,r.input,dt,surface,near.curvature,this.track);
+      stepBody(b,r.input,dt,surface,near.curvature,this.track,near.s);
       if(prevDrift&&!b.drifting&&charge>.4)this.emit('drift',r,charge,charge>2.4?'PERFECT DRIFT':charge>1.25?'GREAT DRIFT':'CLEAN DRIFT');
       if(prevZ>0&&b.z===0)this.emit('jump',r,1,'CLEAN LANDING');
       if(b.boosting&&!r.wasBoosting){r.boosts++;this.emit('boost',r);}r.wasBoosting=b.boosting;
@@ -153,7 +176,10 @@ export class Race {
           const rank=this.standings.indexOf(r),pool:Item[]=rank<2?['shield','repair','mine','oil','jammer','gun','armor']:rank>this.racers.length/2?['missile','multi','nitro','emp','airstrike','shock']:['gun','missile','shield','ram','oil','nitro'];
           r.item=pool[Math.floor(this.random()*pool.length)];r.itemCooldown=1;pickup.cooldown=5;this.emit('pickup',r,1,ITEM_LABELS[r.item]+' 획득',pickup.x,pickup.y,r.item);
         }else if(pickup.kind==='boost'&&b.boostTime<.1){b.boostTime=1.2;refillNitro(b,8);}
-        else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){b.vz=125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,CIRCUITS[this.track.region].sections[3]);}
+        else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){
+          const ramp=this.track.shortcut[14],dx=b.x-ramp.x,dy=b.y-ramp.y;
+          if(this.track.region&&(Math.abs(angleDelta(b.heading,ramp.heading))>.5||Math.abs(dx*Math.sin(ramp.heading)-dy*Math.cos(ramp.heading))>59||dx*Math.cos(ramp.heading)+dy*Math.sin(ramp.heading)<-12))continue;
+          b.vz=this.track.region?Math.min(125,270*230/b.forwardSpeed):125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,CIRCUITS[this.track.region].sections[3]);}
       }
       if(b.forwardSpeed<45&&!this.humanIds.has(r.id))r.recovery+=dt;else r.recovery=0;
       if(r.recovery>7){r.recoveries++;this.reset(r);}

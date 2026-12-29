@@ -1,0 +1,200 @@
+[
+  {
+    "name": "SUNSET BAY",
+    "length": 16019,
+    "turnDegrees": 1056,
+    "peakCurvature": 6.664,
+    "height": 10,
+    "grade": [
+      -0.086,
+      0.086
+    ],
+    "grip": [
+      0.955,
+      1
+    ],
+    "materials": [
+      "asphalt"
+    ]
+  },
+  {
+    "name": "NEON DISTRICT",
+    "length": 16295,
+    "turnDegrees": 1025,
+    "peakCurvature": 6.78,
+    "height": 150.4,
+    "grade": [
+      -0.162,
+      0.196
+    ],
+    "grip": [
+      0.8,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "wet"
+    ]
+  },
+  {
+    "name": "DUST RUN",
+    "length": 11552,
+    "turnDegrees": 574,
+    "peakCurvature": 4.02,
+    "height": 84,
+    "grade": [
+      -0.142,
+      0.217
+    ],
+    "grip": [
+      0.696,
+      1
+    ],
+    "materials": [
+      "dirt",
+      "sand",
+      "gravel",
+      "asphalt"
+    ]
+  },
+  {
+    "name": "IRON HARBOR",
+    "length": 13832,
+    "turnDegrees": 922,
+    "peakCurvature": 5.626,
+    "height": 58.009,
+    "grade": [
+      -0.123,
+      0.169
+    ],
+    "grip": [
+      0.687,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "water",
+      "wet"
+    ]
+  },
+  {
+    "name": "CLIFF EDGE",
+    "length": 17661,
+    "turnDegrees": 870,
+    "peakCurvature": 5.96,
+    "height": 365,
+    "grade": [
+      -0.24,
+      0.303
+    ],
+    "grip": [
+      0.759,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "gravel",
+      "dirt"
+    ]
+  },
+  {
+    "name": "FROSTLINE",
+    "length": 14040,
+    "turnDegrees": 685,
+    "peakCurvature": 4.988,
+    "height": 210,
+    "grade": [
+      -0.133,
+      0.134
+    ],
+    "grip": [
+      0.55,
+      1
+    ],
+    "materials": [
+      "snow",
+      "ice",
+      "asphalt"
+    ]
+  },
+  {
+    "name": "RAIN CITY",
+    "length": 16672,
+    "turnDegrees": 968,
+    "peakCurvature": 6.535,
+    "height": 111.707,
+    "grade": [
+      -0.114,
+      0.118
+    ],
+    "grip": [
+      0.73,
+      1
+    ],
+    "materials": [
+      "wet",
+      "water",
+      "asphalt"
+    ]
+  },
+  {
+    "name": "EMBER PASS",
+    "length": 18214,
+    "turnDegrees": 806,
+    "peakCurvature": 8.012,
+    "height": 283.5,
+    "grade": [
+      -0.228,
+      0.195
+    ],
+    "grip": [
+      0.704,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "ash",
+      "gravel"
+    ]
+  },
+  {
+    "name": "VELOCITY",
+    "length": 15604,
+    "turnDegrees": 735,
+    "peakCurvature": 5.917,
+    "height": 202.436,
+    "grade": [
+      -0.162,
+      0.163
+    ],
+    "grip": [
+      0.83,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "wet"
+    ]
+  },
+  {
+    "name": "CHAMPION CIRCUIT",
+    "length": 18376,
+    "turnDegrees": 1237,
+    "peakCurvature": 7.533,
+    "height": 163.87,
+    "grade": [
+      -0.118,
+      0.15
+    ],
+    "grip": [
+      0.719,
+      1
+    ],
+    "materials": [
+      "asphalt",
+      "gravel",
+      "wet",
+      "dirt"
+    ]
+  }
+]

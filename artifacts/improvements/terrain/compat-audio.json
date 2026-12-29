@@ -1,0 +1,35 @@
+{
+  "legacy": {
+    "closed": true,
+    "initial": 1,
+    "message": {
+      "type": "error",
+      "message": "게임 버전이나 방 참가 정보를 확인해 주세요."
+    },
+    "after": 1
+  },
+  "sound": [
+    {
+      "kind": "asphalt",
+      "gain": 0,
+      "hz": 527.724609375,
+      "speed": 451.85083245738934,
+      "context": "running"
+    },
+    {
+      "kind": "water",
+      "gain": 0.1596093773841858,
+      "hz": 5383.49609375,
+      "speed": 415.09030720466234,
+      "context": "running"
+    },
+    {
+      "kind": "wet",
+      "gain": 0.05110834911465645,
+      "hz": 3630.87646484375,
+      "speed": 443.3428110298649,
+      "context": "running"
+    }
+  ],
+  "passed": true
+}

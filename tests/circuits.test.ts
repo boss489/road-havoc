@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { CARS, STEP, emptyUpgrades, type Mode } from '../src/data.ts';
 import { CIRCUITS } from '../src/circuits.ts';
+import { elevation } from '../src/terrain.ts';
 import { Track } from '../src/track.ts';
 import { Race, type Result } from '../src/race.ts';
 import { barrierContact, createBody, neutralInput, stepBody } from '../src/physics.ts';
@@ -18,7 +19,7 @@ test('All ten courses have distinct closed layouts, finite surface heights and c
     assert(road.length>10000&&road.length<24000);assert(road.barriers.length>0);assert.equal(road.shortcut.length,61);
     const a=road.at(0),b=road.at(road.length);assert.equal(a.x,b.x);assert.equal(a.y,b.y);
     for(const p of [...road.samples,...road.shortcut]){assert(Number.isFinite(p.x+p.y+p.heading+p.curvature));assert(p.x>1000&&p.x<5800&&p.y>500&&p.y<5600);assert(road.heightAt(p.x,p.y)>=0);}
-    for(const p of road.patches){assert(road.heightAt(p.x,p.y)>0);assert.equal(road.heightAt(p.x+Math.cos(p.heading)*p.length*1.01,p.y+Math.sin(p.heading)*p.length*1.01),0);}
+    for(const p of road.patches){assert(road.heightAt(p.x,p.y)>0);const x=p.x+Math.cos(p.heading)*p.length*1.01,y=p.y+Math.sin(p.heading)*p.length*1.01;assert.equal(road.heightAt(x,y),elevation(region,x,y));}
     assert(CARS.some(c=>c.id===CIRCUITS[region].boss.car));
   }
   assert.equal(shapes.size,10);
@@ -121,7 +122,7 @@ test('Changed layouts archive old lap times while keeping tour progress and tuni
   old.tour[0]={best:39,events:[1,2,1],boss:true};old.tour[2]={best:31,events:[1,2,3],boss:true};
   const current=validateProfile(old);
   assert.equal(current.tour[0].best,39);assert.equal(current.tour[2].best,0);
-  assert.equal(current.tour[2].previousBest,31);assert.equal(current.tour[2].layoutVersion,2);
+  assert.equal(current.tour[2].previousBest,31);assert.equal(current.tour[2].layoutVersion,3);
   assert.deepEqual(current.tour[2].events,[1,2,3]);assert(current.tour[2].boss);
   assert.equal(current.credits,7000);assert.equal(current.upgrades.viper.engine,4);
   recordRace(current,2,result('time',1,45));assert.equal(current.tour[2].best,45);

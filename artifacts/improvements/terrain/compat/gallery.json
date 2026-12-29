@@ -1,0 +1,197 @@
+{
+  "images": 45,
+  "links": 109,
+  "pairs": [
+    {
+      "name": "SUNSET BAY",
+      "maps": [
+        {
+          "path": "before/map-0.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-0.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-0.jpg",
+        "after/road-0.jpg"
+      ]
+    },
+    {
+      "name": "NEON DISTRICT",
+      "maps": [
+        {
+          "path": "before/map-1.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-1.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-1.jpg",
+        "after/road-1.jpg"
+      ]
+    },
+    {
+      "name": "DUST RUN",
+      "maps": [
+        {
+          "path": "before/map-2.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-2.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-2.jpg",
+        "after/road-2.jpg"
+      ]
+    },
+    {
+      "name": "IRON HARBOR",
+      "maps": [
+        {
+          "path": "before/map-3.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-3.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-3.jpg",
+        "after/road-3.jpg"
+      ]
+    },
+    {
+      "name": "CLIFF EDGE",
+      "maps": [
+        {
+          "path": "before/map-4.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-4.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-4.jpg",
+        "after/road-4.jpg"
+      ]
+    },
+    {
+      "name": "FROSTLINE",
+      "maps": [
+        {
+          "path": "before/map-5.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-5.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-5.jpg",
+        "after/road-5.jpg"
+      ]
+    },
+    {
+      "name": "RAIN CITY",
+      "maps": [
+        {
+          "path": "before/map-6.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-6.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-6.jpg",
+        "after/road-6.jpg"
+      ]
+    },
+    {
+      "name": "EMBER PASS",
+      "maps": [
+        {
+          "path": "before/map-7.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-7.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-7.jpg",
+        "after/road-7.jpg"
+      ]
+    },
+    {
+      "name": "VELOCITY",
+      "maps": [
+        {
+          "path": "before/map-8.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-8.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-8.jpg",
+        "after/road-8.jpg"
+      ]
+    },
+    {
+      "name": "CHAMPION CIRCUIT",
+      "maps": [
+        {
+          "path": "before/map-9.png",
+          "w": 220,
+          "h": 220
+        },
+        {
+          "path": "after/map-9.png",
+          "w": 220,
+          "h": 220
+        }
+      ],
+      "road": [
+        "before/road-9.jpg",
+        "after/road-9.jpg"
+      ]
+    }
+  ],
+  "passed": true
+}

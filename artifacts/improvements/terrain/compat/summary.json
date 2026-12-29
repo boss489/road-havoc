@@ -1,0 +1,89 @@
+{
+  "head": "2415cb0009632229cd202278f9266d835913f2bc",
+  "scope": "Only src/scene.ts changed in game code. Other changes are reports and the work log.",
+  "mixedVersion": [
+    {
+      "host": 4,
+      "guest": 5,
+      "ready": 2,
+      "unchanged": true,
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "passed": true
+    },
+    {
+      "host": 5,
+      "guest": 4,
+      "ready": 2,
+      "unchanged": true,
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "passed": true
+    }
+  ],
+  "transport": "PeerJS local in-memory signaling, BroadcastChannel fallback. No internet WebRTC.",
+  "existingControl": "../regression/friends/report.json",
+  "reviewedWithoutReplay": {
+    "tour": "../regression/tour/report.json",
+    "checks": "tests/sunset-review.mjs tour() checks JACK IRON first/repeat rewards, single BULLDOG ownership, armor and bumper, previous turbo, saved balance and BULLDOG trial in region 1 after reload.",
+    "saves": "../saves/report.json",
+    "ghostKeys": [
+      "ghost",
+      "ghost-1",
+      "ghost-1-v2",
+      "ghost-1-v3"
+    ]
+  },
+  "boundary": {
+    "before": {
+      "passed": false,
+      "checks": 36,
+      "failed": 22,
+      "spawned": 984,
+      "wrongSurface": 284,
+      "singleWheelCases": 12,
+      "dryControls": 4,
+      "drySpawned": 48,
+      "maxResidual": 0,
+      "file": "before/report.json"
+    },
+    "after": {
+      "passed": true,
+      "checks": 36,
+      "failed": 0,
+      "spawned": 1034,
+      "wrongSurface": 0,
+      "singleWheelCases": 12,
+      "dryControls": 4,
+      "drySpawned": 0,
+      "maxResidual": 0,
+      "file": "after/report.json"
+    },
+    "mobile": {
+      "passed": true,
+      "checks": 36,
+      "failed": 0,
+      "spawned": 632,
+      "wrongSurface": 0,
+      "singleWheelCases": 12,
+      "dryControls": 4,
+      "drySpawned": 0,
+      "maxResidual": 0,
+      "file": "mobile/report.json"
+    }
+  },
+  "tests": {
+    "passed": 71,
+    "failed": 0,
+    "tsc": true,
+    "build": true,
+    "localProduction": "http://127.0.0.1:5198/road-havoc/assets/index-C6Pws0Vc.js",
+    "sha256": "9635a9b919f48db233cf456e6e6fc92735235a4571f1fe4e11b4e1d6a85c0545"
+  },
+  "gallery": {
+    "html": "../index.html",
+    "image": "maps.png",
+    "pairs": 10,
+    "checkedRoadImages": 20,
+    "decoded": 45,
+    "links": 109
+  }
+}
