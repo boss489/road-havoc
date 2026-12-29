@@ -1,0 +1,68 @@
+{
+  "phase": "mobile",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-x66aKv9J.js",
+    "assets/index-Dx_dLd7D.css",
+    "assets/three-xlZWUsrb.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/phantom.png",
+    "assets/cars/viper.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/environment.png",
+    "assets/environment-details.webp"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-x66aKv9J.js",
+  "mobile": [
+    {
+      "width": 844,
+      "height": 390,
+      "item": {
+        "x": 763,
+        "y": 227,
+        "width": 56,
+        "height": 56
+      },
+      "guide": {
+        "x": 345.6953125,
+        "y": 80,
+        "width": 169.4375,
+        "height": 25.390625
+      },
+      "state": [
+        1,
+        "repair"
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "item": {
+        "x": 1199,
+        "y": 631,
+        "width": 56,
+        "height": 56
+      },
+      "guide": {
+        "x": 429.046875,
+        "y": 161.890625,
+        "width": 0,
+        "height": 0
+      },
+      "state": [
+        1,
+        "repair"
+      ]
+    }
+  ],
+  "passed": true
+}

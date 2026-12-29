@@ -1,0 +1,73 @@
+{
+  "phase": "after",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-x66aKv9J.js",
+    "assets/index-Dx_dLd7D.css",
+    "assets/three-xlZWUsrb.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/viper.png",
+    "assets/cars/drift.png",
+    "assets/cars/phantom.png",
+    "assets/environment.png",
+    "assets/environment-details.webp",
+    "assets/cars/bulldog.png",
+    "assets/cars/raptor.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-x66aKv9J.js",
+  "practice": {
+    "keys": [
+      [
+        "KeyD",
+        true
+      ],
+      [
+        "Space",
+        true
+      ]
+    ],
+    "boost": 0.3249999999999996
+  },
+  "startClicks": 1,
+  "skipClicks": 2,
+  "pause": {
+    "paused": [
+      0.09999999999999999,
+      1508.3694362205924,
+      4499.508951695614
+    ],
+    "resumed": [
+      0.11666666666666665,
+      1508.3215500521173,
+      4499.118038598613
+    ]
+  },
+  "firstFinish": {
+    "position": 7,
+    "time": 118.88333333337401,
+    "bestLap": 37.100000000029524,
+    "speed": 888.7378559689994,
+    "drift": 0,
+    "boosts": 38,
+    "kills": 0,
+    "near": 0,
+    "air": 2.749999999999993,
+    "base": 1160,
+    "bonus": 0,
+    "total": 1160,
+    "clean": false,
+    "noRespawn": false,
+    "comeback": false,
+    "mode": "classic",
+    "goal": false
+  },
+  "passed": true
+}

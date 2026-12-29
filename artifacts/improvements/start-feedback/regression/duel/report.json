@@ -1,0 +1,96 @@
+{
+  "phase": "duel",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-x66aKv9J.js",
+    "assets/index-Dx_dLd7D.css",
+    "assets/three-xlZWUsrb.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/viper.png",
+    "assets/cars/bulldog.png",
+    "assets/environment.png",
+    "assets/environment-details.webp",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png",
+    "assets/cars/raptor.png",
+    "assets/cars/rhino.png"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-x66aKv9J.js",
+  "duels": [
+    {
+      "mode": "boss",
+      "dodge": false,
+      "warning": {
+        "phase": "warning",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.4250000000000022
+      },
+      "rush": {
+        "phase": "rush",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.7750000000000001
+      },
+      "result": {
+        "phase": "hit",
+        "lane": 0,
+        "hp": 33.34283205319166,
+        "remaining": 0.6583333333333345
+      }
+    },
+    {
+      "mode": "boss",
+      "dodge": true,
+      "warning": {
+        "phase": "warning",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.4250000000000022
+      },
+      "rush": {
+        "phase": "rush",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.7750000000000001
+      },
+      "result": {
+        "phase": "recovery",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 1.4916666666666667
+      }
+    },
+    {
+      "mode": "combat",
+      "dodge": true,
+      "warning": {
+        "phase": "warning",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.4250000000000022
+      },
+      "rush": {
+        "phase": "rush",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 0.7750000000000001
+      },
+      "result": {
+        "phase": "recovery",
+        "lane": 0,
+        "hp": 115,
+        "remaining": 1.4916666666666667
+      }
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,180 @@
+{
+  "name": "saves",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 1100,
+    "height": 700
+  },
+  "mobile": false,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/rhino.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/raptor.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png",
+    "assets/cars/rhino.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/raptor.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png",
+    "assets/cars/rhino.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/volt.png",
+    "assets/cars/viper.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/raptor.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/volt.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/rhino.png",
+    "assets/cars/volt.png"
+  ],
+  "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-Decw79cg.js",
+    "http://127.0.0.1:5198/road-havoc/assets/index-Bfa4_PD2.css",
+    "http://127.0.0.1:5198/road-havoc/assets/three-xlZWUsrb.js"
+  ],
+  "lesson": [
+    "lesson",
+    1,
+    0
+  ],
+  "skip": [
+    "classic",
+    8,
+    0
+  ],
+  "practice": [
+    "boss",
+    2,
+    0
+  ],
+  "practiceWin": {
+    "regular": 6700,
+    "balance": 9200,
+    "bossWon": false,
+    "owned": [
+      "viper"
+    ]
+  },
+  "legacy": {
+    "heading": "JACK IRON · 1:1 보스전",
+    "drivers": [
+      "boss",
+      2,
+      0
+    ],
+    "legacy": true,
+    "selected": "volt",
+    "engine": 4,
+    "credits": 9234,
+    "normal": [
+      "classic",
+      10,
+      0
+    ]
+  },
+  "flag": {
+    "heading": "JACK IRON · 1:1 보스전",
+    "drivers": [
+      "boss",
+      2,
+      0
+    ],
+    "legacy": true,
+    "selected": "volt",
+    "engine": 4,
+    "credits": 9234,
+    "normal": [
+      "classic",
+      10,
+      0
+    ]
+  },
+  "partial": {
+    "heading": "투어 계속하기",
+    "drivers": [
+      "combat",
+      10,
+      0
+    ],
+    "legacy": false,
+    "selected": "volt",
+    "engine": 4,
+    "credits": 9234
+  },
+  "complete": {
+    "heading": "JACK IRON · 1:1 보스전",
+    "drivers": [
+      "boss",
+      2,
+      0
+    ],
+    "legacy": false,
+    "selected": "volt",
+    "engine": 4,
+    "credits": 9234,
+    "normal": [
+      "classic",
+      10,
+      0
+    ]
+  },
+  "passed": true
+}

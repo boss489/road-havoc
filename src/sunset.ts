@@ -36,6 +36,16 @@ export class Sunset {
   private nextAttack=1.5;
   private counterUntil=0;
   counterTarget?:Racer;
+  private promptKey='';
+  private promptUntil=0;
+
+  prompt(key:'start'|'pass'|'counter'|'sector'|'invalid'|'result'|'achieved',now:number,message:string){
+    if(this.promptKey!==key){
+      this.promptKey=key;
+      this.promptUntil=(key==='start'?0:now)+2.2;
+    }
+    return now<this.promptUntil?message:'';
+  }
 
   reset(driver:Racer){
     this.gaps.delete(driver);

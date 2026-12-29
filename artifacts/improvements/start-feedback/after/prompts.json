@@ -1,0 +1,57 @@
+{
+  "name": "prompts",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "mobile": true,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/raptor.png",
+    "assets/cars/rhino.png",
+    "assets/cars/nightfall.png"
+  ],
+  "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-Decw79cg.js",
+    "http://127.0.0.1:5198/road-havoc/assets/index-Bfa4_PD2.css",
+    "http://127.0.0.1:5198/road-havoc/assets/three-xlZWUsrb.js"
+  ],
+  "layouts": [
+    {
+      "width": 844,
+      "height": 390,
+      "overlap": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "overlap": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overlap": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "overlap": []
+    }
+  ],
+  "messages": {
+    "intro": "선택 목표 · 항구 코너 탈출 후 한 대 추월",
+    "idle": "",
+    "active": "지금 추월! · 지름길 입구까지 한 대",
+    "activeExpired": "",
+    "achieved": "선택 목표 달성 · 항구 코너 탈출 후 한 대 추월",
+    "expired": "",
+    "later": ""
+  },
+  "passed": true
+}

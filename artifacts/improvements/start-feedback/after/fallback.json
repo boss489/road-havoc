@@ -1,0 +1,70 @@
+{
+  "name": "fallback",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 1100,
+    "height": 700
+  },
+  "mobile": false,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/viper.png"
+  ],
+  "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-Bfa4_PD2.css",
+    "http://127.0.0.1:5198/road-havoc/assets/index-Decw79cg.js",
+    "http://127.0.0.1:5198/road-havoc/assets/three-xlZWUsrb.js"
+  ],
+  "waitMs": 4517,
+  "fallback": [
+    [
+      "YOU",
+      1508.5058694767129,
+      4500.641436145911,
+      256,
+      512,
+      "CANVAS"
+    ],
+    [
+      "JACK IRON",
+      1613.7553455131012,
+      4488.049859832135,
+      256,
+      512,
+      "CANVAS"
+    ]
+  ],
+  "retry": [
+    [
+      "YOU",
+      1508.5058694767129,
+      4500.641436145911,
+      256,
+      512,
+      "IMG"
+    ],
+    [
+      "JACK IRON",
+      1613.7553455131012,
+      4488.049859832135,
+      256,
+      512,
+      "IMG"
+    ]
+  ],
+  "bossChanges": [
+    3717,
+    0
+  ],
+  "playerChanges": [
+    0,
+    3752
+  ],
+  "passed": true
+}

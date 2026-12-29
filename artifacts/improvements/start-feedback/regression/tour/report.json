@@ -1,0 +1,53 @@
+{
+  "phase": "tour",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-x66aKv9J.js",
+    "assets/index-Dx_dLd7D.css",
+    "assets/three-xlZWUsrb.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/cars/viper.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/rhino.png",
+    "assets/cars/volt.png",
+    "assets/cars/phantom.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/raptor.png",
+    "assets/cars/drift.png",
+    "assets/night-drive.wav",
+    "assets/environment.png",
+    "assets/environment-details.webp"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-x66aKv9J.js",
+  "prizes": [
+    {
+      "owned": false,
+      "hint": "첫 우승 · BULLDOG 차량 · 전용 도색 · 장갑 · 범퍼 + 1,500 CR",
+      "start": 10510,
+      "amount": 6700,
+      "afterFirst": 18710,
+      "repeat": 6700,
+      "balance": 25410
+    },
+    {
+      "owned": true,
+      "hint": "첫 우승 · BULLDOG 보유 · 전용 도색 · 장갑 · 범퍼 + 1,500 CR",
+      "start": 7400,
+      "amount": 6700,
+      "afterFirst": 15600,
+      "repeat": 6700,
+      "balance": 22300
+    }
+  ],
+  "purchase": {
+    "credits": 400,
+    "selected": "bulldog",
+    "engine": 1
+  },
+  "passed": true
+}

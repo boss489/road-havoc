@@ -5,6 +5,22 @@ import { Race } from '../src/race.ts';
 import { harborEntry, harborExit } from '../src/sunset.ts';
 import { awardRace, bossUnlocked, defaults, nextTour, validateProfile } from '../src/storage.ts';
 
+test('Goal prompts expire on race time even with changing text, idle frames and resume',()=>{
+  const state=new Race('viper',emptyUpgrades(),'time',1,1).sunset!;
+  assert.equal(state.prompt('start',.1,'intro'),'intro');
+  assert.equal(state.prompt('start',2.21,'intro'),'');
+  for(let frame=0;frame<360;frame++){
+    const time=frame/120;
+    assert.equal(state.prompt('sector',10+time,String(time)),time<2.2?String(time):'');
+  }
+  assert.equal(state.prompt('result',13,'best'),'best');
+  assert.equal(state.prompt('result',16,'best'),'');
+  assert.equal(state.prompt('start',20,'intro'),'');
+  assert.equal(state.prompt('sector',32,'next lap'),'next lap');
+  assert.equal(state.prompt('achieved',33,'done'),'done');
+  assert.equal(state.prompt('achieved',40,'done'),'');
+});
+
 test('Lesson uses a real blue drift, not a timed award or a race result',()=>{
   const race=Race.lesson(),driver=race.player;
   race.countdown=0;driver.input.throttle=1;

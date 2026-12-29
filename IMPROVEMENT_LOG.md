@@ -365,3 +365,57 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - 검증: `tests/sunset.test.ts`, `tests/sunset-review.mjs`(신규), `tests/core.test.ts`, `tests/input.test.ts`. `tests/world-tour.mjs`는 새 버튼명 및 경고 시험용 가속 입력 반영.
 - 기존 버튼명 참조만 갱신한 tests/ 내 .mjs: browser, deployment, drift-review, driving-review, interactions, items, jump, mobile-controls, mobile-feel-review, multiplayer, multiplayer-public, multiplayer-race, multiplayer-start, offline, route-review, tablet-controls, tap-reverse. 기존 브라우저 스크립트 전부를 개별 실행한 것은 아니다.
 - 기록: `IMPROVEMENT_LOG.md` 및 `artifacts/improvements/sunset-bay/`. Vite 빌드 산출물은 기존처럼 Git에서 제외된 dist에 있다.
+
+## SUNSET BAY 후속 · 출발 화면 및 선택 목표
+
+### 1. 기준 상태
+- HEAD `16824fe`, 미추적 `ROAD-HAVOC-WEB.md` 원본 SHA-256 `c94b7ad8f7d98096d50c142fee6daed077efe1d4b0ffca54197a3edee9b8ef71`. 기존 배포는 변경하지 않는다.
+- Mac arm64, Node 24.21.0, Chromium 161.0.8219.4에서 WebGL2 동작 확인. 사용자 프로필과 분리한 Playwright 컨텍스트에서 로컬 파일만 제공한다.
+- 홈의 투어 추천과 빠른 경기, 구형 해금 분기, 매 프레임 반환되는 기본 목표 문구, 차량 텍스처 로딩과 출발 순서를 확인했다. 이미지 준비와 해상도는 별도로 비교한다.
+
+### 2. 수정 전 브라우저 재현
+- `node tests/start-feedback.mjs before` 통과. 계측 빌드 `index-DanZfW0V.js`. `artifacts/improvements/start-feedback/before/`에 비교용 화면과 실제 모듈 URL·카메라·좌표·이미지 크기를 기록했다.
+- 빈 컨텍스트에서 VIPER와 BULLDOG PNG 응답만 보류했다. 카운트다운 3이 처음 표시될 때 양쪽 차체가 없고 이름표와 그림자, 장착물만 남았다. 같은 카메라·좌표로 재시작하니 두 이미지 모두 256×512였다.
+- 1100×700 CSS px 데스크톱에서 LOW 880×560, AUTO/HIGH 1100×700. 844×390 CSS px 가로 모바일 에뮬레이션(DPR 2.5)에서 LOW 675×312, AUTO 1688×780, HIGH 2110×975. LOW에서 전체 화면 세부 표현이 줄었다. 별개로 가로 화면의 큰 카운트다운이 내 차를 직접 덮고 홈 진입 버튼도 첫 화면 밖에 있었다.
+- 출발 격자와 체크무늬는 고정 노면 표시, 연녹색 꺾쇠는 부스터, 붉은 띠와 흰 화살표는 실제 돌진 예고였다. 출발 시 돌진 경로는 꺼져 있었다. 사용자가 본 표식이나 기기의 흐림 원인까지 특정하지는 못했다.
+- 두 화면 모두 CLASSIC 출발 후 4초가 지나도 동일한 목표 배너가 남았다.
+
+### 3. 첫 수정과 재검증
+- 추천 버튼에 보스 해금 및 1:1 형식을 표시하고 같은 투어 지역의 일반 경기로 바로 가는 버튼을 추가했다. 빠른 경기에서 보스 연습, 정식 보스전, 일반 경기의 참가 대수와 보상 안내를 구분했다. 저장 및 해금 로직은 그대로 두었다.
+- 출발 후 2.2초 및 상태 전환에만 목표를 표시한다. 안내 키가 같으면 경과 시간이나 문구가 바뀌어도 만료 시각을 연장하지 않는다. 연습과 실제 돌진 경고가 우선한다.
+- 기존 이미지 캐시를 공유해 출전 차량의 준비를 기다린다. 실패 또는 3초 초과 시 대체 차체를 표시하며 늦은 응답은 즉시 원본으로 교체한다. LOW 해상도 설정과 트랙 표식은 유지했다.
+- 타입 검사와 1회차 `node tests/start-feedback.mjs after` 통과. 계측 빌드 `index-C6rb5W5U.js`에서 두 뷰포트 모두 로딩 대기 → 첫 숫자에서 양쪽 이미지 확인 → 실제 돌진 예고 → 일반 경기의 목표 소멸까지 확인했다. 가로 화면의 숫자를 우측으로 옮겨 차량을 가리지 않게 했다.
+
+### 4. 저장 분기와 폴백 재현
+- 신규 → 학습 → 건너뛰기 → 일반 8대, 구형(투어 배열 없이 3경기), 명시적 legacy 플래그, 현행 3종 완주 → JACK IRON 1:1을 확인했다. 현행 3경기 중 CLASSIC만 끝낸 경우 COMBAT 10대로 이어졌다. 해금 상태에서 일반 경기 버튼은 10대로 시작했고, 빠른 경기 재진입 시 보스 선택이 남지 않았다. 테스트 저장본의 VOLT, 엔진 4, 9,234 CR와 진행 기록을 다시 저장해 불러와도 동일했다.
+- 잠긴 빠른 경기의 1:1 연습 승리에는 기존 경기 상금만 지급됐고 보스 승리, 차량, 다음 지역 해금이 추가되지 않았다. 기존 회귀 검사에서 보스 예고·회피·피격, 목표 판정, 중복 보상 차단, 튜닝, 학습, 조향과 아이템 멀티터치 통과. 친구 대전은 ICE 연결이 성립하지 않아 2탭의 테스트용 BroadcastChannel로 흐름만 확인했다.
+- 오류 + 지연을 함께 주니 대체 차체로 출발했다. 이후 원본이 256×512로 로드돼도 첫 구현의 128×256 대체 차체가 화면에 남았다. 타임아웃·늦은 응답·재시작 캡처 SHA-1이 모두 `39ed6c2a6058d5c9373095874b0b0016da9ce7ac`였다. 원본과 GPU 텍스처 크기를 맞추고 렌더 결과도 대조한다.
+
+### 5. 폴백 재수정
+- 차량 원본 8종 모두 256×512임을 확인하고 대체 차체도 같은 크기로 그렸다. 테스트에서 HTML 이미지와 대체 캔버스를 구분하고 WebGL 업로드 오류를 감지하도록 했다.
+- PNG 화면에서 각 차체의 동일한 36×36 영역을 비교했다. 보스 이미지가 늦게 도착했을 때 보스 영역의 채널값 3,717개, 내 차 0개가 바뀌었다. 요청 실패 후 재시작 때는 내 차 3,752개, 보스 0개가 바뀌어 실제 원본 복귀를 확인했다. `after/fallback-*.jpg`는 첫 실패, 같은 이름의 PNG는 재수정 후 증빙이다.
+- 기존 로컬 dist `index-CH6lJMEU.js`(`road-havoc-b2d0b8244ab1`)도 계측 훅 없이 데스크톱 및 가로 모바일에서 재현했다. 두 브라우저가 받은 스크립트와 디스크 파일 바이트가 일치한다. `production-before/`에 보관했다.
+
+### 6. 모바일 HUD와 홈 재점검
+- 390×844에서 구간명과 선택 목표가 겹쳤다. 320×568에서는 속도계가 내 차를 덮었고 홈 제목이 세 줄로 밀려 차량 정보가 일부 버튼 앞에 표시됐다. 세로의 구간명과 카운트다운, 짧은 세로의 기본 조작 속도계 위치, 작은 화면 제목과 보상 줄바꿈을 조정했다.
+- `after/prompts.json` 및 `after/prompts-*.jpg`에 844×390, 667×375, 390×844, 320×568 결과를 남겼다. 네 화면 모두 홈 버튼 4개의 중심 좌표에 해당 버튼이 있고 안내가 구간명·아이템·미니맵·속도계·카운트다운을 가리지 않는다. 출발, 유휴, 추월 활성, 만료, 달성, 만료 및 60초 시점의 실제 DOM 문구를 확인했다.
+- 직전 프로덕션 검사에서 키보드 이벤트의 터치 대상이 undefined였는데 검사 코드가 null로 비교해 실패했다. 기록 형식을 통일한 뒤 데스크톱 키보드와 가로 모바일 멀티터치 모두 통과했다. 최종 CSS를 포함해 다시 빌드해 검사한다.
+
+### 7. 모바일 HUD 조정 빌드 대조
+- 로그인 셸 Node 24.21.0으로 `node_modules/.bin/tsc --noEmit`, `npm run build`, `npm test`를 재실행해 61/61 통과했다. 중간 검사의 비로그인 셸은 Homebrew Node 26.10.0이었다.
+- 로컬 `/road-havoc/`에 제공한 이 단계의 파일은 `index-C54eNsPt.js`, `index-CgEc5mD3.css`, `three-xlZWUsrb.js`다. 두 브라우저가 받은 메인 JS 바이트를 디스크와 대조했다. SHA-256은 `b97eddaafab6b502a1f8e19ebbec2963f5a3fb54d38074b5006d2826c1f0c545`, 생성된 캐시명은 `road-havoc-8e32f14a8e63`이다. 캐시 목록의 24개 파일을 읽었다. 서비스 워커는 비교를 위해 차단했다.
+- 개발 훅이 없는 로컬 프로덕션 브라우저에서 터치 좌측 조향 + 니트로, D + Shift가 신뢰된 브라우저 이벤트로 전달되어 부스트가 켜졌다. 홈에서 보스 2대와 일반 8대를 각각 시작해 확인했다.
+- 계측 화면 8쌍에서 카메라 좌표, 차량·위치, CSS 크기, 렌더 크기 및 품질이 전후 동일했다. 변경 전 두 환경에서 cold와 warm-auto가 달랐고, 변경 후 두 환경 모두 첫 카운트다운 PNG 전체를 디코딩한 픽셀 데이터가 동일했다.
+
+### 8. 실시간 완주와 빠른 경기 출발 확인
+- `regression/live/`에 게임 시간을 건너뛰지 않고 Shift로 니트로를 사용한 뒤 게임 자동 주행으로 끝낸 JACK IRON 연습 3랩을 기록했다. 720×405 LOW, 3,911프레임, 경기 113.89초, 실시간 122.80초, 2위, 2,610 CR. 보스 해금 보상은 없었다. 수동 3랩 기록은 아니다.
+- `regression/controls/`에서 프로덕션 빌드의 조이스틱·드래그·화면 양끝 조향, 216개 배치와 72회 가장자리 입력, 동시 터치·취소·회전·일시정지 복귀 검사를 통과했다. `tests/mobile-controls.mjs`의 로컬 파일 제공 및 브라우저 시작 옵션만 실행 중에 조정했다.
+- 가로 모바일에서 일반 경기를 선택한 뒤 출발 버튼까지 내리면 선택한 카드가 화면을 벗어나고 보스 카드만 보일 수 있었다. 출발 버튼 옆의 차량명 위에 실제 선택 모드와 인원 또는 1:1 연습 여부를 표시하고 이에 대한 브라우저 단언을 추가했다. 7단계 빌드와의 차이는 이 메뉴 표시다.
+
+### 9. 최종 결과 및 증빙 위치
+- **최종 프로덕션**은 `index-DAKR7Ynm.js`, `index-Bfa4_PD2.css`, `three-xlZWUsrb.js`, 캐시 `road-havoc-abe850161d62`. 실제 받은 메인 JS SHA-256 `146c0d234be09c65cb936ff1e5b3d7ff9ba22c88a2314289b972fb744a0d7f49`가 양쪽에서 dist와 일치했다. 계측용 번들은 `index-Decw79cg.js`로 분리했다.
+- 마지막 메뉴 수정 후 Node 24.21.0에서 `npm test` 61/61, `node_modules/.bin/tsc --noEmit`, `npm run build`, `node tests/start-feedback.mjs after`, `node tests/start-feedback.mjs production`, 기존 sunset-review의 production 시나리오 모두 통과했다. 실제 가로 화면의 출발 버튼 옆에 ‘일반 경기 · 8대’가 보였다. 연습과 정식 보스전 표시도 각각 단언했다. WebGL2, 사운드 디코딩·재생 상태, 이미지·차량·10번째 코스, 키보드·터치, 24개 캐시 파일을 확인했다.
+- `artifacts/improvements/start-feedback/` 아래 캡처 117장과 JSON 20건을 보관했다. `before/`와 `after/`의 `{desktop,mobile}-{cold,warm-auto,warm-low,warm-high}.png`는 카메라와 위치를 고정한 시험이다. 첫 카운트다운에서 멈춘 뒤 저장해 이미지 준비를 사전에 기다리지 않았다. 최종본에서 두 환경 모두 cold와 warm-auto가 픽셀 단위로 일치했다.
+- `production-before/`와 `production/`은 실제 구·신 dist, `after/saves.json`은 격리된 IndexedDB 시나리오, `after/prompts.json`은 목표 문구·가림, `after/fallback.json`은 요청 실패/지연과 복구 비교다. `regression/`에는 각 단계의 학습·목표·회피/피격·보상·모바일 조작·친구 대전·3랩·프로덕션 검증을 별도 저장했다. 이전 작업의 sunset-bay 증빙은 덮어쓰지 않았다.
+- 구현 파일은 `src/main.ts`, `src/models.ts`, `src/sunset.ts`, `src/style.css`. 검사는 `tests/sunset.test.ts`, 신규 `tests/start-feedback.mjs`. 저장 형식·해금 조건·보상 계산과 사용자 저장소는 바꾸지 않았다.
+- 브라우저는 Playwright Chromium, 네트워크는 로컬 빌드 경로 매핑, 실제 조작은 키보드와 CDP 터치다. 목표·보상 분기는 일부 개발용 위치/시간 설정을 사용했다. 실물 기기, 실제 인터넷 친구 대전, 공개 사이트와 서비스 워커 갱신은 미검증이다. 사용자가 본 유도선과 개인 기기에서의 흐림 원인은 특정되지 않았다. HEAD와 미추적 문서를 보존했다. 커밋·푸시·PR·배포는 하지 않았다.

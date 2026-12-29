@@ -1,0 +1,49 @@
+{
+  "name": "desktop",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 1100,
+    "height": 700
+  },
+  "mobile": false,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/volt.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/nightfall.png",
+    "assets/cars/raptor.png"
+  ],
+  "sha256": "146c0d234be09c65cb936ff1e5b3d7ff9ba22c88a2314289b972fb744a0d7f49",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-Bfa4_PD2.css",
+    "http://127.0.0.1:5198/road-havoc/assets/index-DAKR7Ynm.js",
+    "http://127.0.0.1:5198/road-havoc/assets/three-xlZWUsrb.js"
+  ],
+  "cache": "road-havoc-abe850161d62",
+  "input": {
+    "events": [
+      [
+        "KeyD",
+        null,
+        true
+      ],
+      [
+        "ShiftLeft",
+        null,
+        true
+      ]
+    ],
+    "speed": "115",
+    "nitro": "60"
+  },
+  "passed": true
+}

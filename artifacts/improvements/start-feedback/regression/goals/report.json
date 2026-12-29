@@ -1,0 +1,37 @@
+{
+  "phase": "goals",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "loaded": [
+    "index.html",
+    "assets/index-x66aKv9J.js",
+    "assets/index-Dx_dLd7D.css",
+    "assets/three-xlZWUsrb.js",
+    "assets/fonts/Rajdhani-Bold.ttf",
+    "assets/fonts/Rajdhani-Medium.ttf",
+    "assets/garage.webp",
+    "assets/night-drive.wav",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/volt.png",
+    "assets/cars/drift.png",
+    "assets/cars/nightfall.png",
+    "assets/environment.png",
+    "assets/environment-details.webp",
+    "assets/cars/raptor.png",
+    "assets/cars/rhino.png",
+    "assets/cars/bulldog.png"
+  ],
+  "errors": [],
+  "build": "http://127.0.0.1:5198/road-havoc/assets/index-x66aKv9J.js",
+  "failedGoals": [
+    1,
+    1,
+    1
+  ],
+  "harbor": {
+    "first": 1.6333333333333333,
+    "second": 1.5666666666666667
+  },
+  "passed": true
+}

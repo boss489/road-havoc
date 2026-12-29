@@ -57,12 +57,22 @@
 @media(max-width:600px){.item-status{gap:4px;padding:5px;margin-top:7px;flex-wrap:wrap;max-width:142px}.item-status small{flex-basis:100%}.item-status span{font-size:9px}}
 
 .circuit-picker{display:grid;gap:8px;margin:0 0 18px;color:#b8cbbc;font-size:12px;text-align:left}.circuit-picker select{width:100%;min-height:44px;background:#142329;color:#f2ecd9;border:1px solid #69887d;padding:10px;font:inherit}.tour-hint{font-size:11px;line-height:1.7;color:#a5bcae;margin:12px 0}.region{border-top:3px solid var(--region-accent);opacity:1}.region .track-map{width:110px;height:110px;color:var(--region-accent);margin-bottom:15px}.region.available{grid-row:auto}.region .event-stages{display:grid;gap:5px}.event-stages button:disabled{opacity:.42;cursor:default}.event-stages small{margin-left:auto;color:#f3c56c}.region-drive{margin-top:18px;min-height:40px}.result-actions{flex-wrap:wrap}.result-actions>*{flex:1;white-space:nowrap}.online-lobby>.circuit-picker{max-width:520px;margin:20px auto}
-@media(max-width:600px) and (orientation:portrait){#section-name{top:165px;max-width:calc(100vw - 36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:600px) and (orientation:portrait){
+  #section-name{top:max(110px,calc(90px + env(safe-area-inset-top)));max-width:calc(50vw - 98px);line-height:1.4;overflow-wrap:anywhere}
+  #countdown:not(:empty){font-size:min(10vh,80px);padding:6px}
+}
+@media(orientation:portrait) and (max-height:760px){
+  .race-ui:has(.edge-mode):not(:has(.throttle-button)) .speedometer{bottom:calc(40px + env(safe-area-inset-bottom));width:min(110px,30vw)}
+  .speedometer strong{font-size:36px}
+}
 
 .route-character{color:var(--region-accent,#ffb76c);font-weight:700;font-size:14px;line-height:1.5}.route-tip{font-size:13px;line-height:1.65;color:#b3c5c5;overflow-wrap:anywhere}.track-preview .route-tip{max-width:42ch}
-.hero-description{min-height:2.9em;max-width:340px;color:#ffdab2;font-weight:700;text-wrap:balance}
-.home-options{display:flex;gap:8px;margin-top:12px}
+.hero-description{min-height:2.9em;max-width:340px;color:#ffdab2;font-weight:700;text-wrap:balance;word-break:keep-all}
+.home-options{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .home-options button{font-size:12px;min-height:44px;padding:10px 15px;background:#101b21d9}
+.home-options [data-action=classic]{border-color:#ff955d9c;color:#ffceab}
+.race-ready>span{font-size:12px;letter-spacing:0;font-weight:700;color:#ffceab}
+#race-mode{font-size:10px;letter-spacing:1px}
 .lap-panel{position:relative}
 .coach{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(400px,65vw);margin-top:9px}
 #guide:not(:empty){display:inline-block;padding:7px 12px;background:#10191eef;border-left:3px solid var(--orange);color:#ffdfb6;font-size:13px;line-height:1.4;font-weight:700;text-wrap:balance}
@@ -96,16 +106,35 @@
   .results-card:has(details)>:is(.muted,.result-timing,details,.result-badges){order:1}
 }
 @media(max-width:420px){
+  .hero h1{font-size:min(76px,18.5vw)}
   .reward>strong{font-size:22px}
   .reward b{min-width:40px}
 }
 @media(max-width:600px){
   .hero-description{max-width:240px}
-  .home-options button{padding:9px 10px}
+  .home-options{gap:5px}
+  .home-options button{padding:9px 8px;font-size:11px}
   #guide:not(:empty){font-size:11px}
   .coach{width:72vw}
 }
+@media(orientation:landscape) and (max-height:660px){
+  #countdown:not(:empty){top:50%;left:74%;right:auto;transform:translate(-50%,-50%);padding:6px 14px;font-size:clamp(38px,13vh,76px);background:#10191edb;border-bottom:3px solid currentColor}
+  #countdown.go:not(:empty){font-size:clamp(22px,6vh,38px)}
+}
 @media(orientation:landscape) and (max-height:550px){
+  .home-main{padding-top:10px}
+  .hero{height:max(320px,100dvh - 105px);min-height:0}
+  .hero-copy{width:68%;padding:18px 22px}
+  .hero-copy .eyebrow{margin-bottom:10px}
+  .hero h1{font-size:clamp(34px,10vh,52px);letter-spacing:-1px;transform:none}
+  .hero h1 br{display:none}
+  .hero h1>span{margin-left:.2em}
+  .hero-description{margin-top:12px;min-height:0;max-width:350px;line-height:1.5;font-size:12px}
+  .hero-cta{margin-top:15px;min-height:44px;padding:11px 17px}
+  .home-options{margin-top:8px}
+  .home-options button{padding:9px 10px}
+  .hero-tag{right:12px;bottom:48px;min-width:0;padding:8px 12px}
+  .hero-tag strong{font-size:20px}
   .lap-panel #best-lap{display:none}
   .lap-panel>strong,.lap-panel>small{display:inline;font-size:15px}
   .lap-panel>strong{margin-left:10px}

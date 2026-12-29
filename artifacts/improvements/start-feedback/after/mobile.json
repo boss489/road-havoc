@@ -1,0 +1,184 @@
+{
+  "name": "mobile",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "mobile": true,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png",
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/rhino.png",
+    "assets/cars/bulldog.png"
+  ],
+  "sha256": "253d06a809ca3027dfeef52d68486ccc9e4c2dada918c1c7c154cd4d284a4e29",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-Decw79cg.js",
+    "http://127.0.0.1:5198/road-havoc/assets/index-Bfa4_PD2.css",
+    "http://127.0.0.1:5198/road-havoc/assets/three-xlZWUsrb.js"
+  ],
+  "cold": {
+    "mode": "boss",
+    "quality": "auto",
+    "countdown": 2.8000000000000007,
+    "camera": [
+      44.26001562238728,
+      19.68,
+      124.52746215857631
+    ],
+    "path": false,
+    "css": [
+      844,
+      390
+    ],
+    "render": [
+      1688,
+      780
+    ],
+    "dpr": 2.5,
+    "drivers": [
+      [
+        "YOU",
+        1508.5058694767129,
+        4500.641436145911,
+        256,
+        512,
+        "IMG"
+      ],
+      [
+        "JACK IRON",
+        1613.7553455131012,
+        4488.049859832135,
+        256,
+        512,
+        "IMG"
+      ]
+    ]
+  },
+  "warm-auto": {
+    "mode": "boss",
+    "quality": "auto",
+    "countdown": 2.8250000000000006,
+    "camera": [
+      44.26001562238728,
+      19.68,
+      124.52746215857631
+    ],
+    "path": false,
+    "css": [
+      844,
+      390
+    ],
+    "render": [
+      1688,
+      780
+    ],
+    "dpr": 2.5,
+    "drivers": [
+      [
+        "YOU",
+        1508.5058694767129,
+        4500.641436145911,
+        256,
+        512,
+        "IMG"
+      ],
+      [
+        "JACK IRON",
+        1613.7553455131012,
+        4488.049859832135,
+        256,
+        512,
+        "IMG"
+      ]
+    ]
+  },
+  "warm-low": {
+    "mode": "boss",
+    "quality": "low",
+    "countdown": 2.833333333333334,
+    "camera": [
+      44.26001562238728,
+      19.68,
+      124.52746215857631
+    ],
+    "path": false,
+    "css": [
+      844,
+      390
+    ],
+    "render": [
+      675,
+      312
+    ],
+    "dpr": 2.5,
+    "drivers": [
+      [
+        "YOU",
+        1508.5058694767129,
+        4500.641436145911,
+        256,
+        512,
+        "IMG"
+      ],
+      [
+        "JACK IRON",
+        1613.7553455131012,
+        4488.049859832135,
+        256,
+        512,
+        "IMG"
+      ]
+    ]
+  },
+  "warm-high": {
+    "mode": "boss",
+    "quality": "high",
+    "countdown": 2.808333333333334,
+    "camera": [
+      44.26001562238728,
+      19.68,
+      124.52746215857631
+    ],
+    "path": false,
+    "css": [
+      844,
+      390
+    ],
+    "render": [
+      2110,
+      975
+    ],
+    "dpr": 2.5,
+    "drivers": [
+      [
+        "YOU",
+        1508.5058694767129,
+        4500.641436145911,
+        256,
+        512,
+        "IMG"
+      ],
+      [
+        "JACK IRON",
+        1613.7553455131012,
+        4488.049859832135,
+        256,
+        512,
+        "IMG"
+      ]
+    ]
+  },
+  "warning": "JACK IRON · 돌진 1.2초 / 사선 밖으로!",
+  "intro": "선택 목표 · 항구 코너 탈출 후 한 대 추월",
+  "idle": "",
+  "passed": true
+}

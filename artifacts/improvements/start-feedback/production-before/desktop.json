@@ -1,0 +1,25 @@
+{
+  "name": "desktop",
+  "base": "http://127.0.0.1:5198/road-havoc/",
+  "browser": "161.0.8219.4",
+  "viewport": {
+    "width": 1100,
+    "height": 700
+  },
+  "mobile": false,
+  "errors": [],
+  "cars": [
+    "assets/cars/viper.png",
+    "assets/cars/phantom.png",
+    "assets/cars/drift.png",
+    "assets/cars/bulldog.png"
+  ],
+  "sha256": "729154ebfa6ff949ea98e6738d416fcd8359439efabacba95d16ee0d0af780c2",
+  "modules": [
+    "http://127.0.0.1:5198/road-havoc/assets/index-CH6lJMEU.js",
+    "http://127.0.0.1:5198/road-havoc/assets/index--Ek6qf0M.css",
+    "http://127.0.0.1:5198/road-havoc/assets/three-G1x5hEkO.js"
+  ],
+  "cache": "road-havoc-b2d0b8244ab1",
+  "passed": true
+}
