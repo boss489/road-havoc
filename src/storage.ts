@@ -42,7 +42,9 @@ export function validateProfile(raw:unknown):Profile {
 
   const paints=v.paints as Record<string,unknown>|undefined, cosmetics=v.cosmetics as Record<string,unknown>|undefined;
   for(const c of CARS){if(typeof paints?.[c.id]==='string'&&/^#[0-9a-f]{6}$/i.test(paints[c.id] as string))p.paints[c.id]=paints[c.id] as string;const list=cosmetics?.[c.id];if(Array.isArray(list))p.cosmetics[c.id]=list.filter((x):x is string=>typeof x==='string'&&['glow','stripe','wing','armor','wheels','exhaust','bumper','decal'].includes(x));}
-  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];if(['buttons','drag','joystick'].includes(String(s.controls)))p.settings.controls=s.controls as Settings['controls'];}
+  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];
+    if(s.controls==='buttons'||s.controls==='drag'||s.controls==='joystick')p.settings.controls=s.controls;
+  }
   return p;
 }
 let db:IDBDatabase|undefined;

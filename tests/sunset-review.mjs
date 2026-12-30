@@ -147,7 +147,7 @@ async function duel(){
 async function mobile(){
   await page.setViewportSize({width:390,height:844});await shot('portrait');
   await click('settings');assert.equal(await page.locator('[name=itemButton]').count(),0);
-  await page.locator('#settings-form button').click();await page.waitForSelector('.modal',{state:'detached'});
+  await page.locator('#settings-form button[type=submit]').click();await page.waitForSelector('.modal',{state:'detached'});
   await home();assert((await profile()).settings.itemButton);
   await page.setViewportSize({width:844,height:390});await quick('combat');
   const cdp=await context.newCDPSession(page);

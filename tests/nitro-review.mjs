@@ -154,7 +154,7 @@ async function lifecycle(){
   await action('settings');
   assert.equal(await page.locator('[name=itemButton]').count(),0);
   assert.match(await page.locator('#settings-form').innerText(),/한 번 탭하면 켜지고/);
-  await page.locator('#settings-form button').tap();await page.waitForSelector('.modal',{state:'detached'});
+  await page.locator('#settings-form button[type=submit]').tap();await page.waitForSelector('.modal',{state:'detached'});
   await page.reload();await page.waitForSelector('.hero-cta');
   report.legacy=await page.evaluate(()=>{
     const profile=window.__havoc.profile;

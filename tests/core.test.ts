@@ -19,6 +19,16 @@ test('Tap to Steer is the default without replacing saved steering preferences',
     assert.equal(defaults().settings.controls,'buttons');
   }finally{if(original)Object.defineProperty(globalThis,'matchMedia',original);else Reflect.deleteProperty(globalThis,'matchMedia');}
 });
+test('Missing or malformed steering falls back independently of other saved preferences',()=>{
+  const settings={...defaults().settings,music:false,volume:.35,autoThrottle:false,controlHeight:45,quality:'low'};
+  const {controls,...rest}=settings;
+  assert.equal(controls,'buttons');
+  for(const saved of [rest,...[null,'unknown',['drag'],['joystick'],{toString:null}].map(controls=>({...rest,controls}))]){
+    const profile=validateProfile({credits:9200,settings:saved});
+    assert.deepEqual(profile.settings,settings);
+    assert.equal(profile.credits,9200);
+  }
+});
 test('Acceleration, brake and nitro change velocity without changing mass',()=>{
   const a=createBody(CARS[0],emptyUpgrades(),0,0,0),b=createBody(CARS[0],emptyUpgrades(),0,0,0),input={...neutralInput(),throttle:1};
   for(let i=0;i<720;i++){stepBody(a,input,STEP,1,0);stepBody(b,{...input,boost:true},STEP,1,0);}assert(b.x>a.x*1.15);assert(b.nitro<a.nitro);
