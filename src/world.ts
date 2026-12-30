@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { track as defaultTrack, type Track } from './track.ts';
+import {districts,crossingMarks} from './districts.ts';
+import {junctions,hasDistrict} from './traffic.ts';
 import {lavaField,volcanicOutcrop,cinders} from './magma.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { slopeAt,surfaces,type Surface } from './terrain.ts';
@@ -321,7 +323,8 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   const theme=CIRCUITS[track.region],region=track.region,random=rng(9000+region),scenery:{kind:string;x:number;z:number;radius:number;clearance:number}[]=[];
   scene.userData.scenery=scenery;
   const magma=region===MAGMA_RIFT;
-  const groundTexture=magma?null:canvasTexture(512,512,c=>{
+  const district=hasDistrict(region),crossings=junctions(track);
+  const groundTexture=magma||district?null:canvasTexture(512,512,c=>{
     c.fillStyle=theme.ground;c.fillRect(0,0,512,512);
     for(let i=0;i<12000;i++){c.fillStyle=i%2?'#ffffff08':'#00000008';c.fillRect(random()*512,random()*512,1,1);}
     // Repeating topographic bands, fractured lava and dock markings below the road.
@@ -357,7 +360,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   if(groundTexture){groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(12,12);groundTexture.anisotropy=16;}
   const lava=magma?lavaField():null;
   if(lava){scene.userData.lavaTime=lava.uniforms.seconds;scene.add(cinders(lava.uniforms.seconds));}
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),lava??new THREE.MeshBasicMaterial({map:groundTexture}));ground.rotation.x=-Math.PI/2;ground.position.set(90,-.08,85);scene.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),lava??new THREE.MeshBasicMaterial({map:groundTexture}));ground.rotation.x=-Math.PI/2;ground.position.set(90,district?-4:-.08,85);scene.add(ground);
   const mats=new Map<Surface,THREE.Material>();
   function pavement(kind:Surface){
     const previous=mats.get(kind);if(previous)return previous;
@@ -383,7 +386,10 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   const props=new Map<string,THREE.Group>();
   function group(x:number,z:number){const key=Math.floor(x/20)+','+Math.floor(z/20);let g=props.get(key);if(!g){g=new THREE.Group();props.set(key,g);}return g;}
   const viaduct=region===1||region===8||magma;
-  if([2,4,5,7].includes(region))embankments(scene,track);
+  if(district){
+    districts(scene,track,group,scenery,(x,z,r)=>roadClearance(x,z,r,track));
+    for(const j of crossings)crossingMarks(track,j,group);
+  }else if([5,7].includes(region))embankments(scene,track);
   // Directional reflectors line the outside of bends and long grades.
   for(let i=0;i<track.samples.length;i+=12){
     const p=track.samples[i],grade=slopeAt(region,p.x,p.y,p.heading);
@@ -407,8 +413,19 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       const part=box(g,color,x,level,z,len+.025,h,d,-rail.heading);
       part.updateMatrix();part.matrix.elements[1]=slope*len;part.matrixAutoUpdate=false;
     };
+    const crossing=crossings.find(j=>Math.abs(rail.x-j.x)<330&&Math.abs(rail.y-j.y)<Math.abs(dy)+74);
+    if(crossing){
+      // Flush rumble strip at the race boundary. Keep the same collision line.
+      const count=Math.ceil(rail.length/18);
+      for(let k=0;k<count;k++){
+        const t=(k+.5)/count,py=rail.y+dy*(2*t-1),open=Math.abs(py-crossing.y)<78;
+        const height=open?.06:.49;
+        box(g,k%2?'#ffe699':'#47423e',x+dx*UNIT*(2*t-1),a+(b-a)*t+height/2,z+dy*UNIT*(2*t-1),len/count+.014,height,.16,-rail.heading);
+      }
+      continue;
+    }
     beam(theme.verge,y+.25,.5,.14);beam(theme.accent,y+.51,.05,.17);
-    if(y>.08){
+    if(y>.08&&(!district||region===4&&Math.abs(rail.x-3040)<540)){
       beam(viaduct?'#182032':'#504b46',y*.5-.08,y+.22,.18);
       if(viaduct&&i%3===0)box(g,'#425776',x,y*.49,z,.35,y,.34,-rail.heading);
     }
@@ -420,7 +437,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   const painted=new Map<THREE.Texture,THREE.Matrix4[]>(),transform=new THREE.Object3D();
   function stamp(texture:THREE.Texture,x:number,z:number,w:number,h:number,rotation=0){transform.position.set(x,.09,z);transform.rotation.set(-Math.PI/2,0,rotation);transform.scale.set(w,h,1);transform.updateMatrix();if(!painted.has(texture))painted.set(texture,[]);painted.get(texture)!.push(transform.matrix.clone());}
   const natural=magma||[2,4,5,7].includes(region),night=region===1,treeGeometry=new THREE.ConeGeometry(1,1,7);
-  for(let i=0;i<165;i++)for(const side of [-1,1]){
+  if(!district)for(let i=0;i<165;i++)for(const side of [-1,1]){
     const p=track.at((i+.25)/165*track.length),size=1.4+random()*2.2,d=(p.width*UNIT/2+size+1.8+random()*8)*side;
     const x=p.x*UNIT-Math.sin(p.heading)*d,z=p.y*UNIT+Math.cos(p.heading)*d,radius=size*1.2,clearance=roadClearance(x,z,radius,track);
     if(clearance<1||scenery.some(s=>Math.hypot(s.x-x,s.z-z)<s.radius+radius+.4))continue;
@@ -454,7 +471,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
     }
   }
   // Floating ground labels would sit on molten lava. The HUD still names each section.
-  if(!magma)for(let i=0;i<7;i++){
+  if(!magma&&!district)for(let i=0;i<7;i++){
     const p=track.at((i+.03)/7*track.length),d=p.width/2+(natural?275:125),x=(p.x-Math.sin(p.heading)*d)*UNIT,z=(p.y+Math.cos(p.heading)*d)*UNIT;
     if(roadClearance(x,z,2.5,track)>.5)stamp(labelTexture(theme.sections[i],theme.asphalt,theme.accent),x,z,4.8,1,-p.heading-Math.PI/2);
   }

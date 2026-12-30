@@ -83,7 +83,7 @@ export function part(group:THREE.Group,geometry:THREE.BufferGeometry,color:THREE
 export const box=(g:THREE.Group,c:THREE.ColorRepresentation,x:number,y:number,z:number,w:number,h:number,d:number,r=0)=>part(g,boxGeometry,c,x,y,z,w,h,d,r);
 export const cylinder=(g:THREE.Group,c:THREE.ColorRepresentation,x:number,y:number,z:number,r:number,h:number)=>part(g,cylinderGeometry,c,x,y,z,r,h,r);
 export const rock=(g:THREE.Group,c:THREE.ColorRepresentation,x:number,y:number,z:number,w:number,h:number,d:number)=>part(g,sphereGeometry,c,x,y,z,w,h,d);
-export function bake(group:THREE.Group,material=matte){
+export function bake(group:THREE.Group,material:THREE.Material=matte){
   const geometries:THREE.BufferGeometry[]=[];group.updateMatrixWorld(true);
   group.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const geometry=(object.geometry.index?object.geometry.toNonIndexed():object.geometry.clone());geometry.applyMatrix4(object.matrixWorld);const color=(object.material as THREE.MeshBasicMaterial).color,colors=new Float32Array(geometry.attributes.position.count*3);for(let i=0;i<colors.length;i+=3){colors[i]=color.r;colors[i+1]=color.g;colors[i+2]=color.b;}geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.deleteAttribute('uv');geometries.push(geometry);(object.material as THREE.Material).dispose();});
   const merged=mergeGeometries(geometries);for(const geo of geometries)geo.dispose();const mesh=new THREE.Mesh(merged,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;

@@ -122,7 +122,7 @@ test('Changed layouts archive old lap times while keeping tour progress and tuni
   old.tour[0]={best:39,events:[1,2,1],boss:true};old.tour[2]={best:31,events:[1,2,3],boss:true};
   const current=validateProfile(old);
   assert.equal(current.tour[0].best,39);assert.equal(current.tour[2].best,0);
-  assert.equal(current.tour[2].previousBest,31);assert.equal(current.tour[2].layoutVersion,3);
+  assert.equal(current.tour[2].previousBest,31);assert.equal(current.tour[2].layoutVersion,4);
   assert.deepEqual(current.tour[2].events,[1,2,3]);assert(current.tour[2].boss);
   assert.equal(current.credits,7000);assert.equal(current.upgrades.viper.engine,4);
   recordRace(current,2,result('time',1,45));assert.equal(current.tour[2].best,45);

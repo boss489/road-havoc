@@ -68,7 +68,7 @@ try{
         const p=window.__havoc.profile;
         return [p.credits,p.upgrades.viper.engine,p.tour[0].best,p.tour[1]];
       });
-      assert.deepEqual(report.legacy,[8591,4,37,{best:0,layoutVersion:3,previousBest:31,archivedBests:{1:42,2:31},boss:true,events:[1,3,1]}]);
+      assert.deepEqual(report.legacy,[8591,4,37,{best:0,layoutVersion:4,previousBest:31,archivedBests:{1:42,2:31},boss:true,events:[1,3,1]}]);
     }
     await click('race-menu');await page.locator('#race-region').selectOption(String(region));
     await page.locator(laps?'[data-mode=classic]':'[data-mode=time]').click();if(region===1||region===2){
@@ -88,7 +88,7 @@ try{
       report.ghosts=await page.evaluate(async()=>{
         const db=await new Promise(resolve=>{const req=indexedDB.open('road-havoc');req.onsuccess=()=>resolve(req.result);});
         const store=db.transaction('save').objectStore('save');
-        return Promise.all(['ghost','ghost-1','ghost-1-v2','ghost-1-v3'].map(k=>new Promise(resolve=>{
+        return Promise.all(['ghost','ghost-1','ghost-1-v2','ghost-1-v4'].map(k=>new Promise(resolve=>{
           const req=store.get(k);req.onsuccess=()=>resolve([k,req.result?.time,req.result?.frames?.length]);
         })));
       });

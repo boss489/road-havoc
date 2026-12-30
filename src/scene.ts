@@ -1,3 +1,4 @@
+import { hasDistrict } from './traffic.ts';
 import * as THREE from 'three';
 import { CARS, STEP, ITEMS, angleDelta, clamp, type Item } from './data.ts';
 import type { Controls } from './input.ts';
@@ -5,6 +6,7 @@ import { Race, type Racer, type RaceEvent, type Hazard } from './race.ts';
 import type { Profile, Ghost } from './storage.ts';
 import { track, type Track } from './track.ts';
 import { slopeAt,type Surface } from './terrain.ts';
+import { roadUser } from './street-vehicles.ts';
 import { rockMarker } from './magma.ts';
 import { CIRCUITS } from './circuits.ts';
 import { buildWorld, canvasTexture, labelTexture } from './world.ts';
@@ -22,6 +24,7 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  private roadUsers:ReturnType<typeof roadUser>[]=[];
   private rockMarkers:ReturnType<typeof rockMarker>[]=[];
   chargePath=new THREE.Group();
   chargeMark=mesh(ringGeo,'#ffca55');
@@ -64,7 +67,22 @@ export class RoadScene {
     this.resize();window.addEventListener('resize',()=>this.resize());this.renderer.setAnimationLoop(time=>this.update(time));
     this.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();if(this.race&&!this.race.paused)this.controls.onPause?.();});
   }
-  resize(){if(!this.renderer)return;const q=this.profile.settings.quality;this.renderer.setPixelRatio(q==='low'?.8:Math.min(devicePixelRatio,q==='medium'?1.25:q==='high'?2.5:2));this.renderer.setSize(innerWidth,innerHeight);this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.renderer.shadowMap.enabled=q!=='low';const shadowSize=q==='low'||q==='medium'?1024:2048;if(this.sun.shadow.mapSize.x!==shadowSize){this.sun.shadow.mapSize.set(shadowSize,shadowSize);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}if(this.race){this.updateCamera(0,1,true);this.renderer.render(this.world,this.camera);}}
+  resize(){
+    if(!this.renderer)return;
+    const q=this.profile.settings.quality;
+    this.renderer.setPixelRatio(q==='low'?.8:Math.min(devicePixelRatio,q==='medium'?1.25:q==='high'?2.5:2));
+    this.renderer.setSize(innerWidth,innerHeight);
+    this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();
+    this.renderer.shadowMap.enabled=q!=='low';
+    // Dense districts have more shadow casters. Keep the car and HUD resolution unchanged.
+    const compact=q==='auto'&&hasDistrict(this.region)&&Math.min(innerWidth,innerHeight)<600;
+    const shadowSize=q==='low'||q==='medium'||compact?1024:2048;
+    if(this.sun.shadow.mapSize.x!==shadowSize){
+      this.sun.shadow.mapSize.set(shadowSize,shadowSize);
+      this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
+    }
+    if(this.race){this.updateCamera(0,1,true);this.renderer.render(this.world,this.camera);}
+  }
   setCircuit(track:Track){
     if(this.region===track.region)return;
     const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
@@ -76,6 +94,10 @@ export class RoadScene {
   }
   startRace(race:Race,profile:Profile){
     this.setCircuit(race.track);
+    for(const view of this.roadUsers)release(view.root);
+    this.roadUsers=race.traffic?.cars.map(c=>{
+      const view=roadUser(race.track,c);this.world.add(view.root);return view;
+    })??[];
     if(race.rockfall){
       if(!this.rockMarkers.length)this.rockMarkers=race.rockfall.sites.map(site=>{
         const marker=rockMarker(race.track,site);this.scenery.add(marker.root);return marker;
@@ -135,7 +157,7 @@ export class RoadScene {
   updateCamera(dt:number,t:number,immediate=false){
     const r=this.race!,b=r.player.body,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t,rotation=this.profile.settings.rotation,landscape=innerWidth>innerHeight&&innerHeight<550;
     if(rotation>0)this.cameraAngle+=angleDelta(-heading-Math.PI/2+.38,this.cameraAngle)*Math.min(1,dt*(1+rotation*2));else this.cameraAngle=.4;
-    const speed=Math.hypot(b.vx,b.vy),look=(landscape?0:innerHeight>innerWidth?95:120)+(r.rockfall?70:0);
+    const speed=Math.hypot(b.vx,b.vy),look=(landscape?0:innerHeight>innerWidth?95:120)+(r.rockfall||r.traffic?70:0);
     let tx=b.px+(b.x-b.px)*t+Math.cos(heading)*look,ty=b.py+(b.y-b.py)*t+Math.sin(heading)*look;
     // Narrow displays need room for the opposite lane while the driver evades a strike.
     if(r.rockfall&&innerHeight>innerWidth){
@@ -149,7 +171,7 @@ export class RoadScene {
     // A closer cruising lens gives road detail motion; nitro opens it smoothly on ignition.
     this.boostLens+=((b.boosting?1:0)-this.boostLens)*(1-Math.exp(-dt*(b.boosting?8:3)));
     const fov=38+this.boostLens*7;if(Math.abs(this.camera.fov-fov)>.01){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
-    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
+    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall||r.traffic?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
     this.shake=Math.max(0,this.shake-dt*3);const jitter=this.profile.settings.shake?Math.sin(r.time*90)*(this.shake*.12+this.boostLens*.025):0;
     const target=new THREE.Vector3(this.cameraX*UNIT,r.track.heightAt(b.x,b.y)*UNIT,this.cameraY*UNIT);
     // Tilt into long climbs, open the view over a descent without following the short bumps.
@@ -283,6 +305,7 @@ export class RoadScene {
       arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
     });
     const race=this.race!;
+    race.traffic?.cars.forEach((c,i)=>this.roadUsers[i].update(c));
     if(race.rockfall){
       this.scenery.userData.lavaTime.value=race.time;
       race.rockfall.sites.forEach((p,i)=>this.rockMarkers[i].update(race.countdown>0||race.matchOver?Infinity:p.remaining,this.cameraAngle));

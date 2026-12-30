@@ -2,6 +2,7 @@ import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
+import { Traffic, hasDistrict } from './traffic.ts';
 import { Rockfall } from './rockfall.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { Sunset, harborEntry } from './sunset.ts';
@@ -16,12 +17,14 @@ export class Race {
   practice=false;
   sunset?:Sunset;
   rockfall?:Rockfall;
+  traffic?:Traffic;
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
   localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
   constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0) {
     this.track=region?new Track(region):track;this.mode=mode;this.random=rng(seed);
     if(!this.track.region)this.sunset=new Sunset();
+    if(hasDistrict(region)&&(mode==='classic'||mode==='combat'))this.traffic=new Traffic(this.track);
     if(region===MAGMA_RIFT)this.rockfall=new Rockfall(this.track,mode==='time'?1:seed);
     const total=mode==='time'?1:mode==='boss'?2:count;
     for(let i=0;i<total;i++) {
@@ -32,7 +35,7 @@ export class Race {
       b.groundHeight=this.track.heightAt(b.x,b.y);
       this.racers.push({id:i,name:i===0?'YOU':mode==='boss'?CIRCUITS[this.track.region].boss.name:AI_NAMES[i-1],body:b,input:neutralInput(),personality:PERSONALITIES[i%5],s:p.s,previousS:p.s,progress:s,gate:0,lap:1,lastLap:0,laps:[],finished:0,hint:-1,item:null,itemCooldown:2+i,destroyed:0,recovery:0,lane,shortcut:i%4===0,kills:0,respawns:0,hits:0,nearMisses:0,boosts:0,wasBoosting:false,topSpeed:0,airTime:0,slip:0,nearestDistance:0,recoveries:0,wrecks:0,errorTime:0});
     }
-    for(const fraction of [.085,.235,.415,.60,.80,.94])for(const offset of [-65,65]){
+    for(const fraction of [hasDistrict(region) ? .16 : .085,.235,.415,.60,.80,.94])for(const offset of [-65,65]){
       const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,s:p.s,kind:'item',cooldown:0});
     }
     for(const fraction of [.34,.87]){const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
@@ -79,6 +82,12 @@ export class Race {
       if(h.owner===r.id||h.type==='airstrike')continue;
       const dx=h.x-b.x,dy=h.y-b.y,ahead=dx*Math.cos(p.heading)+dy*Math.sin(p.heading),side=-dx*Math.sin(p.heading)+dy*Math.cos(p.heading);
       if(ahead>0&&ahead<look+90&&Math.abs(side+offset-lane)<h.radius+32)lane=clamp(offset+side+(side>0?-1:1)*(h.radius+48),-p.width*.5+35,p.width*.5-35);
+    }
+    const escape=this.traffic?.avoid(r.s,speed);
+    if(escape!==undefined){
+      lane=escape;
+      if(threats.some(o=>o.ahead>-85&&o.ahead<145&&Math.abs(offset+o.side-lane)<54))
+        targetSpeed=Math.min(targetSpeed,245);
     }
     const rock=this.rockfall?.ahead(r.s);
     if(rock&&rock.s-r.s<Math.max(460,speed*1.5)&&rock.s-r.s<speed*rock.remaining*STEP+200){
@@ -193,6 +202,7 @@ export class Race {
       if(this.tick%12===0)this.slipstream(r,dt*12);
     }
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
+    this.traffic?.update(this);
     this.rockfall?.update(this);
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
     const direction=this.track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}

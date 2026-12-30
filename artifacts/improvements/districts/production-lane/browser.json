@@ -1,0 +1,120 @@
+{
+  "phase": "production-lane",
+  "base": "http://127.0.0.1:49716/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:49716/road-havoc/assets/index-CtMT5zc3.js",
+  "sha256": "c726e1560b8f134d5d29588f3551bdcb57c0d4b747df8b3cb627dd704a0fcf17",
+  "alert": {
+    "time": "00:02.38",
+    "guide": "⚠ 버스 →  접근",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "enter": {
+    "time": "00:04.48",
+    "guide": "⚠ 버스 →  횡단 중",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "exit": {
+    "time": "00:05.28",
+    "guide": "",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "on": {
+    "time": "00:06.92",
+    "guide": "",
+    "health": "100%",
+    "notice": "기관총 획득",
+    "nitro": "true",
+    "fuel": "54"
+  },
+  "off": {
+    "time": "00:07.92",
+    "guide": "",
+    "health": "82.3087%",
+    "notice": "기관총 획득",
+    "nitro": "false",
+    "fuel": "42"
+  },
+  "restart": {
+    "time": "00:02.77",
+    "guide": "⚠ 버스 →  횡단 중",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "input": [
+    [
+      "pointerdown",
+      "left",
+      true,
+      "00:02.98"
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      "00:03.43"
+    ],
+    [
+      "pointerdown",
+      "right",
+      true,
+      "00:03.77"
+    ],
+    [
+      "pointerup",
+      "right",
+      true,
+      "00:04.48"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:06.53"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:06.53"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:07.48"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:07.48"
+    ],
+    [
+      "keydown",
+      "Escape",
+      true,
+      "00:07.92"
+    ],
+    [
+      "keyup",
+      "Escape",
+      true,
+      "00:07.92"
+    ]
+  ],
+  "passed": true
+}

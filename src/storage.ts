@@ -29,7 +29,8 @@ export function validateProfile(raw:unknown):Profile {
     }
     if(changed){
       if(raw.layoutVersion===2&&finite(raw.previousBest,0,1e6))archivedBests[1]=raw.previousBest;
-      if(best)archivedBests[raw.layoutVersion===2?2:1]=best;
+      const previousVersion=Number.isInteger(raw.layoutVersion)&&raw.layoutVersion>0&&raw.layoutVersion<version?raw.layoutVersion:1;
+      if(best)archivedBests[previousVersion]=best;
     }
     return {best:changed?0:best,...(Object.keys(archivedBests).length?{archivedBests}:{}),events:[0,1,2].map(j=>Math.floor(finite(raw.events?.[j],0,12))),boss:raw.boss===true,
       ...(version>1?{layoutVersion:version}:{}),...(previousBest?{previousBest}:{})};

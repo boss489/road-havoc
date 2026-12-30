@@ -5,28 +5,29 @@ import {execFileSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const base='http://127.0.0.1:46371/road-havoc/',out='artifacts/improvements/magma-rift/'+(process.argv[2]||'rooms')+'/';
+const traffic=process.argv[3]==='traffic',course=traffic?2:10;
+const base='http://127.0.0.1:49716/road-havoc/',out='artifacts/improvements/districts/'+(process.argv[2]||'magma-rooms')+'/';
 await mkdir(out,{recursive:true});
-const oldRoot='test-results/magma-rift/v5';
+const oldRoot='test-results/districts/v6';
 await mkdir(oldRoot,{recursive:true});
-const source=execFileSync('git',['archive','66cee0b','--','src','index.html','vite.config.ts','package.json'],{maxBuffer:8e6});
+const source=execFileSync('git',['archive','68c925e','--','src','index.html','vite.config.ts','package.json'],{maxBuffer:8e6});
 execFileSync('tar',['-x','-C',oldRoot],{input:source});
-for(const version of [5,6]){
- await build({root:version===5?oldRoot:'.',publicDir:resolve('public'),logLevel:'error',
+for(const version of [6,7]){
+ await build({root:version===6?oldRoot:'.',publicDir:resolve('public'),logLevel:'error',
   define:{'import.meta.env.DEV':'true','import.meta.env.PROD':'false'},
-  build:{outDir:resolve('test-results/magma-rift/bundle-v'+version),emptyOutDir:true}});
+  build:{outDir:resolve('test-results/districts/bundle-v'+version),emptyOutDir:true}});
 }
 const launch=()=>chromium.launch({args:['--single-process','--in-process-gpu']});
 let b=await launch();
-const report={browser:b.version(),base,v5:'66cee0b',v6:'local',signaling:'Local in-memory PeerJS signaling',cases:[],errors:[]};
+const report={browser:b.version(),base,v6:'68c925e',v7:'local',signaling:'Local in-memory PeerJS signaling',cases:[],errors:[]};
 const click=(p,action)=>p.locator('[data-action='+action+']').first().click();
 const snapshot=p=>p.evaluate(()=>{
  const h=window.__havoc,r=h.room;
  return {region:r.region,status:r.status,match:r.match,hasRace:!!(r.race||h.race),links:r.links.size,members:r.members.map(m=>({peer:m.peer,car:m.car,ready:m.ready})),credits:h.profile.credits,races:h.profile.races};
 });
 try{
- for(const [hv,gv] of [[5,6],[6,5]]){
- if(hv===6){await b.close();b=await launch();}
+ for(const [hv,gv] of [[6,7],[7,6]]){
+ if(hv===7){await b.close();b=await launch();}
  const c=await b.newContext({viewport:{width:980,height:600},serviceWorkers:'block'});
  const item={host:hv,guest:gv,bundles:{},signaling:[],pipes:[]};report.cases.push(item);
  const peers=new Map();
@@ -36,7 +37,7 @@ try{
     socket.send(JSON.stringify({type:'OPEN'}));
  });
  async function tab(ver,id){
-   const root='test-results/magma-rift/bundle-v'+ver+'/';
+   const root='test-results/districts/bundle-v'+ver+'/';
    const p=await c.newPage();p.setDefaultTimeout(18000);
    p.on('pageerror',e=>report.errors.push(e.message));
    await p.route('**/*',r=>{
@@ -54,7 +55,7 @@ try{
  const host=await tab(hv,'host');
  await click(host,'online-host');await host.waitForFunction(()=>window.__havoc.room?.status==='lobby');
  const code=await host.locator('.room-code strong').textContent();
- await host.locator('#online-region').selectOption(hv===6?'10':'1');
+ await host.locator('#online-region').selectOption(hv===7?String(course):'1');
  async function join(ver,id){
    const g=await tab(ver,id);
    await g.locator('#online-car').selectOption('volt');
@@ -84,7 +85,7 @@ try{
  item.events=await host.evaluate(()=>window.wire?.filter(e=>e.id==='mismatch')||[]);
  item.guest=await guest.evaluate(()=>({room:!!window.__havoc.room,race:!!window.__havoc.race,races:window.__havoc.profile.races}));
  item.incumbent=await incumbent.evaluate(()=>{const r=window.__havoc.room;return {status:r.status,match:r.match,hasRace:!!r.race,members:r.members};});
- assert.deepEqual(item.before,item.after);assert.equal(item.before.status,'lobby');assert.equal(item.before.region,hv===6?10:1);
+ assert.deepEqual(item.before,item.after);assert.equal(item.before.status,'lobby');assert.equal(item.before.region,hv===7?course:1);
  assert(!item.before.hasRace&&!item.guest.room&&!item.guest.race&&!item.incumbent.hasRace);
  assert.deepEqual(item.incumbent.members,item.before.members);
  if(item.events.length){
@@ -92,7 +93,31 @@ try{
    assert(item.events.some(e=>e.tx?.type==='error'));assert(!item.events.some(e=>['lobby','go','start'].includes(e.tx?.type)));
  }
  await host.screenshot({path:out+'v'+hv+'-lobby.jpg'});
- if(hv===6){
+ if(hv===7&&traffic){
+  await click(host,'online-start');
+  await incumbent.waitForSelector('#guide.rock-alert');
+  const observe=p=>p.evaluate(()=>{
+    const {room,race:r}=window.__havoc;
+    return {time:r.time,region:r.track.region,car:r.traffic.cars[0],hud:document.querySelector('#guide').textContent,status:room.status};
+  });
+  item.approach=await Promise.all([host,incumbent].map(observe));
+  for(const s of item.approach){
+    assert.equal(s.region,course);assert.equal(s.status,'racing');assert(s.car.bus);
+    assert.match(s.hud,/버스/);
+    assert(Math.abs(s.car.x-(s.car.point.x+(Math.round(s.time*120)/120-s.car.point.first)*142))<.01);
+  }
+  assert.deepEqual(item.approach[0].car.point,item.approach[1].car.point);
+  await incumbent.keyboard.down('d');
+  await host.waitForFunction(()=>window.__havoc.race.racers[1].input.steer>.5);
+  item.receivedRight=true;await incumbent.keyboard.up('d');
+  await incumbent.waitForFunction(()=>window.__havoc.race.time>3.85);
+  await incumbent.screenshot({path:out+'guest-bus.jpg'});
+  await incumbent.waitForFunction(()=>window.__havoc.race.time>5.35);
+  item.exit=await observe(incumbent);assert(item.exit.car.x>item.exit.car.point.x);
+  if(item.pipes[0].transport.startsWith('Broadcast')){
+    item.delivery=await incumbent.evaluate(()=>window.wire.flatMap(e=>e.rx?.events||[]).filter(e=>e.text==='버스 접촉'));
+  }
+ }else if(hv===7){
   await click(host,'online-start');
   await incumbent.waitForSelector('#guide.rock-alert');
   const readSite=p=>p.evaluate(()=>{

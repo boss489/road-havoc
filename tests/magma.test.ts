@@ -32,7 +32,7 @@ test('Magma bonus is independent of 10 existing layouts, rewards and championshi
   assert.equal(tourPoints(migrated),1050);
   assert(!bossPrize(migrated,0)&&!bossPrize(migrated,9));
   for(let i=0;i<10;i++){
-    assert.equal(CIRCUITS[i].layoutVersion,i?3:1);
+    assert.equal(CIRCUITS[i].layoutVersion,i===0?1:i<=4?4:3);
     assert.equal(new Race('viper',emptyUpgrades(),'time',1,1,i).rockfall,undefined);
   }
 });
@@ -115,10 +115,10 @@ test('Time trial fixes the sequence. Other events use a separate seed and AI ste
   r.ai(r.player);assert(r.player.input.steer<-.2);
 });
 
-test('v6 host and guest share warning, impact and clearing ticks, reject wrong course or seed',()=>{
+test('v7 host and guest share warning, impact and clearing ticks, reject wrong course or seed',()=>{
   const members=['host','guest'].map(peer=>({peer,car:'viper',ready:true}));
   const host=networkRace(members,'host',42,10),guest=networkRace(members,'guest',42,10);
-  assert.equal(NET_VERSION,6);
+  assert.equal(NET_VERSION,7);
   host.paused=false;
   for(const tick of [270,474,570,715]){
     while(host.rockfall!.tick<tick)host.update();

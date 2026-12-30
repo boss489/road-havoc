@@ -11,10 +11,10 @@ export const MAGMA_RIFT=10;
 export const TOUR_COUNT=10;
 const layouts:number[][][]=[[],
   // Downtown viaduct, dunes, docks, switchbacks, ice lobes, street hooks, caldera, speedway, finale.
-  [[1700,3800],[1700,2900],[1700,1990],[2030,1430],[2650,1450],[3050,2020],[3580,2030],[3900,1400],[4460,1000],[5100,1260],[5260,2100],[5190,2790],[4760,3110],[4080,3150],[3700,3500],[4060,3920],[4860,3960],[5120,4450],[4690,4970],[3650,4990],[2600,4990],[1900,4620]],
-  [[1760,3980],[1860,3000],[2430,2360],[2480,1550],[3100,1020],[3900,1320],[4900,3090],[5050,4030],[4310,4680],[3290,4480],[2380,4810]],
-  [[1600,4400],[1600,3210],[2040,2640],[1700,2020],[1790,1370],[2440,1000],[3130,1390],[3180,2320],[3590,2720],[4550,2410],[5220,2880],[5220,3880],[4470,4500],[3550,4270],[2780,4900],[1930,4900]],
-  [[1550,4500],[1550,3000],[1550,1600],[2100,1100],[2900,1000],[3820,1430],[3450,2030],[2510,2330],[2580,3000],[3430,3210],[4210,2950],[4530,2010],[5110,2060],[5300,3000],[5150,4000],[4500,4700],[3300,5100],[2200,5100]],
+  [[1700,4050],[1700,3100],[1700,1900],[2100,1350],[2650,1450],[3050,2020],[3580,2030],[3900,1400],[4460,1000],[5100,1260],[5250,1960],[5250,2780],[4760,3110],[4080,3150],[3700,3500],[4060,3920],[4860,3960],[5120,4450],[4690,4970],[3670,4640],[2800,5020],[1804,4890]],
+  [[1740,4070],[1740,3100],[1740,2000],[2180,1260],[3000,1330],[3670,1900],[4530,1810],[4920,2410],[5020,3410],[4770,4160],[4010,4660],[3120,4260],[2240,4790],[1800,4480]],
+  [[1600,4440],[1600,3380],[1600,2440],[2110,2000],[1830,1230],[2440,1000],[3130,1390],[3160,2290],[3680,2690],[4550,2200],[5170,2750],[5170,3810],[4470,4500],[3550,4270],[2780,4900],[1728,4900]],
+  [[1550,4500],[1550,3000],[1550,1600],[2270,940],[3210,930],[3890,1380],[3560,1940],[2370,2250],[2400,2890],[3450,3160],[4200,2760],[4380,1600],[5080,1600],[5180,2710],[5170,4010],[4500,4700],[3300,5100],[1712,5100]],
   [[1600,4300],[1350,3390],[1680,2300],[2570,1800],[3600,970],[4730,1220],[5150,2150],[4630,2740],[3630,3200],[3660,3950],[4500,4500],[4200,5100],[3300,5200],[2400,4800]],
   [[1600,4500],[1600,3300],[2000,2700],[2900,2700],[3300,2200],[3000,1600],[2050,1600],[2100,950],[3550,850],[4630,1050],[5160,1790],[4700,2440],[4010,3200],[4800,4100],[4500,4900],[3300,5100],[2200,5100]],
   [[1600,4400],[1600,3100],[1800,1900],[2190,1160],[2770,1260],[2880,2000],[2760,2880],[2990,3580],[3510,3920],[4010,3580],[4300,2860],[4010,1770],[4330,1060],[5000,1700],[5300,2800],[5200,4200],[4500,5000],[3300,5000],[2200,5000]],
@@ -24,10 +24,10 @@ const layouts:number[][][]=[[],
 ];
 const routes:{difficulty:number;character:string;tip:string;shortcut:[number,number];narrowing:[number,number,number]}[]=[
   {difficulty:2,character:'해안 복합 코스',tip:'긴 직선에서 가속하고 항구의 좁은 코너 전에 감속하세요.',shortcut:[10,12],narrowing:[.38,.47,50]},
-  {difficulty:2,character:'고가 시케인과 도심 헤어핀',tip:'고가도로의 좌우 굴곡을 지나면 젖은 내리막입니다. 헤어핀에 들어가기 전에 감속하세요.',shortcut:[16,18],narrowing:[.54,.71,32]},
-  {difficulty:1,character:'모래 언덕과 자갈 내리막',tip:'모래 구간은 속도가 빨리 줄어듭니다. 능선을 넘고 오른쪽 자갈길에서 조향을 줄이세요.',shortcut:[6.5,8],narrowing:[0,0,0]},
-  {difficulty:2,character:'컨테이너 굴곡과 물길',tip:'컨테이너 사이의 좌우 굴곡은 짧게 꺾고, 얕은 물길은 바퀴를 곧게 맞춰 건너세요.',shortcut:[10.5,12.5],narrowing:[.30,.43,25]},
-  {difficulty:3,character:'고갯길과 계곡 점프',tip:'첫 고개를 넘은 뒤 자갈길에서 감속하세요. 두 번째 내리막 끝에서 점프 지름길로 진입할 수 있습니다.',shortcut:[14,16],narrowing:[.28,.57,25]},
+  {difficulty:2,character:'야시장 사거리와 고가 시케인',tip:'고가도로의 좌우 굴곡을 지나면 젖은 내리막입니다. 헤어핀에 들어가기 전에 감속하세요.',shortcut:[16,18],narrowing:[.54,.71,32]},
+  {difficulty:1,character:'사막 마을과 과수원 고개',tip:'마을 교차로를 지나 모래 능선과 과수원 사이를 달립니다. 모래로 진입하기 전에 속도를 줄이세요.',shortcut:[8,10],narrowing:[0,0,0]},
+  {difficulty:2,character:'부두 하역장과 운하 다리',tip:'컨테이너 사이의 좌우 굴곡은 짧게 꺾고, 얕은 물길은 바퀴를 곧게 맞춰 건너세요.',shortcut:[10.5,12.5],narrowing:[.30,.43,25]},
+  {difficulty:3,character:'침엽수 협곡과 절벽 교량',tip:'첫 고개를 넘은 뒤 자갈길에서 감속하세요. 두 번째 내리막 끝에서 점프 지름길로 진입할 수 있습니다.',shortcut:[14,16],narrowing:[.28,.57,25]},
   {difficulty:3,character:'빙판 더블 에이펙스',tip:'눈길보다 빙판에서 더 오래 미끄러집니다. 얼음이 보이기 전에 감속하고 작게 조향하세요.',shortcut:[10,12],narrowing:[.53,.69,30]},
   {difficulty:4,character:'도심 더블 헤어핀',tip:'젖은 골목에서 두 번 꺾은 뒤 마른 직선에서 추월하세요. 물길에서는 조향을 줄이세요.',shortcut:[13,15],narrowing:[.18,.42,20]},
   {difficulty:4,character:'화산 W자 테크니컬',tip:'화산재와 자갈을 지나 분화구로 내려갑니다. 두 번째 오르막 초입을 노려 가속하세요.',shortcut:[14,16],narrowing:[.25,.60,20]},
@@ -52,9 +52,9 @@ const themes=[
 const sectionNames=[
   ['SUNSET PROMENADE','COASTLINE S-BENDS','LUMEN PARK','HARBOR JUMP','CONTAINER YARD','IRON HAIRPIN','SKYLINE STRAIGHT'],
   ['NEON AVENUE','SKYBRIDGE S','ARCADE ROW','RAIN DESCENT','VIOLET HAIRPIN','NIGHT MARKET','MIDNIGHT STRAIGHT'],
-  ['DUST START','DUNE SWEEP','OASIS BEND','DRY RIVER JUMP','ROCK GARDEN','CANYON TURN','DESERT HIGHWAY'],
+  ['ADOBE MARKET','MESA CLIMB','OASIS PASS','ORCHARD ROAD','QUARRY JUMP','CANAL BEND','VILLAGE LANE'],
   ['DOCK GATE','CRANE ALLEY','TANK FARM','FREIGHT JUMP','CONTAINER RUN','SHIPYARD TURN','IRON STRAIGHT'],
-  ['SUMMIT BASE','RIDGE CLIMB','PINE SWITCHBACK','CLIFF JUMP','STONE PASS','EAGLE TURN','VALLEY STRAIGHT'],
+  ['PINE VILLAGE','RIDGE CLIMB','RAVINE BRIDGE','CLIFF SWITCHBACK','STONE PASS','EAGLE JUMP','VALLEY STRAIGHT'],
   ['FROST GATE','ICE SWEEP','SNOW FOREST','GLACIER JUMP','FROZEN LAKE','WHITE HAIRPIN','AURORA STRAIGHT'],
   ['RAIN AVENUE','CANAL SWEEP','WET S-BENDS','STORM JUMP','WAREHOUSE ROW','RIVER TURN','DOWNTOWN STRAIGHT'],
   ['EMBER GATE','BASALT SWEEP','ASH S-BENDS','CALDERA JUMP','LAVA EDGE','CRATER TURN','CINDER STRAIGHT'],
@@ -77,6 +77,6 @@ const bosses: Circuit['boss'][]=[
 export const CIRCUITS:Circuit[]=REGIONS.map(([name,description],i)=>{
   const [ground,asphalt,verge,accent,sky,roughness,width]=themes[i];
   const grip=Math.min(...surfaceList(i).map(kind=>surfaces[kind].grip));
-  return {name,description,ground,asphalt,verge,accent,sky,grip,roughness,width,sections:sectionNames[i],points:layouts[i],boss:bosses[i===MAGMA_RIFT?7:i],layoutVersion:i===0||i===MAGMA_RIFT?1:3,...routes[i]};
+  return {name,description,ground,asphalt,verge,accent,sky,grip,roughness,width,sections:sectionNames[i],points:layouts[i],boss:bosses[i===MAGMA_RIFT?7:i],layoutVersion:i===0||i===MAGMA_RIFT?1:i<=4?4:3,...routes[i]};
 });
 export const validRegion=(value:unknown):value is number=>Number.isInteger(value)&&Number(value)>=0&&Number(value)<CIRCUITS.length;

@@ -1,0 +1,120 @@
+{
+  "phase": "production",
+  "base": "http://127.0.0.1:49716/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:49716/road-havoc/assets/index-CEWn217Z.js",
+  "sha256": "ebf2a13dc01c2121054918a26ef8f8679ae65c8e3e5080ffb0a6ffd8bc789979",
+  "alert": {
+    "time": "00:02.65",
+    "guide": "⚠ 버스 →  접근",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "enter": {
+    "time": "00:04.72",
+    "guide": "⚠ 버스 →  횡단 중",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "exit": {
+    "time": "00:05.75",
+    "guide": "",
+    "health": "100%",
+    "notice": "중장갑 획득",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "on": {
+    "time": "00:07.53",
+    "guide": "",
+    "health": "87.1341%",
+    "notice": "중장갑 획득",
+    "nitro": "true",
+    "fuel": "47"
+  },
+  "off": {
+    "time": "00:08.78",
+    "guide": "",
+    "health": "87.1341%",
+    "notice": "중장갑 획득",
+    "nitro": "false",
+    "fuel": "26"
+  },
+  "restart": {
+    "time": "00:02.50",
+    "guide": "⚠ 버스 →  접근",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "input": [
+    [
+      "pointerdown",
+      "left",
+      true,
+      "00:03.18"
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      "00:03.62"
+    ],
+    [
+      "pointerdown",
+      "right",
+      true,
+      "00:03.98"
+    ],
+    [
+      "pointerup",
+      "right",
+      true,
+      "00:04.72"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:06.95"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:06.95"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:08.58"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:08.58"
+    ],
+    [
+      "keydown",
+      "Escape",
+      true,
+      "00:08.78"
+    ],
+    [
+      "keyup",
+      "Escape",
+      true,
+      "00:08.78"
+    ]
+  ],
+  "passed": true
+}

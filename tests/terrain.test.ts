@@ -85,5 +85,5 @@ test('v1 and v2 records survive a v3 reload and Sunset stays on the original cou
   const p=defaults();p.tour[1]={layoutVersion:2,best:43,previousBest:50,events:[1,2,1],boss:true};
   const next=validateProfile(validateProfile(p));
   assert.equal(CIRCUITS[0].layoutVersion,1);assert.equal(elevation(0,1550,3400),0);
-  assert.deepEqual(next.tour[1],{best:0,previousBest:43,archivedBests:{1:50,2:43},layoutVersion:3,events:[1,2,1],boss:true});
+  assert.deepEqual(next.tour[1],{best:0,previousBest:43,archivedBests:{1:50,2:43},layoutVersion:4,events:[1,2,1],boss:true});
 });

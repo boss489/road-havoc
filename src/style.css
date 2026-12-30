@@ -181,3 +181,4 @@
   .race-ui:has(.rock-alert) .item-status small{display:none}
   .race-ui:has(.rock-alert) #online-status{top:calc(var(--rock-y) + 67px)}
 }
+.track-preview .traffic-tip{margin:6px 0;color:#ffd28e;font-size:12px;line-height:1.45}

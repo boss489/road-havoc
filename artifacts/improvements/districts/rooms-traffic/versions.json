@@ -1,0 +1,367 @@
+{
+  "browser": "161.0.8219.4",
+  "base": "http://127.0.0.1:49716/road-havoc/",
+  "v6": "68c925e",
+  "v7": "local",
+  "signaling": "Local in-memory PeerJS signaling",
+  "cases": [
+    {
+      "host": 6,
+      "guest": {
+        "room": false,
+        "race": false,
+        "races": 0
+      },
+      "bundles": {
+        "host": {
+          "version": 6,
+          "file": "assets/index-BJFQYFuS.js",
+          "sha256": "d32ba44284fa83d72713cf78ce03ca229e9736d50b32a40c273d613ff2174c38"
+        },
+        "existing": {
+          "version": 6,
+          "file": "assets/index-BJFQYFuS.js",
+          "sha256": "d32ba44284fa83d72713cf78ce03ca229e9736d50b32a40c273d613ff2174c38"
+        },
+        "mismatch": {
+          "version": 7,
+          "file": "assets/index-BFRgdt2F.js",
+          "sha256": "70a8a950edab6345e8dd6414927c4ebb146afeba708bdfd1b7f44e9d712d2feb"
+        }
+      },
+      "signaling": [
+        "OFFER",
+        "ANSWER",
+        "OFFER",
+        "ANSWER"
+      ],
+      "pipes": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ],
+      "before": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-TRWD2NJB",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "after": {
+        "region": 1,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-TRWD2NJB",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "events": [
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "hello",
+            "version": 7,
+            "car": "volt"
+          }
+        },
+        {
+          "id": "mismatch",
+          "tx": {
+            "type": "error",
+            "message": "게임 버전이나 방 참가 정보를 확인해 주세요."
+          }
+        },
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "leave"
+          }
+        }
+      ],
+      "incumbent": {
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "members": [
+          {
+            "peer": "road-havoc-v1-TRWD2NJB",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "host": 7,
+      "guest": {
+        "room": false,
+        "race": false,
+        "races": 0
+      },
+      "bundles": {
+        "host": {
+          "version": 7,
+          "file": "assets/index-BFRgdt2F.js",
+          "sha256": "70a8a950edab6345e8dd6414927c4ebb146afeba708bdfd1b7f44e9d712d2feb"
+        },
+        "existing": {
+          "version": 7,
+          "file": "assets/index-BFRgdt2F.js",
+          "sha256": "70a8a950edab6345e8dd6414927c4ebb146afeba708bdfd1b7f44e9d712d2feb"
+        },
+        "mismatch": {
+          "version": 6,
+          "file": "assets/index-BJFQYFuS.js",
+          "sha256": "d32ba44284fa83d72713cf78ce03ca229e9736d50b32a40c273d613ff2174c38"
+        }
+      },
+      "signaling": [
+        "OFFER",
+        "ANSWER",
+        "OFFER",
+        "ANSWER"
+      ],
+      "pipes": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ],
+      "before": {
+        "region": 2,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-DSJW4PH3",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "after": {
+        "region": 2,
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "links": 1,
+        "members": [
+          {
+            "peer": "road-havoc-v1-DSJW4PH3",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ],
+        "credits": 2500,
+        "races": 0
+      },
+      "events": [
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "hello",
+            "version": 6,
+            "car": "volt"
+          }
+        },
+        {
+          "id": "mismatch",
+          "tx": {
+            "type": "error",
+            "message": "게임 버전이나 방 참가 정보를 확인해 주세요."
+          }
+        },
+        {
+          "id": "mismatch",
+          "rx": {
+            "type": "leave"
+          }
+        }
+      ],
+      "incumbent": {
+        "status": "lobby",
+        "match": 0,
+        "hasRace": false,
+        "members": [
+          {
+            "peer": "road-havoc-v1-DSJW4PH3",
+            "car": "viper",
+            "ready": true
+          },
+          {
+            "peer": "existing",
+            "car": "volt",
+            "ready": true
+          }
+        ]
+      },
+      "approach": [
+        {
+          "time": 2.8166666666666593,
+          "region": 2,
+          "car": {
+            "point": {
+              "x": 1707.4715732332884,
+              "y": 2360.90414743078,
+              "s": 1710,
+              "first": 4.72,
+              "dir": 1,
+              "bus": true,
+              "width": 360,
+              "side": 1,
+              "west": 777.4715732332884,
+              "east": 2637.4715732332884
+            },
+            "x": 1437.198239899955,
+            "y": 2390.90414743078,
+            "heading": 0,
+            "length": 126,
+            "width": 47,
+            "pass": 0,
+            "speed": 142,
+            "seconds": 1.9033333333333333,
+            "bus": true,
+            "visible": true,
+            "hit": 0
+          },
+          "hud": "⚠ 버스 →  횡단 중",
+          "status": "racing"
+        },
+        {
+          "time": 2.6916666666666598,
+          "region": 2,
+          "car": {
+            "point": {
+              "x": 1707.4715732332884,
+              "y": 2360.90414743078,
+              "s": 1710,
+              "first": 4.72,
+              "dir": 1,
+              "bus": true,
+              "width": 360,
+              "side": 1,
+              "west": 777.4715732332884,
+              "east": 2637.4715732332884
+            },
+            "x": 1419.448239899955,
+            "y": 2390.90414743078,
+            "heading": 0,
+            "length": 126,
+            "width": 47,
+            "pass": 0,
+            "speed": 142,
+            "seconds": 2.0283333333333333,
+            "bus": true,
+            "visible": true,
+            "hit": 0
+          },
+          "hud": "⚠ 버스 →  접근",
+          "status": "racing"
+        }
+      ],
+      "receivedRight": true,
+      "exit": {
+        "time": 5.491666666666729,
+        "region": 2,
+        "car": {
+          "point": {
+            "x": 1707.4715732332884,
+            "y": 2360.90414743078,
+            "s": 1710,
+            "first": 4.72,
+            "dir": 1,
+            "bus": true,
+            "width": 360,
+            "side": 1,
+            "west": 777.4715732332884,
+            "east": 2637.4715732332884
+          },
+          "x": 1817.048239899955,
+          "y": 2390.90414743078,
+          "heading": 0,
+          "length": 126,
+          "width": 47,
+          "pass": 0,
+          "speed": 142,
+          "seconds": -0.7716666666666665,
+          "bus": true,
+          "visible": true,
+          "hit": 0
+        },
+        "hud": "",
+        "status": "racing"
+      },
+      "delivery": [
+        {
+          "type": "collision",
+          "x": 1688.4330666326327,
+          "y": 2449.182233877758,
+          "value": 285,
+          "racer": 0,
+          "text": "버스 접촉"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

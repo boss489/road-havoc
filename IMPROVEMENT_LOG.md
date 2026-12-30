@@ -543,3 +543,46 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - [친구 대전 최종](artifacts/improvements/magma-rift/rooms-final/versions.json)에서 v5↔v6 혼합 방 양방향 거절과 기존 대기 상태 보존, v6 게스트 입력·낙석 동기화·다른 시드 무시 통과. [최종 일반 경기 HUD](artifacts/improvements/magma-rift/mobile-grid-verified/browser.json) 네 화면의 잘림과 겹침 0건.
 - 테스트 훅 없는 dist의 /road-havoc/assets/index-Cm9hH8UY.js 응답 SHA-256 3c4739f4503b8d65258f03f36bf23502f46f92d0c58414a3def22831b0f701e6과 디스크 파일 일치. [직진·재시작·니트로](artifacts/improvements/magma-rift/production-verified/browser.json)에서 경고 시 체력 100%, 4.75초 피격 후 77.3913%, 재시작 시 100%와 니트로 OFF. 니트로 전환을 보는 별도 조향 중에는 왼쪽 레일에 닿았다. [터치 회피](artifacts/improvements/magma-rift/production-drive/browser.json)는 화면에 표시된 시간과 경고만 사용했다. 844×390 화면에서 왼쪽 3.08~3.40초, 오른쪽 3.68~4.18초 터치, 5.35초 체력 100%와 속도 247 확인. 이 두 검사는 위치·경과 시간 주입이나 촬영 정지가 없다.
 - 루프백 포트 바인딩이 EPERM으로 제한돼 브라우저의 127.0.0.1:46371/road-havoc/ 요청에 로컬 파일을 직접 응답했다. 외부 서버나 공용 포트를 사용하지 않았다. 실물 폰, 인터넷 WebRTC, 실제 배포·오프라인 재접속, 물리 스피커·기기 진동은 미검증이다. 사용자 프로필은 사용하지 않았다. 이전 증빙 740개와 ROAD-HAVOC-WEB.md의 기준 해시 741개 일치. HEAD 66cee0b 유지, 커밋·푸시·PR·배포 없음.
+
+
+## 마을·산악·항만·도심과 교차 교통 · 2026-12-30
+
+### 1. 변경 전 주행
+- main 68c925e에서 시작. ROAD-HAVOC-WEB.md 원문과 코스, 물리, 저장, 친구 대전, 그래픽 구성 확인. 이전 증빙 해시를 test-results/districts/old.sha에 저장했다.
+- 빠른 경기에서 4개 지역을 선택하고 Chromium 키보드로 니트로를 사용했다. artifacts/improvements/districts/before에 실제 초반 주행, 중간 자동주행과 같은 Three.js 월드를 위에서 렌더한 지도를 저장했다. 사막·산의 반복되는 빈 지면과 길에서 떨어진 부두 시설이 주요 개선 대상이다.
+
+### 2. 레이아웃과 이동 차량
+- 1~4번 지역의 제어점과 구간을 조정했다. 초급 DUST RUN의 마지막 코너 여유와 지역별 길이 차이에 관한 첫 검사 실패를 수정해 기존 기준 통과. 여섯 교차 구간을 배치하고 일반·전투와 친구 대전에만 교통을 적용한다. 고정 시간표와 차량 방향·속도로 AI가 통과할 차선을 예측한다.
+- 변경한 4개 지역은 v4, 나머지는 기존 레이아웃 버전 유지. 이전 고스트 키를 보존하며 v3 랩도 별도 보관한다. 통신은 v7로 구분하고 호스트 시간으로 교통을 재구성한다.
+
+### 3. 환경을 만들고 화면으로 재검사
+- 땅을 코스 전체에 걸친 지형 메시와 지역별 캔버스 한 장으로 구성했다. 높이와 노면은 기존 물리 자료를 공유한다. DUST RUN은 마을 광장과 과수원·농수로, CLIFF EDGE는 산장·침엽수·강과 암벽·교량, IRON HARBOR는 수로·선박·크레인, NEON DISTRICT는 가로망·상가·시장으로 공간을 나눴다.
+- layout 첫 지도에서 마을의 건물 배치 여유를 지나치게 크게 잡아 나무만 남는 문제를 발견했다. 코스 충돌 여유는 그대로 두고 필지 내 배치와 간격을 수정했다. 전체 지도용 카메라의 깊이 정밀도, 계곡 암벽과 산악 차량의 차고, 신호와 경고 시점도 보완했다. before와 final의 1~4-map.jpg는 동일 축척의 실제 Three.js 월드다.
+- drive1에서 마을 회피는 성공했지만 산악 승용차 앞쪽으로 통과하려다 접촉했다. 보급품이 횡단 표시 위에 겹쳐 첫 보급을 교차로 다음으로 옮겼다. 첫 승용차가 조금 더 일찍 지나가도록 하고 반대쪽으로 조향했다. drive2와 mobile1에서 키보드·터치 각각 직진 버스 115→96, 승용차 115→103, 회피 두 곳 115 유지. 시드 17 고정, 입력 전달과 화면 복사 중 일시정지, 차량 위치를 옮기지 않았다.
+- 최적화 전 프로덕션 production/browser.json에서는 테스트 전용 훅 없이 브라우저 HUD만 읽었다. 844×390 화면에서 신뢰된 좌우 터치로 버스를 통과해 5.75초 체력 100%. 이후 니트로 ON과 OFF, 재시작도 확인했다. 이 주행에는 시드 고정, 시뮬레이션 정지, 위치 주입이 없다.
+
+### 4. 진행도·호환성·다인 경기
+- saves/browser.json에서 구형 11개 기록과 11개 고스트를 넣은 격리 IndexedDB를 사용했다. v1·2·3 랩 보관, 4개 지역 새 슬롯, 기존 BULLDOG·튜닝·CR·챔피언 10/10을 확인했다. 지역 목록 자유 주행에서 타임어택을 실행해 물리 틱을 가속한 AI로 완주하고 v4 고스트를 저장·재로딩했다. 사용자의 브라우저 저장에는 접근하지 않았다.
+- rooms-traffic 및 rooms-magma에서 직전 68c925e v6와 v7 양방향 입장 거절과 준비된 2인 방 유지, 동버전 v7 실제 로비 경유 및 게스트 조향·버스/화산암 동기화·이벤트 수신을 확인했다. 로컬 시그널링과 BroadcastChannel 대체 통신을 썼다.
+- final/grid.json은 시드 17·29·401에서 4개 지역별 8대 일반·12대 전투를 진행한 결과다. 24경기 240대가 모두 3랩과 49개 게이트를 통과했다. 교통 접촉 15회, 지름길을 사용한 차량 87대, 막힘 자동 복귀 0회.
+
+### 5. 모바일 비용과 최종 빌드 검증
+
+- 교차로 표식과 지붕 무늬 등을 평면으로 바꾸고 지형 분할을 줄였다. 계곡 양쪽 타일에는 세밀한 분할을 남겼다. 새 네 지역의 짧은 화면 변이 600px 미만이면 AUTO에서 그림자 맵만 2048에서 1024로 줄인다. 사용자의 설정·차량 렌더 해상도는 변경하지 않는다. 마을에서 관측한 최대 삼각형 수가 58,336에서 44,724로 줄었다.
+- [변경 전](artifacts/improvements/districts/mobile-perf-old2/browser.json), [변경 후 AUTO](artifacts/improvements/districts/mobile-perf2/browser.json), [설정에서 선택한 LOW](artifacts/improvements/districts/mobile-perf-low/browser.json)를 같은 순서로 비교했다. Chromium 161 헤드리스, 모바일 DPR 2, 화면별 일반 경기 시작 후 40프레임에 한정한 평균이다. 4개 화면 모두 경고·미니맵·아이템·드리프트·니트로 등 검사한 영역 사이의 겹침과 화면 이탈은 0건이다.
+
+| 화면·지역 | 이전 AUTO FPS | 개편 AUTO FPS | 개편 LOW FPS | 개편 AUTO 최대 드로 콜 |
+| --- | ---: | ---: | ---: | ---: |
+| 844×390 마을 | 9.3 | 18.3 | 37.7 | 98 |
+| 390×844 산악 | 16.1 | 10.8 | 49.8 | 82 |
+| 568×320 도심 | 29.3 | 27.9 | 49.8 | 93 |
+| 320×568 항만 | 24.1 | 29.3 | 39.7 | 80 |
+
+- 산악 세로와 도심 가로는 이전보다 느렸다. 짧은 측정이라 실행 시점에 따른 편차가 있고 실기기 수치로 해석할 수 없다. 특히 산악 AUTO의 프레임 저하는 남은 위험이다.
+- [모바일 최종 대조](artifacts/improvements/districts/mobile-final/browser.json)에서 같은 출발 그리드의 기본 VIPER로 마을 버스와 산악 승용차를 각각 회피해 체력 115를 유지했다. 직진하면 96과 103이 됐다. [데스크톱](artifacts/improvements/districts/drive-final/browser.json)도 교통 접촉 1회와 0회를 구분했다. 산길 오른쪽 회피 후 경계에 닿은 주행은 교차 차량 접촉 없이 체력 111.44로 끝났다. 입력 이벤트는 모두 isTrusted였다. 두 대조 실험에서 시드를 고정하고 입력 전달·캡처 중 물리만 잠시 멈췄다. 좌표, 속도, 경기 시간은 주입하지 않았다.
+- [최종 프로덕션 실시간 주행](artifacts/improvements/districts/production-lane/browser.json)은 844×390 터치로 홈 → 빠른 경기 → DUST RUN → 일반 경기를 실행했다. 버스에 닿은 첫 시도(83.48%, production-final)와 늦게 핸들을 꺾어 경계에 닿은 시도(85.52%, production-pass) 모두 무피해 검사에 실패했다. 게임 물리와 판정을 그대로 두고 약 3초에 먼저 왼쪽으로 이동하고 복귀 시점을 조절했다. 5.28초에 교차로를 벗어났고 6.92초까지 체력 100%였다. 이후 코너 진입 중 체력이 감소했다. 니트로 ON/OFF, 잔량 65→54→42와 재시작 후 OFF·체력 100%도 확인했다. 이 테스트는 HUD와 실제 터치만 사용하며 프레임과 입력 지연에 따라 결과가 달라질 수 있다.
+- 테스트 훅이 없는 `dist`를 격리된 Chromium에서 `/road-havoc/` 요청 경로에 직접 연결했다. `index-CtMT5zc3.js` 응답과 디스크 SHA-256 `c726e1560b8f134d5d29588f3551bdcb57c0d4b747df8b3cb627dd704a0fcf17` 일치. 서버 포트를 열지 않았다. 서비스 워커는 차단했다. 실물 휴대전화, 실제 인터넷 WebRTC, 공개 Pages 배포와 오프라인 재접속은 미검증이다.
+- [타입 검사와 빌드](artifacts/improvements/districts/checks/release-build.txt), [테스트 86/86](artifacts/improvements/districts/checks/release-tests.txt), [기존 완주 시뮬레이션 10경기](artifacts/improvements/districts/checks/legacy.json), [교통 시뮬레이션 24경기](artifacts/improvements/districts/final/grid.json) 통과. 240대 중 219대가 회피 판단 구간에 진입했다. 기존 증빙 884개의 SHA-256이 일치한다. 미추적 ROAD-HAVOC-WEB.md의 SHA-256도 시작 시점과 같다.
+- [비교 페이지](artifacts/improvements/districts/index.html)의 [320px·1200px 검사](artifacts/improvements/districts/checks/gallery.json)에서 이미지 36장을 디코딩했고 링크 65개 대상이 존재하며 가로 넘침은 없었다. 최적화 후 전체 지도는 `tour-final/`, 초기 지도는 `before/`에 있다. [조사 자료와 반영 내용](BACKGROUND-REFERENCES.md#마을과-산길의-교차로)을 별도로 적었다.
+
+재현할 때는 `npm run build` 후 `node tests/districts.mjs`에 `tour-review`, `drive-review`, `mobile-review`, `production-review`, `saves-review`, `mobile-perf-review`, `mobile-perf-review-low` 중 하나를 붙인다. 결과는 해당 이름의 폴더에 저장한다. 교통 완주는 `node --experimental-strip-types tests/district-grid.mjs grid-review`, 로컬 방은 `node tests/magma-rooms.mjs rooms-review traffic`으로 확인한다. 마지막 traffic 인수를 빼면 용암 경기를 검사한다. 원격 변경 없이 로컬 작업 트리만 변경했다.

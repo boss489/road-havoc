@@ -18,7 +18,7 @@ type Stage={zones:[number,Surface][];climb:[number,number,number];bank?:number};
 // coordinates, so the shortcut, both road edges and everything on them share it.
 const stages:Record<number,Stage>={
   1:{zones:[[0,'asphalt'],[.046,'wet'],[.104,'asphalt'],[.398,'wet'],[.562,'asphalt'],[.665,'wet'],[.72,'asphalt']],climb:[3350,2020,148]},
-  2:{zones:[[0,'dirt'],[.17,'sand'],[.29,'dirt'],[.45,'gravel'],[.61,'asphalt'],[.71,'sand'],[.82,'dirt']],climb:[3050,1820,84],bank:.12},
+  2:{zones:[[0,'dirt'],[.06,'asphalt'],[.17,'sand'],[.29,'dirt'],[.45,'gravel'],[.61,'asphalt'],[.71,'sand'],[.82,'dirt']],climb:[3050,1820,84],bank:.12},
   3:{zones:[[0,'asphalt'],[.036,'water'],[.069,'wet'],[.125,'asphalt'],[.322,'water'],[.358,'asphalt'],[.625,'wet'],[.786,'water'],[.82,'asphalt']],climb:[2630,1810,58]},
   4:{zones:[[0,'asphalt'],[.255,'gravel'],[.352,'asphalt'],[.574,'dirt'],[.678,'asphalt']],climb:[4120,1020,365],bank:.18},
   5:{zones:[[0,'snow'],[.19,'ice'],[.323,'snow'],[.402,'asphalt'],[.542,'ice'],[.692,'snow'],[.82,'asphalt']],climb:[3700,1500,210],bank:-.08},

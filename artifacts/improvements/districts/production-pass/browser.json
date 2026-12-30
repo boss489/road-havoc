@@ -1,0 +1,119 @@
+{
+  "phase": "production-pass",
+  "base": "http://127.0.0.1:49716/road-havoc/",
+  "browser": "161.0.8219.4",
+  "errors": [],
+  "runs": [],
+  "build": "http://127.0.0.1:49716/road-havoc/assets/index-CtMT5zc3.js",
+  "sha256": "c726e1560b8f134d5d29588f3551bdcb57c0d4b747df8b3cb627dd704a0fcf17",
+  "alert": {
+    "time": "00:02.52",
+    "guide": "⚠ 버스 →  접근",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "enter": {
+    "time": "00:05.32",
+    "guide": "⚠ 버스 →  횡단 중",
+    "health": "88.6464%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "exit": {
+    "time": "00:06.28",
+    "guide": "",
+    "health": "85.5167%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "on": {
+    "time": "00:07.90",
+    "guide": "",
+    "health": "80.6125%",
+    "notice": "",
+    "nitro": "true",
+    "fuel": "54"
+  },
+  "off": {
+    "time": "00:08.90",
+    "guide": "",
+    "health": "80.6125%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "39"
+  },
+  "restart": {
+    "time": "00:02.49",
+    "guide": "⚠ 버스 →  접근",
+    "health": "100%",
+    "notice": "",
+    "nitro": "false",
+    "fuel": "65"
+  },
+  "input": [
+    [
+      "pointerdown",
+      "left",
+      true,
+      "00:03.93"
+    ],
+    [
+      "pointerup",
+      "left",
+      true,
+      "00:04.32"
+    ],
+    [
+      "pointerdown",
+      "right",
+      true,
+      "00:04.70"
+    ],
+    [
+      "pointerup",
+      "right",
+      true,
+      "00:05.15"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:07.37"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:07.37"
+    ],
+    [
+      "pointerdown",
+      "boost",
+      true,
+      "00:08.45"
+    ],
+    [
+      "pointerup",
+      "boost",
+      true,
+      "00:08.45"
+    ],
+    [
+      "keydown",
+      "Escape",
+      true,
+      "00:08.90"
+    ],
+    [
+      "keyup",
+      "Escape",
+      true,
+      "00:08.90"
+    ]
+  ]
+}
