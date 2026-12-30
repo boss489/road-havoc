@@ -8,11 +8,11 @@ import {defaults,validateProfile,nextTour,tourPoints,bossPrize} from '../src/sto
 import {crossingNow} from '../src/traffic.ts';
 
 const race=(region=2,mode:Mode='classic',seed=17)=>new Race('viper',emptyUpgrades(),mode,seed,8,region);
-test('Only the four public road events have traffic, never a trial, boss, lesson or volcano',()=>{
+test('All ten regular courses have traffic, never a trial, boss, lesson or volcano',()=>{
   for(let i=0;i<11;i++){
     for(const mode of ['classic','combat','time','boss'] as const){
       const r=race(i,mode);
-      assert.equal(!!r.traffic,i>=1&&i<=4&&(mode==='classic'||mode==='combat'));
+      assert.equal(!!r.traffic,i<10&&(mode==='classic'||mode==='combat'));
       assert.equal(!!r.rockfall,i===10);
     }
   }
@@ -84,13 +84,13 @@ test('Stock VIPER steering avoids both bus and sedan from a normal start',()=>{
     assert(r.player.s>r.traffic!.cars[0].point.s+b.spec.length/2);
   }
 });
-test('v8 derives identical traffic from each host sample, including after a missed snapshot',()=>{
-  assert.equal(NET_VERSION,8);
+test('v9 derives identical traffic from each host sample, including after a missed snapshot',()=>{
+  assert.equal(NET_VERSION,9);
   const members=['a','b'].map(peer=>({peer,ready:true,car:'viper'}));
-  for(const region of [1,2,3,4]){
+  for(const region of [0,1,2,3,4,5,6,7,8,9]){
     const h=networkRace(members,'a',121,region),g=networkRace(members,'b',121,region);
     h.paused=false;
-    for(const time of [2.9,4.7,5.2,8.8,9.25,13.5,16.6,19.1,20.6,30.5,34]){
+    for(const time of [2.9,4.7,5.2,8.8,9.25,13.5,16.6,19.1,20.6,30.5,34,39.1]){
       while(h.time<time)h.update(STEP);
       const s=snapshot(h,1,h.events.splice(0).slice(-60));
       assert(validSnapshot(s));applySnapshot(g,s);

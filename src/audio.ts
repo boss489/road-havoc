@@ -25,7 +25,21 @@ export class AudioSystem {
     const volume=kind==='asphalt'?0:kind==='water'?.16:kind==='wet'||kind==='ice'?.051:.095;
     this.tyreGain?.gain.setTargetAtTime(intensity*volume,t,.055);
     this.tyreFilter?.frequency.setTargetAtTime(surfaces[kind].frequency*(.55+.55*intensity),t,.05);
-    if(!b||paused){this.engineGain.gain.setTargetAtTime(0,t,.06);this.skidGain!.gain.setTargetAtTime(0,t,.06);this.boostGain?.gain.setTargetAtTime(0,t,.06);this.wasBoosting=false;return;}if(b.boosting&&!this.wasBoosting)this.effect('boost');this.wasBoosting=b.boosting;this.boostGain?.gain.setTargetAtTime(b.boosting?.09:0,t,b.boosting?.05:.18);const speed=Math.abs(b.forwardSpeed),gear=Math.floor(speed/115),rpm=50+(speed%115)*.5+gear*8,voice=b.spec.id==='volt'?1.8:b.spec.mass>1600?.72:1;this.engine!.frequency.setTargetAtTime(rpm*voice,t,.08);this.harmonic!.frequency.setTargetAtTime(rpm*1.5*voice,t,.08);this.filter!.frequency.setTargetAtTime(350+speed*1.5+(b.boosting?500:0),t,.12);this.engineGain.gain.setTargetAtTime(.035+Math.min(.06,speed/5000),t,.06);this.skidGain!.gain.setTargetAtTime(b.drifting?Math.min(.10,Math.abs(b.lateralSpeed)/1800):0,t,.12);}
+    if(!b||paused){this.alert?.stop();this.alert=undefined;this.engineGain.gain.setTargetAtTime(0,t,.06);this.skidGain!.gain.setTargetAtTime(0,t,.06);this.boostGain?.gain.setTargetAtTime(0,t,.06);this.wasBoosting=false;return;}if(b.boosting&&!this.wasBoosting)this.effect('boost');this.wasBoosting=b.boosting;this.boostGain?.gain.setTargetAtTime(b.boosting?.09:0,t,b.boosting?.05:.18);const speed=Math.abs(b.forwardSpeed),gear=Math.floor(speed/115),rpm=50+(speed%115)*.5+gear*8,voice=b.spec.id==='volt'?1.8:b.spec.mass>1600?.72:1;this.engine!.frequency.setTargetAtTime(rpm*voice,t,.08);this.harmonic!.frequency.setTargetAtTime(rpm*1.5*voice,t,.08);this.filter!.frequency.setTargetAtTime(350+speed*1.5+(b.boosting?500:0),t,.12);this.engineGain.gain.setTargetAtTime(.035+Math.min(.06,speed/5000),t,.06);this.skidGain!.gain.setTargetAtTime(b.drifting?Math.min(.10,Math.abs(b.lateralSpeed)/1800):0,t,.12);}
+  private alert?:OscillatorNode;
+  siren(){
+    const c=this.context;if(!c||!this.master)return;
+    const voice=this.alert=c.createOscillator(),gain=c.createGain(),t=c.currentTime;
+    voice.type='triangle';
+    voice.frequency.setValueAtTime(550,t);
+    voice.frequency.linearRampToValueAtTime(1010,t+.21);
+    voice.frequency.linearRampToValueAtTime(485,t+.49);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.12,t+.04);
+    gain.gain.linearRampToValueAtTime(0,t+.52);
+    voice.connect(gain).connect(this.master);voice.start();voice.stop(t+.53);
+    voice.onended=()=>{if(this.alert===voice)this.alert=undefined;};
+  }
   tone(freq:number,duration:number,type:OscillatorType='sine',volume=.15,end=freq){if(!this.context)return;const c=this.context,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(10,end),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.master!);o.start(t);o.stop(t+duration);}
   burst(duration:number,cutoff:number,volume=.25){if(!this.context||!this.noise)return;const c=this.context,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=this.noise;f.type='lowpass';f.frequency.value=cutoff;g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);n.connect(f);f.connect(g);g.connect(this.master!);n.start();n.stop(c.currentTime+duration);}
   item(item:Item){

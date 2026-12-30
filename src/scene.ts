@@ -1,3 +1,4 @@
+import { patrolView } from './patrol-view.ts';
 import { hasDistrict } from './traffic.ts';
 import * as THREE from 'three';
 import { CARS, STEP, ITEMS, angleDelta, clamp, type Item } from './data.ts';
@@ -24,6 +25,7 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  private patrol?:ReturnType<typeof patrolView>;
   private laneUsers:ReturnType<typeof laneUser>[]=[];
   private roadUsers:ReturnType<typeof roadUser>[]=[];
   private rockMarkers:ReturnType<typeof rockMarker>[]=[];
@@ -96,6 +98,9 @@ export class RoadScene {
   startRace(race:Race,profile:Profile){
     this.setCircuit(race.track);
     for(const view of [...this.roadUsers,...this.laneUsers])release(view.root);
+    if(this.patrol)release(this.patrol.root);
+    this.patrol=race.patrol?patrolView(race,race.patrol):undefined;
+    if(this.patrol)this.world.add(this.patrol.root);
     this.laneUsers=race.traffic?.lanes.map(c=>{
       const view=laneUser(race.track,c);this.world.add(view.root);return view;
     })??[];
@@ -161,7 +166,9 @@ export class RoadScene {
   updateCamera(dt:number,t:number,immediate=false){
     const r=this.race!,b=r.player.body,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t,rotation=this.profile.settings.rotation,landscape=innerWidth>innerHeight&&innerHeight<550;
     if(rotation>0)this.cameraAngle+=angleDelta(-heading-Math.PI/2+.38,this.cameraAngle)*Math.min(1,dt*(1+rotation*2));else this.cameraAngle=.4;
-    const speed=Math.hypot(b.vx,b.vy),look=(landscape?0:innerHeight>innerWidth?95:120)+(r.rockfall||r.traffic?70:0);
+    const speed=Math.hypot(b.vx,b.vy),ahead=(landscape?0:innerHeight>innerWidth?95:120)+(r.rockfall||r.traffic&&r.track.region?70:0);
+    // Ease back with the light bar, then restore the normal corner view.
+    const look=ahead-(ahead+94)*(r.patrol?.unit.opacity??0);
     let tx=b.px+(b.x-b.px)*t+Math.cos(heading)*look,ty=b.py+(b.y-b.py)*t+Math.sin(heading)*look;
     // Narrow displays need room for the opposite lane while the driver evades a strike.
     if(r.rockfall&&innerHeight>innerWidth){
@@ -175,7 +182,7 @@ export class RoadScene {
     // A closer cruising lens gives road detail motion; nitro opens it smoothly on ignition.
     this.boostLens+=((b.boosting?1:0)-this.boostLens)*(1-Math.exp(-dt*(b.boosting?8:3)));
     const fov=38+this.boostLens*7;if(Math.abs(this.camera.fov-fov)>.01){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
-    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall||r.traffic?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
+    const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall||r.traffic&&r.track.region?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
     this.shake=Math.max(0,this.shake-dt*3);const jitter=this.profile.settings.shake?Math.sin(r.time*90)*(this.shake*.12+this.boostLens*.025):0;
     const target=new THREE.Vector3(this.cameraX*UNIT,r.track.heightAt(b.x,b.y)*UNIT,this.cameraY*UNIT);
     // Tilt into long climbs, open the view over a descent without following the short bumps.
@@ -309,6 +316,7 @@ export class RoadScene {
       arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
     });
     const race=this.race!;
+    if(this.patrol?.update())sound.siren();
     for(const view of this.laneUsers)view.update(race.player.body);
     race.traffic?.cars.forEach((c,i)=>this.roadUsers[i].update(c));
     if(race.rockfall){

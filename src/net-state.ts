@@ -3,8 +3,8 @@ import { Race, type Racer, type RaceEvent, type Projectile, type Hazard } from '
 import { validRegion,MAGMA_RIFT } from './circuits.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
-// v8 adds moving lane traffic reconstructed from authoritative host time.
-export const NET_VERSION=8;
+// v9 adds six regions of lane traffic reconstructed from authoritative host time.
+export const NET_VERSION=9;
 export interface Member {peer:string;car:string;ready:boolean}
 export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted','groundHeight','suspension','suspensionVelocity','roadSlope'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];
@@ -20,7 +20,7 @@ export function validInput(v:unknown):v is Input {
   return finite(i.steer)&&Math.abs(i.steer)<=1&&finite(i.throttle)&&i.throttle>=-1&&i.throttle<=1&&['brake','drift','boost','item'].every(k=>typeof i[k as keyof Input]==='boolean');
 }
 export function networkRace(members:Member[],localPeer:string,seed:number,region=0){
-  const race=new Race('viper',emptyUpgrades(),'classic',seed,8,region);race.networked=true;race.localId=members.findIndex(m=>m.peer===localPeer);if(race.localId<0)throw Error('방 참가 정보를 확인하지 못했습니다.');
+  const race=new Race('viper',emptyUpgrades(),'classic',seed,8,region,true);race.localId=members.findIndex(m=>m.peer===localPeer);if(race.localId<0)throw Error('방 참가 정보를 확인하지 못했습니다.');
   race.humanIds=new Set(members.map((_,i)=>i));race.paused=true;
   members.forEach((m,i)=>{const r=race.racers[i],b=r.body;r.body=createBody(CARS.find(c=>c.id===m.car)!,emptyUpgrades(),b.x,b.y,b.heading);r.body.groundHeight=b.groundHeight;r.name=`DRIVER ${i+1}`;});
   return race;

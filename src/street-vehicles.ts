@@ -5,8 +5,8 @@ import type {Track} from './track.ts';
 import {crossingNow,type Civilian,type LaneCar} from './traffic.ts';
 
 // Cab points along +X. Both bodies have the footprint used by barrierContact.
-function model(bus:boolean,flow=0){
-  const g=new THREE.Group(),paint=bus?'#ffc332':'#41d5cf',glass='#183244';
+function model(bus:boolean,flow=0,kind?:LaneCar['route']['kind']){
+  const g=new THREE.Group(),paint=kind==='utility'?'#ff7826':kind==='shuttle'?'#2686cd':kind==='pace'?'#fc406e':bus?'#ffc332':'#41d5cf',glass='#183244';
   const l=bus?126:74,w=bus?47:37;
   function panel(color:string,x:number,y:number,z:number,a:number,b:number,d:number){
     box(g,color,x*UNIT,y*UNIT,z*UNIT,a*UNIT,b*UNIT,d*UNIT);
@@ -23,19 +23,30 @@ function model(bus:boolean,flow=0){
     panel(glass,0,26,0,l-1,17,w-1);
     for(let x=-55;x<=59;x+=16)panel('#353537',x,26,0,3,19,w);
     panel(paint,-4,37,0,l-9,6,w);
-    panel('#ffedb0',-7,40,0,106,2,w-8);
+    panel(kind==='shuttle'?'#e1f7ff':'#ffedb0',-7,40,0,106,2,w-8);
     panel(glass,-25,42,0,33,3,23);
     for(let x=-39;x<-9;x+=5)panel('#788e93',x,44,0,2,2,20);
     panel('#f3af25',21,42,0,19,3,22);
     panel('#183244',21,44,0,14,1,16);
     panel('#ff8d18',61,36,0,5,4,45);
+  }else if(kind==='utility'){
+    panel(glass,6,21,0,33,12,35);
+    panel('#fff2c4',6,27,0,26,3,34);
+    panel('#303939',-23,17,0,25,4,30);
+    for(const z of [-15,15])panel(paint,-23,20,z,26,7,4);
+    for(const z of [-8,0,8])panel('#81949a',-22,19,z,22,2,2);
+    panel('#ffb716',17,30,0,6,4,31);
   }else{
+    if(kind==='pace'){
+      panel('#171b34',-32,24,0,8,5,41);
+      panel('#fff7ea',28,17,0,16,2,9);
+    }
     panel(glass,-3,20,0,48,9,32);
     panel('#bae6ed',14,24,0,7,2,26);
     panel('#21535f',-26,25,0,4,3,30);
     for(const z of [-17,17])panel('#b6e9ed',-6,21,z,3,10,2);
     panel('#17252e',-33,19,0,4,5,36);
-    panel('#88d8db',-5,26,0,26,4,31);
+    panel(kind==='pace'?paint:'#88d8db',-5,26,0,26,4,31);
     for(const z of [-12,12])panel('#effffc',31,17,z,9,2,6);
   }
   if(flow){
@@ -79,7 +90,7 @@ export function roadUser(track:Track,c:Civilian){
 
 // One merged vehicle per stretch. The two headlight fans share one draw.
 export function laneUser(track:Track,c:LaneCar){
-  const root=model(c.bus,c.speed),body=root.material as THREE.MeshStandardMaterial;
+  const root=model(c.bus,c.speed,c.route.kind),body=root.material as THREE.MeshStandardMaterial;
   root.rotation.order='YXZ';
   let light:THREE.MeshBasicMaterial|undefined;
   if(c.speed<0){

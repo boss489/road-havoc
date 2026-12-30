@@ -3,13 +3,13 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {Race} from '../src/race.ts';
 import {emptyUpgrades} from '../src/data.ts';
 
-const out='test-results/lanes/'+(process.argv[2]||'simulation');
+const out='test-results/patrol/'+(process.argv[2]||'simulation');
 await mkdir(out,{recursive:true});
 const results=[];
-for(const region of [1,2,3,4])for(const seed of [17,29,401])for(const [mode,count] of [['classic',8],['combat',12]]){
+for(const region of [0,1,2,3,4,5,6,7,8,9])for(const seed of [17,29,401])for(const [mode,count] of [['classic',8],['combat',12]]){
  const r=new Race('viper',emptyUpgrades(),mode,seed,count,region);
  r.playerAutopilot=true;
- const cars=r.racers.map(d=>({id:d.id,gate:0,avoids:0,hits:0,branch:false,slow:0,oncoming:0,slowHits:0,oncomingHits:0}));
+ const cars=r.racers.map(d=>({id:d.id,gate:0,avoids:0,walkAvoids:0,hits:0,branch:false,slow:0,oncoming:0,slowHits:0,oncomingHits:0}));
 
  while(r.time<270&&!r.racers.every(d=>d.finished)){
   r.update();
@@ -27,6 +27,7 @@ for(const region of [1,2,3,4])for(const seed of [17,29,401])for(const [mode,coun
    car.gate=d.gate;
    if(d.s>r.track.shortcutStart+180&&d.s<r.track.shortcutEnd-180&&r.track.nearest(d.body.x,d.body.y,d.hint).branch)car.branch=true;
    if(d.finished)continue;
+   if(r.patrol?.avoid(d.s,d.body.forwardSpeed)!==undefined)car.walkAvoids++;
    const choice=r.traffic.avoid(d.s,Math.hypot(d.body.vx,d.body.vy));
    if(choice!==undefined)car.avoids++;
    const lane=r.traffic.laneAhead(d.s,Math.hypot(d.body.vx,d.body.vy));
@@ -40,8 +41,10 @@ for(const region of [1,2,3,4])for(const seed of [17,29,401])for(const [mode,coun
 }
 await writeFile(out+'/grid.json',JSON.stringify(results,null,2));
 assert(results.every(r=>r.passed));
-for(const region of [1,2,3,4]){
+for(const region of [0,1,2,3,4,5,6,7,8,9]){
  const cars=results.filter(r=>r.region===region).flatMap(r=>r.cars);
- assert(cars.some(c=>c.slow)&&cars.some(c=>c.oncoming));
+ assert(cars.some(c=>c.slow));
+ if(region===1||region===6)assert(cars.some(c=>c.walkAvoids));
+ if(region!==0&&region!==9)assert(cars.some(c=>c.oncoming));
  console.log(region,'drivers with slow / opposing warnings',cars.filter(c=>c.slow).length,cars.filter(c=>c.oncoming).length);
 }

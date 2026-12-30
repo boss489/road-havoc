@@ -32,8 +32,11 @@ export function crossingNow(c:Civilian){
 
 // Endpoints include the visible approaches. Positive speed follows the
 // racing line on the right. The opposite lane always stays open.
-type Route={start:number;end:number;speed:number;first:number;bus:boolean};
+type Route={kind?:'utility'|'pace'|'shuttle';start:number;end:number;speed:number;first:number;bus:boolean};
 const routes:Record<number,Route[]>={
+  // One easy pass after the harbour, and one on the wide championship
+  // straight. The other four additions have two separated encounters.
+  0:[{start:10450,end:11300,speed:94,first:27.6,bus:false,kind:'utility'}],
   1:[{start:5490,end:4900,speed:-122,first:13.6,bus:false},
      {start:6190,end:6700,speed:85,first:16.6,bus:true}],
   2:[{start:3810,end:3200,speed:-114,first:9.25,bus:false},
@@ -41,8 +44,19 @@ const routes:Record<number,Route[]>={
   3:[{start:3820,end:4500,speed:108,first:13.2,bus:false},
      {start:7460,end:6810,speed:-118,first:20.6,bus:false}],
   4:[{start:3300,end:4320,speed:112,first:8.75,bus:true},
-     {start:14100,end:12650,speed:-158,first:30.5,bus:false}]
+     {start:14100,end:12650,speed:-158,first:30.5,bus:false}],
+  5:[{start:1550,end:2590,speed:92,first:5.3,bus:true,kind:'shuttle'},
+     {start:7480,end:6920,speed:-102,first:15.5,bus:false,kind:'utility'}],
+  6:[{start:7250,end:9100,speed:118,first:20,bus:true},
+     {start:11000,end:10220,speed:-134,first:25.4,bus:false}],
+  7:[{start:4520,end:5890,speed:96,first:11.3,bus:false,kind:'utility'},
+     {start:11850,end:11160,speed:-108,first:26.8,bus:false,kind:'utility'}],
+  8:[{start:3270,end:1770,speed:-163,first:4.9,bus:false,kind:'pace'},
+     {start:11300,end:12100,speed:141,first:28,bus:false,kind:'pace'}],
+  9:[{start:13840,end:14440,speed:96,first:40.35,bus:false,kind:'pace'}]
 };
+export const hasTraffic=(region:number)=>!!routes[region];
+export const vehicleName=(c:LaneCar)=>c.route.kind==='utility'?'작업차':c.route.kind==='pace'?'페이스카':c.route.kind==='shuttle'?'셔틀':c.bus?'버스':'승용차';
 const approach=1.75,departure=.7;
 function laneCar(route:Route){
   const {bus,speed,start,end}=route;
@@ -144,7 +158,7 @@ export class Traffic{
         const scale=1-intensity*(c.bus ? .34 : .3);
         b.vx*=scale;b.vy*=scale;b.forwardSpeed*=scale;b.lateralSpeed*=scale;
         r.hits++;
-        race.emit('collision',r,90+180*intensity,c.speed<0?'대향차 접촉':c.bus?'저속 버스 접촉':'저속 승용차 접촉',b.x,b.y);
+        race.emit('collision',r,90+180*intensity,c.speed<0?'대향차 접촉':`저속 ${vehicleName(c)} 접촉`,b.x,b.y);
       }
     }
     for(const c of this.cars){

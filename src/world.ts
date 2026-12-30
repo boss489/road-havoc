@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { track as defaultTrack, type Track } from './track.ts';
 import {districts,crossingMarks} from './districts.ts';
+import { crosswalkAt } from './patrol.ts';
 import {junctions,hasDistrict} from './traffic.ts';
 import {lavaField,volcanicOutcrop,cinders} from './magma.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
@@ -403,6 +404,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       }
     }
   }
+  const walk=crosswalkAt(track);
   for(const [i,rail] of track.barriers.entries()){
     const x=rail.x*UNIT,z=rail.y*UNIT,g=group(x,z),dx=Math.cos(rail.heading)*rail.length/2,dy=Math.sin(rail.heading)*rail.length/2;
     const a=track.heightAt(rail.x-dx,rail.y-dy)*UNIT,b=track.heightAt(rail.x+dx,rail.y+dy)*UNIT;
@@ -414,11 +416,14 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       part.updateMatrix();part.matrix.elements[1]=slope*len;part.matrixAutoUpdate=false;
     };
     const crossing=crossings.find(j=>Math.abs(rail.x-j.x)<330&&Math.abs(rail.y-j.y)<Math.abs(dy)+74);
-    if(crossing){
+    const along=walk?(rail.x-walk.x)*Math.cos(walk.heading)+(rail.y-walk.y)*Math.sin(walk.heading):Infinity;
+    const curb=walk&&Math.abs(along)<rail.length/2+56&&Math.hypot(rail.x-walk.x,rail.y-walk.y)<260;
+    if(crossing||curb){
       // Flush rumble strip at the race boundary. Keep the same collision line.
       const count=Math.ceil(rail.length/18);
       for(let k=0;k<count;k++){
-        const t=(k+.5)/count,py=rail.y+dy*(2*t-1),open=Math.abs(py-crossing.y)<78;
+        const t=(k+.5)/count,py=rail.y+dy*(2*t-1),open=crossing?Math.abs(py-crossing.y)<78:
+          Math.abs(along+(dx*Math.cos(walk!.heading)+dy*Math.sin(walk!.heading))*(2*t-1))<56;
         const height=open?.06:.49;
         box(g,k%2?'#ffe699':'#47423e',x+dx*UNIT*(2*t-1),a+(b-a)*t+height/2,z+dy*UNIT*(2*t-1),len/count+.014,height,.16,-rail.heading);
       }

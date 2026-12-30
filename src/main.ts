@@ -8,7 +8,8 @@ import { RoadScene } from './scene.ts';
 import { prepareCars } from './models.ts';
 import { defaults, loadProfile, saveProfile, loadGhost, saveGhost, storageWarning, awardRace, bossPrize, nextTour, regionUnlocked, bossUnlocked, tourPoints, type Profile } from './storage.ts';
 import { Track } from './track.ts';
-import { crossingNow,hasDistrict,junctions } from './traffic.ts';
+import { hasCrosswalk } from './patrol.ts';
+import { crossingNow,hasDistrict,hasTraffic,junctions,vehicleName } from './traffic.ts';
 import { ROCK_WARNING } from './rockfall.ts';
 import { CIRCUITS, DIFFICULTY_LABELS, MAGMA_RIFT, TOUR_COUNT } from './circuits.ts';
 import { goals, harborEntry, harborExit } from './sunset.ts';
@@ -60,7 +61,7 @@ function raceMenu(){const region=profile.selectedRegion,c=CIRCUITS[region],prize
   const bossLabel=practice?'1:1 보스 연습':'1:1 보스전';
   const selectedMode=mode==='boss'?bossLabel:mode==='time'?'TIME ATTACK · 1대':
     (mode==='classic'?'일반 경기':'전투 경기')+' · '+profile.settings.racers+'대';
-  modal(`<p class="eyebrow">CHOOSE YOUR BATTLEGROUND</p><h2>LET'S MAKE HAVOC.</h2><label class="circuit-picker">주행 코스 · 모든 지역 자유 주행<select id="race-region" aria-label="주행 코스">${regionOptions(region)}</select></label><div class="track-preview">${mapSVG()}<div><span class="orange eyebrow">${String(region+1).padStart(2,'0')} / ${c.description}</span><h3>${c.name}</h3><p>${c.character}</p><p class="route-tip">${c.tip}</p>${hasDistrict(region)?`<p class="traffic-tip">${mode==='classic'||mode==='combat'?'↑ 오른쪽 저속차 · ↓ 왼쪽 대향차 · ← → 교차 차량의 진행 방향':'도로 통제 · 일반 차량 없음'}</p>`:''}${region?stageProfile(region):''}<div class="chips"><span>${DIFFICULTY_LABELS[c.difficulty]} · ${c.difficulty}/5</span><span>3 LAPS</span>${surfaceList(region).map(k=>`<span style="border-bottom:2px solid ${surfaces[k].color}">${surfaces[k].label}</span>`).join('')}<span>${mode==='boss'?bossLabel:mode==='time'?'SOLO':profile.settings.racers+' DRIVERS'}</span></div></div></div><div class="mode-options">${[['classic','flag','CLASSIC RACE',profile.settings.racers+'대가 순위를 겨루는 일반 경기'],['combat','target','COMBAT RACE','무기 피해와 파괴 보상이 강화된 경기'],['time','bolt','TIME ATTACK','이 코스의 개인 기록과 고스트에 도전'],['boss','shield',bossLabel,c.boss.name+' · '+c.boss.move]].map(([id,symbol,title,desc])=>`<button class="mode-card ${mode===id?'selected':''}" data-action="mode" data-mode="${id}">${icon(symbol)}<span><strong>${title}</strong><small>${desc}</small></span>${mode===id?icon('check'):''}</button>`).join('')}</div><p class="tour-hint">${region===MAGMA_RIFT?'상시 개방 · 보너스 도전은 투어 점수와 보스 첫 승 보상에서 제외됩니다.':mode==='boss'&&practice?'1:1 보스 연습 · 완주 상금만 지급됩니다. 첫 우승 보상과 다음 지역 해금은 제외됩니다.':regionUnlocked(profile,region)?'일반 경기 3종 완주 → 보스 우승 → 다음 지역 해금.':'자유 주행 가능 · 투어 진행은 이전 지역 보스 우승 후 기록됩니다.'}</p>${mode==='boss'?(practice?'':`<p class="tour-hint">${prize?'첫 우승 · '+prizeText(prize):profile.tour[region].boss?'첫 보상 획득 완료 · 완주 상금만 지급':''}</p>`):!region?`<p class="tour-hint">선택 목표 · ${goals[mode]}${mode==='time'&&!profile.harbor.best?' (첫 유효 주행은 기준 기록)':''}</p>`:''}<div class="race-ready"><span>${selectedMode}<strong>${CARS.find(c=>c.id===profile.selected)!.name}</strong></span><button class="primary" data-action="start">출발선으로 ${icon('arrow')}</button></div>`,'race-dialog');}
+  modal(`<p class="eyebrow">CHOOSE YOUR BATTLEGROUND</p><h2>LET'S MAKE HAVOC.</h2><label class="circuit-picker">주행 코스 · 모든 지역 자유 주행<select id="race-region" aria-label="주행 코스">${regionOptions(region)}</select></label><div class="track-preview">${mapSVG()}<div><span class="orange eyebrow">${String(region+1).padStart(2,'0')} / ${c.description}</span><h3>${c.name}</h3><p>${c.character}</p><p class="route-tip">${c.tip}</p>${hasTraffic(region)?`<p class="traffic-tip">${mode==='classic'||mode==='combat'?trafficTip(region):'도로 통제 · 일반 차량 없음'}</p>`:''}${region?stageProfile(region):''}<div class="chips"><span>${DIFFICULTY_LABELS[c.difficulty]} · ${c.difficulty}/5</span><span>3 LAPS</span>${surfaceList(region).map(k=>`<span style="border-bottom:2px solid ${surfaces[k].color}">${surfaces[k].label}</span>`).join('')}<span>${mode==='boss'?bossLabel:mode==='time'?'SOLO':profile.settings.racers+' DRIVERS'}</span></div></div></div><div class="mode-options">${[['classic','flag','CLASSIC RACE',profile.settings.racers+'대가 순위를 겨루는 일반 경기'],['combat','target','COMBAT RACE','무기 피해와 파괴 보상이 강화된 경기'],['time','bolt','TIME ATTACK','이 코스의 개인 기록과 고스트에 도전'],['boss','shield',bossLabel,c.boss.name+' · '+c.boss.move]].map(([id,symbol,title,desc])=>`<button class="mode-card ${mode===id?'selected':''}" data-action="mode" data-mode="${id}">${icon(symbol)}<span><strong>${title}</strong><small>${desc}</small></span>${mode===id?icon('check'):''}</button>`).join('')}</div><p class="tour-hint">${region===MAGMA_RIFT?'상시 개방 · 보너스 도전은 투어 점수와 보스 첫 승 보상에서 제외됩니다.':mode==='boss'&&practice?'1:1 보스 연습 · 완주 상금만 지급됩니다. 첫 우승 보상과 다음 지역 해금은 제외됩니다.':regionUnlocked(profile,region)?'일반 경기 3종 완주 → 보스 우승 → 다음 지역 해금.':'자유 주행 가능 · 투어 진행은 이전 지역 보스 우승 후 기록됩니다.'}</p>${mode==='boss'?(practice?'':`<p class="tour-hint">${prize?'첫 우승 · '+prizeText(prize):profile.tour[region].boss?'첫 보상 획득 완료 · 완주 상금만 지급':''}</p>`):!region?`<p class="tour-hint">선택 목표 · ${goals[mode]}${mode==='time'&&!profile.harbor.best?' (첫 유효 주행은 기준 기록)':''}</p>`:''}<div class="race-ready"><span>${selectedMode}<strong>${CARS.find(c=>c.id===profile.selected)!.name}</strong></span><button class="primary" data-action="start">출발선으로 ${icon('arrow')}</button></div>`,'race-dialog');}
 function settings(){const s=profile.settings;modal(`<p class="eyebrow">DRIVER PREFERENCES</p><h2>SETTINGS</h2><form id="settings-form" class="settings-form"><label>사운드 볼륨<input name="volume" type="range" min="0" max="1" step=".05" value="${s.volume}"></label><label>배경음악<input name="music" type="checkbox" ${s.music?'checked':''}></label><label>카메라 회전 추종<input name="rotation" type="range" min="0" max="1" step=".1" value="${s.rotation}"><small>0: 고정 시점 · 1: 빠른 추종</small></label><label>화면 진동<input name="shake" type="checkbox" ${s.shake?'checked':''}></label><label>그래픽<select name="quality">${['auto','low','medium','high'].map(q=>`<option value="${q}" ${q===s.quality?'selected':''}>${q.toUpperCase()}</option>`).join('')}</select><small>AUTO: 고해상도 · LOW: 가벼운 그래픽 · HIGH: 최대 선명도</small></label><label>터치 조향<select name="controls">${[['buttons','Tap to Steer · 화면 양끝'],['drag','터치 드래그'],['joystick','가상 조이스틱']].map(([v,label])=>`<option value="${v}" ${v===s.controls?'selected':''}>${label}</option>`).join('')}</select><small>Tap to Steer: 화면 왼쪽·오른쪽 가장자리 영역을 누르는 동안 조향합니다. 가운데는 중립이며, 주행 버튼은 조향보다 우선합니다. 니트로는 한 번 탭하면 켜지고 다시 탭하면 꺼집니다. 아이템은 ITEM 버튼이나 E로 사용합니다. 드리프트를 빠르게 두 번 누르고 두 번째 터치를 유지하면 제동하며, 정지 후 0.4초 더 유지하면 후진합니다.</small></label><label>자동 가속<input name="autoThrottle" type="checkbox" ${s.autoThrottle?'checked':''}></label><label>조작부 크기<input name="buttonSize" type="range" min=".75" max="1.3" step=".05" value="${s.buttonSize}"><small>조이스틱과 버튼 크기를 함께 조절합니다.</small></label><label>버튼 높이<input name="controlHeight" type="range" min="0" max="100" step="5" value="${s.controlHeight}"></label><label>참가 차량<select name="racers">${[8,10,12].map(n=>`<option ${n===s.racers?'selected':''}>${n}</option>`).join('')}</select></label><button class="primary" type="submit">설정 저장 ${icon('check')}</button></form>`);}
 function achievements(){const a=[['FIRST FINISH','첫 레이스 완주',profile.races,1],['PODIUM HUNTER','우승 10회',profile.wins,10],['SIDEWAYS','누적 드리프트 1 km',profile.drift/10,1000],['DEMOLITION','상대 차량 25대 파괴',profile.kills,25],['COLLECTOR','차량 8종 수집',profile.owned.length,8],['IRON WILL','JACK IRON에게 승리',Number(profile.bossWon),1]];modal(`<p class="eyebrow">DRIVER LEGACY</p><h2>ACHIEVEMENTS</h2><div class="achievement-list">${a.map(([name,desc,value,max])=>`<article>${icon(Number(value)>=Number(max)?'cup':'lock')}<span><strong>${name}</strong><small>${desc}</small><i><b style="width:${Math.min(100,Number(value)/Number(max)*100)}%"></b></i></span><em>${Math.min(Number(max),Math.floor(Number(value)))} / ${max}</em></article>`).join('')}</div>`);}
 function championship(){page='championship';ui.className='menu';ui.innerHTML=`${header('championship')}<main class="championship-main"><div class="page-heading"><div><p class="eyebrow">THE ROAD TO LEGEND · ${tourPoints(profile)} POINTS · ${profile.tour.slice(0,TOUR_COUNT).filter(r=>r.boss).length} / ${TOUR_COUNT}</p><h1>WORLD TOUR<span>${profile.tour.slice(0,TOUR_COUNT).every(r=>r.boss)?'월드 챔피언 · 투어 정복 완료':'정규 투어 10개 · 보너스 도전 1개'}</span></h1></div><button class="secondary" data-action="home">${icon('back')} 홈으로</button></div><div class="regions">${CIRCUITS.map((c,i)=>{const unlocked=regionUnlocked(profile,i),progress=profile.tour[i];return `<article class="region ${unlocked?'available':''}" style="--region-accent:${c.accent}"><span class="region-number">${String(i+1).padStart(2,'0')}</span>${mapSVG('',i)}<p class="eyebrow">${c.description} · ${i===MAGMA_RIFT?'BONUS':progress.boss?'REGION CLEARED':unlocked?'TOUR OPEN':'FREE DRIVE'}</p><h2>${c.name}</h2><p class="route-character">${DIFFICULTY_LABELS[c.difficulty]} · ${c.difficulty}/5 / ${c.character}</p><p class="route-tip">${c.tip}</p><p class="tour-hint">${i===MAGMA_RIFT?'상시 개방 · 투어 순위와 별개로 기록됩니다.':unlocked?'일반 경기 3종 완주 후 보스에 도전하세요.':CIRCUITS[i-1].boss.name+' 우승 시 투어 해금'}<br>BEST ${progress.best?time(progress.best):'--:--.--'}${progress.previousBest?' · 이전 루트 '+time(progress.previousBest):''}${i===MAGMA_RIFT?' · ASH WARDEN과 1:1 연습 가능':` · 보스 보상: ${CARS.find(car=>car.id===c.boss.car)!.name} / 도색 / 장갑 / ${number(1500+i*500)} CR`}</p><div class="event-stages">${['CLASSIC','COMBAT','TIME ATTACK',i===MAGMA_RIFT?'1:1 연습':c.boss.name].map((name,j)=>`<button data-action="tour-event" data-region="${i}" data-mode="${['classic','combat','time','boss'][j]}" ${!unlocked||j===3&&i!==MAGMA_RIFT&&!bossUnlocked(profile,i)?'disabled':''}><span>0${j+1}</span>${name}${j<3&&progress.events[j]?`<small>#${progress.events[j]}</small>`:icon(j===3&&progress.boss?'cup':'arrow')}</button>`).join('')}</div><button class="text-button region-drive" data-action="free-region" data-region="${i}">이 코스 자유 주행 ${icon('arrow')}</button></article>`;}).join('')}</div></main>`;}
@@ -70,6 +71,11 @@ function hud(){
   controls.itemsEnabled=race!.mode!=='time'&&!lesson;
   ui.className=lesson?'race-ui lesson':race!.track.region?'race-ui regional':'race-ui';
   ui.style.setProperty('--button-scale',String(s.buttonSize));ui.style.setProperty('--control-height',`${s.controlHeight}px`);ui.innerHTML=`<div class="race-vignette"></div><div class="speed-lines"></div>${s.controls==='buttons'?`<div class="tap-zones"><button class="edge-steer" data-control="left" aria-label="화면 왼쪽 영역 · 좌회전">${icon('left')}</button><button class="edge-steer" data-control="right" aria-label="화면 오른쪽 영역 · 우회전">${icon('right')}</button></div>`:''}<header class="race-top"><div class="position"><small>POSITION</small><strong id="position">01<em>/ ${race!.racers.length}</em></strong><span id="race-mode">${lesson?'연습 · 기록 제외':mode==='boss'?(bossUnlocked(profile,race!.track.region)?'1:1 보스전':'1:1 보스 연습'):(room?'ONLINE':mode.toUpperCase())+' RACE'}</span></div><div class="lap-panel"><small>LAP <b id="lap">1</b> / 3</small><strong id="timer">00:00.00</strong><span id="best-lap">BEST --:--.--</span><div class="item-status" ${controls.itemsEnabled?'':'hidden'} role="status" aria-live="polite" aria-label="보유 아이템 없음">${icon('target')}<span id="item-name">EMPTY</span><small>ITEM · E</small></div><div class="coach"><span id="guide"></span>${lesson?'<button class="secondary" data-action="skip">연습 건너뛰기</button>':''}</div><div id="online-status" role="status"></div></div><div class="minimap-panel"><button class="square" data-action="pause" aria-label="일시정지">${icon('pause')}</button><canvas id="minimap" width="220" height="220" aria-label="실시간 미니맵"></canvas></div></header><div id="race-notice" role="status"></div><div id="countdown"></div><div id="section-name">${CIRCUITS[race!.track.region].name}</div><div class="speedometer"><div><strong id="speed">000</strong><span id="drive-direction">KM/H</span></div><div class="nitro-meter"><b id="nitro-fill" style="width:${race!.player.body.nitro/race!.player.body.spec.nitro*100}%"></b></div><span class="meter-label">${icon('bolt')} NITRO <b id="nitro-value">${Math.round(race!.player.body.nitro)}</b></span><div class="health-meter"><b id="health-fill"></b></div><div id="drift-meter"><b></b><span>DRIFT CHARGE</span></div></div><div class="touch-controls ${s.controls==='buttons'?'edge-mode':''}"><div class="steering">${s.controls==='buttons'?'':`<div data-control="steer" class="steer-pad ${s.controls}" role="slider" tabindex="0" aria-label="터치 조향" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="stick-thumb">${icon(s.controls==='joystick'?'target':'drift')}</span><small>${s.controls==='joystick'?'STEER':'DRAG TO STEER'}</small></div>`}${!s.autoThrottle?`<button class="throttle-button" data-control="throttle" aria-label="가속">${icon('arrow')}<small>GAS</small></button>`:''}</div><div class="actions">${controls.itemsEnabled?`<button class="item-button" data-control="item" aria-label="아이템 사용">${icon('target')}<span>ITEM</span></button>`:''}<button class="drift-button" data-control="drift" aria-label="드리프트 · 빠르게 두 번 누른 뒤 유지하면 브레이크">${icon('drift')}<span id="drift-action">DRIFT</span><small class="gesture-hint">2× 브레이크</small></button><button class="boost-button" data-control="boost" aria-label="니트로" aria-pressed="false">${icon('bolt')}<span>NITRO</span><small class="nitro-state">OFF</small></button></div></div><div class="race-footer"><span>ROAD<span>HAVOC</span></span><button class="text-button" data-action="reset">R · 트랙 복귀</button></div>`;}
+function trafficTip(region:number){
+  const lanes=region===0||region===9?'↑ 오른쪽 저속차':'↑ 오른쪽 저속차 · ↓ 왼쪽 대향차';
+  return lanes+(hasDistrict(region)?' · ← → 교차 차량':'')+
+    (hasCrosswalk(region)?'<br>횡단보도에서 감속하세요. 보행자와 접촉하면 경찰이 추격합니다.':'');
+}
 function guidance(race:Race){
   const state=race.sunset,body=race.player.body;
   if(!state||room)return '';
@@ -139,22 +145,25 @@ function frame(r:Race,fps:number,full=true){
     const car=crossing&&(!lane||crossing.point.s<lane.s)?crossing:undefined;
     const el=document.querySelector<HTMLElement>('#guide')!;
     const direction=car&&car.speed*car.point.side>0?'→':'←';
-    const message=car?`⚠ ${car.bus?'버스':'승용차'} ${direction}  ${crossingNow(car)?'횡단 중':'접근'}`:
-      lane?lane.speed<0?'↓ 대향차 · 왼쪽':`↑ 저속 ${lane.bus?'버스':'승용차'} · 오른쪽`:'';
-    if(el.textContent!==message)el.textContent=message;
-    el.classList.toggle('rock-alert',!!(car||lane));
-    if(lane&&!car){
+    const patrol=r.patrol,walk=driving&&patrol?.approaching(r.player.s);
+    const message=walk?'⚠ 보행자 횡단 · 감속':car?`⚠ ${car.bus?'버스':'승용차'} ${direction}  ${crossingNow(car)?'횡단 중':'접근'}`:
+      lane?lane.speed<0?'↓ 대향차 · 왼쪽':`↑ 저속 ${vehicleName(lane)} · 오른쪽`:patrol?.message??'';
+    if((message||el.classList.contains('rock-alert'))&&el.textContent!==message)el.textContent=message;
+    el.classList.toggle('rock-alert',!!message);
+    if(patrol)el.classList.toggle('pursuit',!!patrol.message&&!walk&&!car&&!lane);
+    if(walk&&patrol)el.style.setProperty('--until',String(clamp((patrol.site.s-r.player.s)/1480,0,1)));
+    else if(lane&&!car){
       const eta=(lane.s-r.player.s-(lane.length+b.spec.length)*.5)/Math.max(40,b.forwardSpeed-lane.speed);
       el.style.setProperty('--until',String(clamp(eta/2.15,0,1)));
     }else if(car){
       const duration=(car.point.width+car.length+60)/2/Math.abs(car.speed);
       el.style.setProperty('--until',String(clamp((car.seconds+duration)/(2.65+duration),0,1)));
-    }
+    }else if(patrol?.message)el.style.setProperty('--until',String(patrol.heat));
   }
   if(!full)return;
   const guide=document.querySelector<HTMLElement>('#guide')!;
   const message=guidance(r);
-  if(!r.traffic&&!r.rockfall&&guide.textContent!==message)guide.textContent=message;
+  if(!guide.classList.contains('rock-alert')&&guide.textContent!==message)guide.textContent=message;
   guide.classList.toggle('ready',!!message&&(r.practice&&r.player.body.driftCharge>.4||!!r.sunset?.achieved));
   guide.classList.toggle('danger',!!r.sunset?.charge&&r.sunset.charge.phase!=='recovery');
   if(r.practice&&(r.player.s>=harborExit||r.time>5)){void endLesson();return;}
@@ -180,13 +189,25 @@ function frame(r:Race,fps:number,full=true){
       ctx.fillStyle='#ffcd4c';ctx.strokeStyle='#172535';ctx.lineWidth=2;
       ctx.beginPath();ctx.rect((car.x-1000)/23.5-7,(car.y-500)/23.5-4,14,8);ctx.fill();ctx.stroke();
     }
-    for(const c of r.traffic?.lanes??[])if(c.visible){
-      ctx.save();ctx.translate((c.x-1000)/23.5,(c.y-500)/23.5);ctx.rotate(c.heading);
-      ctx.fillStyle=c.speed<0?'#ff9551':'#67ffde';ctx.strokeStyle='#172535';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,-7);ctx.lineTo(-7,7);ctx.closePath();
-      ctx.fill();ctx.stroke();ctx.restore();
+    if(r.patrol){
+      const {site,unit,signal}=r.patrol;
+      ctx.fillStyle=signal?'#ffdd44':'#fff';
+      ctx.fillRect((site.x-1000)/23.5-4,(site.y-500)/23.5-4,8,8);
+      if(unit.opacity>0){
+        const x=(unit.x-1000)/23.5,y=(unit.y-500)/23.5;
+        ctx.fillStyle='#ff354e';ctx.fillRect(x-8,y-6,8,12);
+        ctx.fillStyle='#30bfff';ctx.fillRect(x,y-6,8,12);
+      }
     }
-    for(const mark of r.rockfall?.sites??[])if(mark.remaining>0&&mark.remaining<=ROCK_WARNING){
+  }
+  for(const c of r.traffic?.lanes??[])if(c.visible){
+    ctx.save();ctx.translate((c.x-1000)/23.5,(c.y-500)/23.5);ctx.rotate(c.heading);
+    ctx.fillStyle=c.speed<0?'#ff9551':'#67ffde';ctx.strokeStyle='#172535';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,-7);ctx.lineTo(-7,7);ctx.closePath();
+    ctx.fill();ctx.stroke();ctx.restore();
+  }
+  if(r.rockfall){
+    for(const mark of r.rockfall.sites)if(mark.remaining>0&&mark.remaining<=ROCK_WARNING){
       ctx.fillStyle='#ff4731';ctx.strokeStyle='#fff290';ctx.lineWidth=3;
       ctx.beginPath();ctx.arc((mark.x-1000)/23.5,(mark.y-500)/23.5,8,0,Math.PI*2);ctx.fill();ctx.stroke();
     }

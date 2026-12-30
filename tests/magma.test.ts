@@ -115,10 +115,10 @@ test('Time trial fixes the sequence. Other events use a separate seed and AI ste
   r.ai(r.player);assert(r.player.input.steer<-.2);
 });
 
-test('v8 host and guest share warning, impact and clearing ticks, reject wrong course or seed',()=>{
+test('v9 host and guest share warning, impact and clearing ticks, reject wrong course or seed',()=>{
   const members=['host','guest'].map(peer=>({peer,car:'viper',ready:true}));
   const host=networkRace(members,'host',42,10),guest=networkRace(members,'guest',42,10);
-  assert.equal(NET_VERSION,8);
+  assert.equal(NET_VERSION,9);
   host.paused=false;
   for(const tick of [270,474,570,715]){
     while(host.rockfall!.tick<tick)host.update();

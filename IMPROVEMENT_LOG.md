@@ -586,3 +586,24 @@ Frame pacing stays within the recorded regression budget. CPU differences includ
 - [비교 페이지](artifacts/improvements/districts/index.html)의 [320px·1200px 검사](artifacts/improvements/districts/checks/gallery.json)에서 이미지 36장을 디코딩했고 링크 65개 대상이 존재하며 가로 넘침은 없었다. 최적화 후 전체 지도는 `tour-final/`, 초기 지도는 `before/`에 있다. [조사 자료와 반영 내용](BACKGROUND-REFERENCES.md#마을과-산길의-교차로)을 별도로 적었다.
 
 재현할 때는 `npm run build` 후 `node tests/districts.mjs`에 `tour-review`, `drive-review`, `mobile-review`, `production-review`, `saves-review`, `mobile-perf-review`, `mobile-perf-review-low` 중 하나를 붙인다. 결과는 해당 이름의 폴더에 저장한다. 교통 완주는 `node --experimental-strip-types tests/district-grid.mjs grid-review`, 로컬 방은 `node tests/magma-rooms.mjs rooms-review traffic`으로 확인한다. 마지막 traffic 인수를 빼면 용암 경기를 검사한다. 원격 변경 없이 로컬 작업 트리만 변경했다.
+
+## 2026-12-30 · 정규 10코스 교통과 도심 횡단보도
+
+기준 커밋은 `9248065`다. 기존 교차로 6곳과 차선 8구간을 유지하고 여섯 코스에 차선 통행 10구간을 추가했다. [Pixelbite의 코스 소개](https://www.pixelbite.se/routes/)에서 지역마다 다른 길의 성격을, [EA의 게임 소개](https://www.ea.com/games/need-for-speed/need-for-speed-unbound/features)에서 위험도와 추격 결과를 연결하는 방식을 참고했다. 차량·보행자·경광등은 기존 게임의 도형으로 만들었고 사이렌은 Web Audio로 합성했다.
+
+### 배치와 수정
+
+- 출발 구간, 지름길, 상자, 아이템, 부스트, 점프를 피했다. 신규 구간은 폭 230 이상, 절대 곡률 0.0021 미만이다. [선셋 베이](artifacts/improvements/patrol/sunset-bay.jpg)와 [챔피언 서킷](artifacts/improvements/patrol/champion-circuit.jpg)은 저속차만 한 구간씩 뒀다. [설산 셔틀](artifacts/improvements/patrol/frostline.jpg), [빗길 버스](artifacts/improvements/patrol/rain-city.jpg), [화산재 작업차](artifacts/improvements/patrol/ember-pass.jpg), [고속 대향차](artifacts/improvements/patrol/velocity.jpg)도 확인했다.
+- 첫 검증에서 챔피언 코스 차량이 추월 직전에 구간을 벗어났다. 첫 통과 기준 시점을 39.1초에서 40.35초로 옮겨 기본 차량의 접근 경고와 화면을 다시 확인했다. 지역별 캡처는 홈에서 진입한 계측 빌드에서 AI가 운전했다.
+- [네온 디스트릭트](artifacts/improvements/patrol/neon-district.jpg)와 [레인 시티](artifacts/improvements/patrol/crosswalk.jpg)의 싱글 일반·전투에만 횡단보도를 뒀다. 보행자는 신호가 바뀌고 2초 후 걷기 시작한다. 접촉하면 한 번만 물러나며 피해·점수·아이템·미션 판정은 없다. 정차, 저속 양보, 공중 통과, 복귀 무적은 추격을 일으키지 않는다.
+- 첫 주행에서 다른 경주차가 경찰차를 가렸다. 비어 있는 옆 차선을 고르고, 속도를 제한해 연속적으로 이동하며, 카메라가 뒤쪽까지 보여 주도록 조정했다. 검거 게이지가 가득 차면 즉시 속도가 45% 줄고 2초 동안 감속한다. 경찰차는 물리 충돌이나 무기 표적에 포함되지 않는다.
+
+### 플레이와 회귀 확인
+
+- [검증 요약](artifacts/improvements/patrol/report.json) · Chromium 161, `/road-havoc/` 로컬 프로덕션 번들 `index-CP0A3w1c.js`의 실제 응답 SHA-256이 디스크와 일치했다. 홈 → 빠른 경기 → RAIN CITY에서 시드 17과 프레임 간격 100ms를 고정했다. 플레이어 좌표를 바꾸지 않고 키·터치 이벤트 199건의 isTrusted를 확인했다.
+- 390×844와 320×568에서 조향으로 지나갔을 때 체력 100%를 유지했고 경찰이 나오지 않았다. 1160×704에서는 경고 후 접촉, [추격](artifacts/improvements/patrol/chase.jpg), [검거](artifacts/improvements/patrol/caught.jpg), 감속·해제를 확인했다. 제동을 오래 유지한 첫 시도에서는 다른 경주차와 연속 충돌해 차량이 파괴됐다. 제동 시간을 줄여 검거 후 해제까지 확인했다.
+- 844×390 전투 경기에서 [출동](artifacts/improvements/patrol/dispatch.jpg) 후 [니트로 ON과 오일 1회 사용](artifacts/improvements/patrol/nitro-item.jpg), [추격 해제와 OFF](artifacts/improvements/patrol/clear.jpg)를 확인했다. 568×320에서는 터치 위치를 아이템 버튼 바깥으로 수정해 정지·재개·재시작을 검사했다. 네 크기에서 경고·조작 버튼의 화면 이탈이나 겹침은 없었다. 별도 계측 빌드에서는 출동 사이렌의 주파수 상승을 1회 확인했고 추격 시작 후 AI가 3랩을 완주해 결과창에서 경찰 상태가 초기화됐다.
+- 타입 검사, 빌드, 테스트 98개 통과. 시드 17·29·401로 10코스 일반 8대와 전투 12대씩 60경기를 실행했다. 600대가 3랩을 완주했고 막힘 자동 복귀 0회, 교통 접촉 39회였다. 기존 선셋 시뮬레이션 10경기와 마그마 리프트 15경기도 통과했다. 기존 산길 버스와 마을 대향차의 접촉·회피도 프로덕션에서 대조했다.
+- 격리한 IndexedDB에서 30,540 CR, BULLDOG 터보 3, 보스 10승과 챔피언, 기존 고스트 11개, 신규 v4 고스트 저장·재로딩을 확인했다. 코스 경로와 기록 경기 조건이 같아 레이아웃 버전은 유지했다.
+- 친구 대전 v9는 호스트 시간으로 차량 위치를 재구성한다. 로컬에서 9248065의 v8과 v9를 양쪽으로 조합해 참가 거절 전후 기존 두 명과 대기실 상태가 같은지 검사했다. v9 동버전은 빗길 버스 위치와 게스트 조향 전달을 확인했다. 보행자와 경찰은 양쪽 모두 없었다. 로컬 신호와 BroadcastChannel을 사용했으며 인터넷 WebRTC는 확인하지 못했다.
+- CLIFF EDGE 390×844에서 조건별 40프레임씩 세 번 측정한 FPS 중앙값은 AUTO 17.46 → 17.08, LOW 45.00 → 41.79였다. 변경 후 LOW는 29.62~43.33으로 편차가 컸다. 헤드리스 에뮬레이션 수치로 실물 폰에서의 성능과 소리는 미검증이다. 원본 결과는 `test-results/patrol/`에 보관했다. 원격 작업과 배포는 하지 않았다.

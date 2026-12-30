@@ -2,7 +2,8 @@ import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
-import { Traffic, hasDistrict } from './traffic.ts';
+import { Patrol, hasCrosswalk } from './patrol.ts';
+import { Traffic, hasDistrict, hasTraffic } from './traffic.ts';
 import { Rockfall } from './rockfall.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { Sunset, harborEntry } from './sunset.ts';
@@ -18,13 +19,18 @@ export class Race {
   sunset?:Sunset;
   rockfall?:Rockfall;
   traffic?:Traffic;
+  patrol?:Patrol;
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
   localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
-  constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0) {
+  constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0,networked=false) {
+    this.networked=networked;
     this.track=region?new Track(region):track;this.mode=mode;this.random=rng(seed);
     if(!this.track.region)this.sunset=new Sunset();
-    if(hasDistrict(region)&&(mode==='classic'||mode==='combat'))this.traffic=new Traffic(this.track);
+    if(hasTraffic(region)&&(mode==='classic'||mode==='combat')){
+      this.traffic=new Traffic(this.track);
+      if(!networked&&hasCrosswalk(region))this.patrol=new Patrol(this.track);
+    }
     if(region===MAGMA_RIFT)this.rockfall=new Rockfall(this.track,mode==='time'?1:seed);
     const total=mode==='time'?1:mode==='boss'?2:count;
     for(let i=0;i<total;i++) {
@@ -46,7 +52,7 @@ export class Race {
   static lesson(){
     const race=new Race('viper',emptyUpgrades(),'classic',1,1),player=race.player;
     const point=track.at(harborEntry-180);
-    race.practice=true;race.countdown=2;race.pickups=[];
+    race.traffic=undefined;race.practice=true;race.countdown=2;race.pickups=[];
     player.s=player.previousS=player.progress=point.s;player.gate=Math.floor(point.s/track.length*track.gates)+1;
     const body=player.body;
     body.x=body.px=point.x;body.y=body.py=point.y;body.heading=body.previousHeading=point.heading;
@@ -99,6 +105,12 @@ export class Race {
       if(crowded&&Math.abs(offset-traffic.offset)<75)
         targetSpeed=Math.min(targetSpeed,Math.max(155,traffic.speed+(traffic.s-r.s-110)*.62));
     }
+    const crossing=this.patrol?.avoid(r.s,speed);
+    if(crossing!==undefined){
+      lane=crossing;
+      if(threats.some(o=>o.ahead>-85&&o.ahead<145&&Math.abs(offset+o.side-lane)<54))
+        targetSpeed=Math.min(targetSpeed,235);
+    }
     const rock=this.rockfall?.ahead(r.s);
     if(rock&&rock.s-r.s<Math.max(460,speed*1.5)&&rock.s-r.s<speed*rock.remaining*STEP+200){
       lane=-Math.sign(rock.lane)*(85+12*(r.id%3));
@@ -140,7 +152,7 @@ export class Race {
     r.input.throttle=clamp((targetSpeed-speed)/35+.35,0,1);
     r.input.brake=speed>targetSpeed+15;
     r.input.drift=false;
-    const straight=!traffic&&targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
+    const straight=crossing===undefined&&!traffic&&targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
     r.input.boost=b.nitro>8&&straight&&!attacking&&!staging;
     if(attacking&&charge.phase==='warning'&&targetSpeed>speed+180)r.input.boost=true;
     if(r.input.boost){r.input.throttle=1;r.input.brake=false;}
@@ -153,6 +165,7 @@ export class Race {
   }
   reset(r:Racer,penalty=true) {
     this.sunset?.reset(r);
+    if(r===this.player)this.patrol?.reset();
     const safeS=Math.min(r.progress, r.gate*this.track.length/this.track.gates)-65,p=this.track.at(safeS);
     r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.reverseTime=0;r.body.z=0;r.body.vz=0;r.body.groundHeight=this.track.heightAt(p.x,p.y);r.body.suspension=0;r.body.suspensionVelocity=0;r.body.roadSlope=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
     r.s=p.s;r.previousS=p.s;r.progress=safeS;r.hint=-1;r.recovery=0;
@@ -213,6 +226,7 @@ export class Race {
     }
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     this.traffic?.update(this);
+    this.patrol?.update(this,dt);
     this.rockfall?.update(this);
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
     const direction=this.track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
@@ -308,6 +322,7 @@ export class Race {
     }this.hazards=this.hazards.filter(h=>h.life>0);
   }
   finish(){
+    this.patrol?.reset();
     const r=this.player,position=this.standings.indexOf(r)+1,base=this.mode==='time'?900:2600-(position-1)*240,clean=r.hits===0,noRespawn=r.respawns===0,comeback=position===1;
     const bonus=Math.round(r.body.driftDistance*.08)+r.kills*(this.mode==='combat'?500:250)+r.nearMisses*80+(clean?500:0)+(noRespawn?250:0)+(comeback?350:0)+(this.mode==='boss'&&position===1?3000:0);
     this.result={position,time:r.finished||this.time,bestLap:r.laps.length?Math.min(...r.laps):0,speed:r.topSpeed,drift:r.body.driftDistance,boosts:r.boosts,kills:r.kills,near:r.nearMisses,air:r.airTime,base,bonus,total:base+bonus,clean,noRespawn,comeback,mode:this.mode};

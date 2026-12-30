@@ -1,0 +1,387 @@
+{
+  "base": "9248065",
+  "production": {
+    "bundle": "http://127.0.0.1:49973/road-havoc/assets/index-CP0A3w1c.js",
+    "sha256": "64b007aff064dab189de4676b37969f6026849d6d54abf0c202760bdee547544",
+    "browser": "161.0.8219.4",
+    "entry": "홈 → 빠른 경기 → 07 RAIN CITY",
+    "clock": "100 ms/frame, seed 17, 키·터치 입력, 위치 주입 없음, 격리한 dist 응답",
+    "cases": [
+      {
+        "name": "catch-1160",
+        "viewport": {
+          "width": 1160,
+          "height": 704
+        },
+        "trusted": 52,
+        "inputs": 52,
+        "observed": [
+          "⚠ 보행자 횡단 · 감속",
+          "위험 1 · 경찰 출동",
+          "위험 1 · 추격 중",
+          "위험 2 · 검거 1%",
+          "위험 2 · 검거 9%",
+          "위험 2 · 검거 18%",
+          "위험 2 · 검거 26%",
+          "위험 2 · 검거 34%",
+          "위험 2 · 검거 42%",
+          "위험 2 · 검거 51%",
+          "위험 2 · 검거 59%",
+          "위험 2 · 검거 67%",
+          "위험 2 · 검거 75%",
+          "위험 2 · 검거 84%",
+          "위험 2 · 검거 92%",
+          "검거 · 감속 2.0초",
+          "검거 · 감속 1.8초",
+          "검거 · 감속 1.6초",
+          "검거 · 감속 1.4초",
+          "검거 · 감속 1.2초",
+          "검거 · 감속 1.0초",
+          "검거 · 감속 0.8초",
+          "검거 · 감속 0.6초",
+          "검거 · 감속 0.4초",
+          "검거 · 감속 0.2초",
+          "추격 해제"
+        ]
+      },
+      {
+        "name": "escape-844",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "trusted": 53,
+        "inputs": 53,
+        "observed": [
+          "⚠ 보행자 횡단 · 감속",
+          "위험 1 · 경찰 출동",
+          "위험 1 · 추격 중",
+          "추격 해제",
+          ""
+        ]
+      },
+      {
+        "name": "avoid-390",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "trusted": 29,
+        "inputs": 29,
+        "observed": [
+          "⚠ 보행자 횡단 · 감속",
+          ""
+        ]
+      },
+      {
+        "name": "reset-568",
+        "viewport": {
+          "width": 568,
+          "height": 320
+        },
+        "trusted": 36,
+        "inputs": 36,
+        "observed": [
+          "⚠ 보행자 횡단 · 감속",
+          "위험 1 · 경찰 출동",
+          "위험 1 · 추격 중"
+        ],
+        "pause": "00:08.31",
+        "resume": "00:08.53",
+        "restart": "00:00.00"
+      },
+      {
+        "name": "avoid-320",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "trusted": 29,
+        "inputs": 29,
+        "observed": [
+          "⚠ 보행자 횡단 · 감속",
+          ""
+        ]
+      }
+    ],
+    "touch": [
+      {
+        "time": "00:06.81",
+        "guide": "위험 1 · 경찰 출동",
+        "notice": "오일 획득",
+        "state": "OFF",
+        "fuel": 65,
+        "item": "오일",
+        "health": 90.6549
+      },
+      {
+        "time": "00:07.11",
+        "guide": "위험 1 · 경찰 출동",
+        "notice": "오일 획득",
+        "state": "ON",
+        "fuel": 56,
+        "item": "오일",
+        "health": 90.6549
+      },
+      {
+        "time": "00:07.41",
+        "guide": "위험 1 · 추격 중",
+        "notice": "오일 사용",
+        "state": "ON",
+        "fuel": 48,
+        "item": "EMPTY",
+        "health": 90.6549
+      },
+      {
+        "time": "00:08.61",
+        "guide": "추격 해제",
+        "notice": "오일 사용",
+        "state": "OFF",
+        "fuel": 27,
+        "item": "EMPTY",
+        "health": 68.4247
+      }
+    ],
+    "previousLanes": true
+  },
+  "instrumented": {
+    "mode": "홈에서 경기 시작 후 AI 조종과 고정 틱 가속으로 확인. 완주 검사는 추격 시작까지 키보드로 조종",
+    "courses": [
+      {
+        "name": "SUNSET BAY",
+        "s": 10389,
+        "time": 25.99,
+        "hud": "↑ 저속 작업차 · 오른쪽"
+      },
+      {
+        "name": "FROSTLINE",
+        "s": 1694,
+        "time": 4.88,
+        "hud": "↑ 저속 셔틀 · 오른쪽"
+      },
+      {
+        "name": "RAIN CITY",
+        "s": 7775,
+        "time": 19.2,
+        "hud": "↑ 저속 버스 · 오른쪽"
+      },
+      {
+        "name": "EMBER PASS",
+        "s": 4817,
+        "time": 10.71,
+        "hud": "↑ 저속 작업차 · 오른쪽"
+      },
+      {
+        "name": "VELOCITY",
+        "s": 2212,
+        "time": 5.08,
+        "hud": "↓ 대향차 · 왼쪽"
+      },
+      {
+        "name": "CHAMPION CIRCUIT",
+        "s": 13879,
+        "time": 40.91,
+        "hud": "↑ 저속 페이스카 · 오른쪽"
+      },
+      {
+        "name": "NEON DISTRICT",
+        "s": 9031,
+        "time": 22.18,
+        "hud": "⚠ 보행자 횡단 · 감속"
+      }
+    ],
+    "finish": {
+      "launch": {
+        "phase": "chase",
+        "sirens": [
+          {
+            "time": 6.7083333333334565,
+            "phase": "dispatch",
+            "sweep": 1010
+          }
+        ]
+      },
+      "phase": "idle",
+      "opacity": 0,
+      "result": {
+        "position": 7,
+        "time": 129.39166666671332,
+        "bestLap": 40.3666666666964,
+        "speed": 768.241985800423,
+        "drift": 0,
+        "boosts": 43,
+        "kills": 0,
+        "near": 0,
+        "air": 2.749999999999993,
+        "base": 1160,
+        "bonus": 0,
+        "total": 1160,
+        "clean": false,
+        "noRespawn": false,
+        "comeback": false,
+        "mode": "classic"
+      },
+      "laps": [
+        42.52499999999823,
+        46.50000000001869,
+        40.3666666666964
+      ]
+    }
+  },
+  "tests": 98,
+  "ai": {
+    "seeds": [
+      17,
+      29,
+      401
+    ],
+    "races": 60,
+    "finished": 600,
+    "recoveries": 0,
+    "trafficHits": 39,
+    "magmaPassed": 15,
+    "sunsetPassed": 10
+  },
+  "versions": [
+    {
+      "host": 8,
+      "guest": 9,
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "existingMembers": 2,
+      "unchanged": true,
+      "links": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ]
+    },
+    {
+      "host": 9,
+      "guest": 8,
+      "error": "게임 버전이나 방 참가 정보를 확인해 주세요.",
+      "existingMembers": 2,
+      "unchanged": true,
+      "links": [
+        {
+          "id": "existing",
+          "transport": "BroadcastChannel after no ICE"
+        },
+        {
+          "id": "mismatch",
+          "transport": "BroadcastChannel after no ICE"
+        }
+      ],
+      "rain": [
+        {
+          "time": 14.033333333333177,
+          "busS": 7470.933333333333,
+          "patrol": false
+        },
+        {
+          "time": 13.991666666666513,
+          "busS": 7466.016666666666,
+          "patrol": false
+        }
+      ],
+      "inputDelivered": true
+    }
+  ],
+  "isolatedSave": {
+    "credits": 30540,
+    "bosses": 10,
+    "bulldogTurbo": 3,
+    "remainingGhostKeys": [
+      "ghost",
+      "ghost-1-v3",
+      "ghost-10-v1",
+      "ghost-2-v3",
+      "ghost-2-v4",
+      "ghost-3-v3",
+      "ghost-4-v3",
+      "ghost-5-v3",
+      "ghost-6-v3",
+      "ghost-7-v3",
+      "ghost-8-v3",
+      "ghost-9-v3"
+    ]
+  },
+  "cliffEdge": {
+    "viewport": "390x844",
+    "framesPerRun": 40,
+    "scores": {
+      "old-auto": {
+        "fps": [
+          18.14,
+          17.46,
+          17.21
+        ],
+        "medianFPS": 17.46,
+        "maxDraws": [
+          59,
+          59,
+          59
+        ]
+      },
+      "old-low": {
+        "fps": [
+          45,
+          45,
+          45
+        ],
+        "medianFPS": 45,
+        "maxDraws": [
+          38,
+          38,
+          38
+        ]
+      },
+      "new-auto": {
+        "fps": [
+          18,
+          17.08,
+          15.6
+        ],
+        "medianFPS": 17.08,
+        "maxDraws": [
+          59,
+          59,
+          76
+        ]
+      },
+      "new-low": {
+        "fps": [
+          29.62,
+          41.79,
+          43.33
+        ],
+        "medianFPS": 41.79,
+        "maxDraws": [
+          37,
+          37,
+          38
+        ]
+      }
+    }
+  },
+  "screenshots": [
+    "crosswalk.jpg",
+    "dispatch.jpg",
+    "chase.jpg",
+    "caught.jpg",
+    "clear.jpg",
+    "nitro-item.jpg",
+    "sunset-bay.jpg",
+    "frostline.jpg",
+    "rain-city.jpg",
+    "ember-pass.jpg",
+    "velocity.jpg",
+    "champion-circuit.jpg",
+    "neon-district.jpg"
+  ],
+  "limits": "실물 폰, 인터넷 WebRTC, 배포 환경 미검증. 친구 대전은 로컬 신호와 BroadcastChannel을 사용함. FPS는 헤드리스 Chromium의 짧은 표본."
+}

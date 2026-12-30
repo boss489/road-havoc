@@ -5,31 +5,31 @@ import {execFileSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const traffic=process.argv[3]==='traffic',course=traffic?2:10;
-const base='http://127.0.0.1:49716/road-havoc/',out='test-results/lanes/'+(process.argv[2]||'magma-rooms')+'/';
+const traffic=process.argv[3]==='traffic',rain=process.argv[3]==='rain',course=rain?6:traffic?2:10;
+const base='http://127.0.0.1:49973/road-havoc/',out='test-results/patrol/'+(process.argv[2]||'magma-rooms')+'/';
 await mkdir(out,{recursive:true});
-const oldRoot='test-results/districts/v7';
+const oldRoot='test-results/patrol/build/v8';
 await mkdir(oldRoot,{recursive:true});
-const source=execFileSync('git',['archive','ec1193f','--','src','index.html','vite.config.ts','package.json'],{maxBuffer:8e6});
+const source=execFileSync('git',['archive','9248065','--','src','index.html','vite.config.ts','package.json'],{maxBuffer:8e6});
 execFileSync('tar',['-x','-C',oldRoot],{input:source});
-for(const version of [7,8]){
- await build({root:version===7?oldRoot:'.',publicDir:resolve('public'),logLevel:'error',
+for(const version of [8,9]){
+ await build({root:version===8?oldRoot:'.',publicDir:resolve('public'),logLevel:'error',
   define:{'import.meta.env.DEV':'true','import.meta.env.PROD':'false'},
-  build:{outDir:resolve('test-results/districts/bundle-v'+version),emptyOutDir:true}});
+  build:{outDir:resolve('test-results/patrol/build/bundle-v'+version),emptyOutDir:true}});
 }
 const launch=()=>chromium.launch({args:['--single-process','--in-process-gpu']});
 let b=await launch();
-const report={browser:b.version(),base,v7:'ec1193f',v8:'local',signaling:'Local in-memory PeerJS signaling',cases:[],errors:[]};
+const report={browser:b.version(),base,v8:'9248065',v9:'local',signaling:'Local in-memory PeerJS signaling',cases:[],errors:[]};
 const click=(p,action)=>p.locator('[data-action='+action+']').first().click();
 const snapshot=p=>p.evaluate(()=>{
  const h=window.__havoc,r=h.room;
  return {region:r.region,status:r.status,match:r.match,hasRace:!!(r.race||h.race),links:r.links.size,members:r.members.map(m=>({peer:m.peer,car:m.car,ready:m.ready})),credits:h.profile.credits,races:h.profile.races};
 });
 try{
- for(const [hv,gv] of [[7,8],[8,7]]){
- if(hv===8){await b.close();b=await launch();}
+ for(const [hv,gv] of [[8,9],[9,8]]){
+ if(hv===9){await b.close();b=await launch();}
  const c=await b.newContext({viewport:{width:980,height:600},serviceWorkers:'block'});
- const item={host:hv,guest:gv,bundles:{},signaling:[],pipes:[]};report.cases.push(item);
+ const item={host:hv,guestVersion:gv,bundles:{},signaling:[],pipes:[]};report.cases.push(item);
  const peers=new Map();
  await c.routeWebSocket('**/*',socket=>{
     const src=new URL(socket.url()).searchParams.get('id');peers.set(src,socket);
@@ -37,7 +37,7 @@ try{
     socket.send(JSON.stringify({type:'OPEN'}));
  });
  async function tab(ver,id){
-   const root='test-results/districts/bundle-v'+ver+'/';
+   const root='test-results/patrol/build/bundle-v'+ver+'/';
    const p=await c.newPage();p.setDefaultTimeout(18000);
    p.on('pageerror',e=>report.errors.push(e.message));
    await p.route('**/*',r=>{
@@ -55,7 +55,7 @@ try{
  const host=await tab(hv,'host');
  await click(host,'online-host');await host.waitForFunction(()=>window.__havoc.room?.status==='lobby');
  const code=await host.locator('.room-code strong').textContent();
- await host.locator('#online-region').selectOption(hv===8?String(course):'1');
+ await host.locator('#online-region').selectOption(hv===9?String(course):'1');
  async function join(ver,id){
    const g=await tab(ver,id);
    await g.locator('#online-car').selectOption('volt');
@@ -85,7 +85,7 @@ try{
  item.events=await host.evaluate(()=>window.wire?.filter(e=>e.id==='mismatch')||[]);
  item.guest=await guest.evaluate(()=>({room:!!window.__havoc.room,race:!!window.__havoc.race,races:window.__havoc.profile.races}));
  item.incumbent=await incumbent.evaluate(()=>{const r=window.__havoc.room;return {status:r.status,match:r.match,hasRace:!!r.race,members:r.members};});
- assert.deepEqual(item.before,item.after);assert.equal(item.before.status,'lobby');assert.equal(item.before.region,hv===8?course:1);
+ assert.deepEqual(item.before,item.after);assert.equal(item.before.status,'lobby');assert.equal(item.before.region,hv===9?course:1);
  assert(!item.before.hasRace&&!item.guest.room&&!item.guest.race&&!item.incumbent.hasRace);
  assert.deepEqual(item.incumbent.members,item.before.members);
  if(item.events.length){
@@ -93,7 +93,22 @@ try{
    assert(item.events.some(e=>e.tx?.type==='error'));assert(!item.events.some(e=>['lobby','go','start'].includes(e.tx?.type)));
  }
  await host.screenshot({path:out+'v'+hv+'-lobby.jpg'});
- if(hv===8&&traffic){
+ if(hv===9&&rain){
+  await click(host,'online-start');
+  await incumbent.waitForFunction(()=>window.__havoc.race?.traffic.lanes[0].active,undefined,{timeout:90000});
+  item.rain=await Promise.all([host,incumbent].map(p=>p.evaluate(()=>{
+    const r=window.__havoc.race;
+    return {time:r.time,region:r.track.region,patrol:!!r.patrol,bus:r.traffic.lanes[0]};
+  })));
+  for(const {time,region,patrol,bus} of item.rain){
+    assert(region===6&&!patrol&&bus.active&&bus.bus);
+    const {start,end,first}=bus.route;
+    assert(Math.abs(bus.s-(start+end)/2-bus.speed*(Math.round(time*120)/120-first))<.01);
+  }
+  await incumbent.keyboard.down('d');
+  await host.waitForFunction(()=>window.__havoc.race.racers[1].input.steer>.5);
+  item.receivedRight=true;await incumbent.keyboard.up('d');
+ }else if(hv===9&&traffic){
   await click(host,'online-start');
   await incumbent.waitForSelector('#guide.rock-alert');
   const observe=p=>p.evaluate(()=>{
@@ -132,7 +147,7 @@ try{
   if(item.pipes[0].transport.startsWith('Broadcast')){
     item.delivery=await incumbent.evaluate(()=>window.wire.flatMap(e=>e.rx?.events||[]).filter(e=>e.text==='버스 접촉'));
   }
- }else if(hv===8){
+ }else if(hv===9){
   await click(host,'online-start');
   await incumbent.waitForSelector('#guide.rock-alert');
   const readSite=p=>p.evaluate(()=>{
