@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import {bake,box,UNIT} from './models.ts';
+import {bake,box,matte,UNIT} from './models.ts';
+import type {Body} from './physics.ts';
 import type {Track} from './track.ts';
-import {crossingNow,type Civilian} from './traffic.ts';
+import {crossingNow,type Civilian,type LaneCar} from './traffic.ts';
 
 // Cab points along +X. Both bodies have the footprint used by barrierContact.
-function model(bus:boolean){
+function model(bus:boolean,flow=0){
   const g=new THREE.Group(),paint=bus?'#ffc332':'#41d5cf',glass='#183244';
   const l=bus?126:74,w=bus?47:37;
   function panel(color:string,x:number,y:number,z:number,a:number,b:number,d:number){
@@ -37,7 +38,16 @@ function model(bus:boolean){
     panel('#88d8db',-5,26,0,26,4,31);
     for(const z of [-12,12])panel('#effffc',31,17,z,9,2,6);
   }
-  const body=bake(g);body.userData.ownedGeometry=true;return body;
+  if(flow){
+    // Two bright chevrons on a dark roof patch point towards the cab.
+    const top=bus?46:29;
+    panel('#132739',0,top,0,35,2,30);
+    for(const side of [-1,1])for(const x of [-8,6])
+      box(g,flow<0?'#ffb044':'#8bffec',x*UNIT,(top+2)*UNIT,side*6*UNIT,16*UNIT,2*UNIT,5*UNIT,side*.85);
+  }
+  const material=flow?matte.clone():matte;
+  if(flow){material.transparent=true;material.userData.owned=true;}
+  const body=bake(g,material);body.userData.ownedGeometry=true;return body;
 }
 
 export function roadUser(track:Track,c:Civilian){
@@ -63,6 +73,48 @@ export function roadUser(track:Track,c:Civilian){
     const pitch=Math.atan((track.heightAt(x+36,y)-track.heightAt(x-36,y))/72);
     const sign=Math.cos(heading);
     moving.rotation.set(-sign*slope,-heading,sign*pitch);
+  }
+  return {root,update};
+}
+
+// One merged vehicle per stretch. The two headlight fans share one draw.
+export function laneUser(track:Track,c:LaneCar){
+  const root=model(c.bus,c.speed),body=root.material as THREE.MeshStandardMaterial;
+  root.rotation.order='YXZ';
+  let light:THREE.MeshBasicMaterial|undefined;
+  if(c.speed<0){
+    const geometry=new THREE.BufferGeometry(),positions:number[]=[],colors:number[]=[];
+    for(const side of [-1,1]){
+      const x=c.length/2,z=c.width*.31*side;
+      for(const [dx,dz,alpha] of [[0,-5,.98],[0,5,.98],[66,18,0],[0,-5,.98],[66,18,0],[66,-18,0]]){
+        positions.push((x+dx)*UNIT,(dx?4:13)*UNIT,(z+dz)*UNIT);
+        colors.push(1,.94,.62,alpha);
+      }
+    }
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+    light=new THREE.MeshBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
+    const beams=new THREE.Mesh(geometry,light);
+    beams.userData.ownedGeometry=light.userData.owned=true;root.add(beams);
+  }
+  function update(player:Body){
+    root.visible=c.visible;
+    if(!c.visible)return;
+    const {x,y,heading}=c,dx=Math.cos(heading),dy=Math.sin(heading);
+    const height=(u:number,v:number)=>track.heightAt(x+dx*u-dy*v,y+dy*u+dx*v);
+    const half=c.length*.5;
+    root.position.set(x*UNIT,(height(0,0)+3)*UNIT,y*UNIT);
+    root.rotation.set(-Math.atan((height(0,20)-height(0,-20))/40),-heading,
+      Math.atan((height(half,0)-height(-half,0))/c.length));
+    // Keep the local car visible through a close pass, jump or shield contact.
+    const rx=player.x-x,ry=player.y-y;
+    const overlap=Math.abs(rx*dx+ry*dy)<(c.length+player.spec.length)*.5&&
+      Math.abs(ry*dx-rx*dy)<(c.width+player.spec.width)*.5;
+    root.renderOrder=overlap?-1:0;
+    body.depthWrite=!overlap;
+    body.opacity=c.opacity*(overlap ? .38 : 1);
+    root.castShadow=c.active&&!overlap;
+    if(light)light.opacity=body.opacity;
   }
   return {root,update};
 }

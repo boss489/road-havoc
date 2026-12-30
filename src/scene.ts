@@ -6,7 +6,7 @@ import { Race, type Racer, type RaceEvent, type Hazard } from './race.ts';
 import type { Profile, Ghost } from './storage.ts';
 import { track, type Track } from './track.ts';
 import { slopeAt,type Surface } from './terrain.ts';
-import { roadUser } from './street-vehicles.ts';
+import { laneUser, roadUser } from './street-vehicles.ts';
 import { rockMarker } from './magma.ts';
 import { CIRCUITS } from './circuits.ts';
 import { buildWorld, canvasTexture, labelTexture } from './world.ts';
@@ -24,6 +24,7 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  private laneUsers:ReturnType<typeof laneUser>[]=[];
   private roadUsers:ReturnType<typeof roadUser>[]=[];
   private rockMarkers:ReturnType<typeof rockMarker>[]=[];
   chargePath=new THREE.Group();
@@ -94,7 +95,10 @@ export class RoadScene {
   }
   startRace(race:Race,profile:Profile){
     this.setCircuit(race.track);
-    for(const view of this.roadUsers)release(view.root);
+    for(const view of [...this.roadUsers,...this.laneUsers])release(view.root);
+    this.laneUsers=race.traffic?.lanes.map(c=>{
+      const view=laneUser(race.track,c);this.world.add(view.root);return view;
+    })??[];
     this.roadUsers=race.traffic?.cars.map(c=>{
       const view=roadUser(race.track,c);this.world.add(view.root);return view;
     })??[];
@@ -148,7 +152,7 @@ export class RoadScene {
     this.accumulator+=dt*(race.practice&&race.countdown<=0?.48:race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
     const t=race.remote?1:clamp(this.accumulator/STEP,0,1);this.updateCamera(dt,t);
     for(const r of race.racers)this.drawCar(r,dt,t);this.drawTrackObjects();this.drawGhost();
-    const impact=race.rockfall&&race.events.some(e=>e.type==='rock');
+    const impact=race.events.some(e=>e.type==='rock'||(race.traffic&&e.type==='collision'&&e.racer===race.localId));
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
     const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.tone(count>0?520:1040,count>0?.15:.45,'sine',.16);}sound.update(race.player.body,false,race.track.material(race.player.s));
     this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0||!!impact);
@@ -305,6 +309,7 @@ export class RoadScene {
       arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
     });
     const race=this.race!;
+    for(const view of this.laneUsers)view.update(race.player.body);
     race.traffic?.cars.forEach((c,i)=>this.roadUsers[i].update(c));
     if(race.rockfall){
       this.scenery.userData.lavaTime.value=race.time;

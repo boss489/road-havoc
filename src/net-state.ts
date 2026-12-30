@@ -3,8 +3,8 @@ import { Race, type Racer, type RaceEvent, type Projectile, type Hazard } from '
 import { validRegion,MAGMA_RIFT } from './circuits.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
-// v7 uses the revised roads. Cross traffic and rockfall follow host time.
-export const NET_VERSION=7;
+// v8 adds moving lane traffic reconstructed from authoritative host time.
+export const NET_VERSION=8;
 export interface Member {peer:string;car:string;ready:boolean}
 export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted','groundHeight','suspension','suspensionVelocity','roadSlope'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];

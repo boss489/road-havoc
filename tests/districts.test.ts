@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Race} from '../src/race.ts';
-import {emptyUpgrades,STEP, type Mode} from '../src/data.ts';
+import {angleDelta,emptyUpgrades,STEP, type Mode} from '../src/data.ts';
 import {applySnapshot,networkRace,snapshot,validSnapshot,NET_VERSION} from '../src/net-state.ts';
 import {CIRCUITS} from '../src/circuits.ts';
 import {defaults,validateProfile,nextTour,tourPoints,bossPrize} from '../src/storage.ts';
@@ -84,17 +84,17 @@ test('Stock VIPER steering avoids both bus and sedan from a normal start',()=>{
     assert(r.player.s>r.traffic!.cars[0].point.s+b.spec.length/2);
   }
 });
-test('v7 derives identical traffic from each host sample, including after a missed snapshot',()=>{
-  assert.equal(NET_VERSION,7);
+test('v8 derives identical traffic from each host sample, including after a missed snapshot',()=>{
+  assert.equal(NET_VERSION,8);
   const members=['a','b'].map(peer=>({peer,ready:true,car:'viper'}));
   for(const region of [1,2,3,4]){
     const h=networkRace(members,'a',121,region),g=networkRace(members,'b',121,region);
     h.paused=false;
-    for(const time of [2.9,4.7,5.2,15,19.1,34]){
+    for(const time of [2.9,4.7,5.2,8.8,9.25,13.5,16.6,19.1,20.6,30.5,34]){
       while(h.time<time)h.update(STEP);
       const s=snapshot(h,1,h.events.splice(0).slice(-60));
       assert(validSnapshot(s));applySnapshot(g,s);
-      const geometry=(r:Race)=>r.traffic!.cars.map(({hit,...visible})=>visible);
+      const geometry=(r:Race)=>[...r.traffic!.cars,...r.traffic!.lanes].map(({hit,...visible})=>visible);
       assert.deepEqual(geometry(h),geometry(g));
       assert(Math.abs(g.player.body.hp-h.racers[1].body.hp)<.001);
     }
@@ -116,4 +116,92 @@ test('v4 keeps previous v1, v2 and v3 records, world title and reward ownership 
       assert.deepEqual(t.archivedBests,{1:61,2:55,3:40+i});
     }else assert.deepEqual(t,p.tour[i]);
   }
+});
+
+test('Eight moving lanes follow broad bends clear of crossings, pickups and ramps',()=>{
+  for(const region of [1,2,3,4]){
+    const r=race(region),road=r.track,t=r.traffic!;
+    assert.deepEqual(t.lanes.map(c=>Math.sign(c.speed)).sort(),[-1,1]);
+    for(const c of t.lanes){
+      const {start,end,first}=c.route;
+      assert(start>3000&&end>3000);
+      assert(Math.max(start,end)<road.shortcutStart-580);
+      for(let i=0;i<100;i++){
+        t.sync(first+(i/100-.5)*c.duration);
+        const p=road.at(c.s);
+        assert(Math.abs(p.curvature)<.0021&&p.width>=270);
+        assert.equal(c.offset,Math.sign(c.speed)*p.width*.235);
+        assert(Math.abs(c.offset)+c.width/2+35<p.width/2);
+        assert(Math.abs(angleDelta(c.heading,p.heading+(c.speed<0?Math.PI:0)))<1e-8);
+        assert(Math.abs(Math.hypot(c.x-p.x,c.y-p.y)-Math.abs(c.offset))<.01);
+        assert(t.cars.every(j=>Math.abs(j.point.s-c.s)>850));
+        assert(r.pickups.every(a=>Math.hypot(c.x-a.x,c.y-a.y)>150));
+        assert(road.shortcut.every(a=>Math.hypot(c.x-a.x,c.y-a.y)>600));
+        assert(road.material(c.s)!=='water');
+      }
+    }
+  }
+});
+
+test('Visible approach, pause, despawn and restart never leave an armed or recycled hit',()=>{
+  for(const region of [2,4]){
+    const r=race(region),t=r.traffic!,c=t.lanes[0];
+    assert(!c.active&&!c.visible);
+    const first=c.route.first-c.duration*.5;
+    r.time=first+1.5;t.sync(r.time);
+    assert(c.visible&&!c.active&&c.opacity<1);
+    assert.equal(t.laneAhead(c.s-520,520),c);
+    const saved=structuredClone(c);
+    r.paused=true;r.update();assert.deepEqual(c,saved);
+    r.player.s=c.s;Object.assign(r.player.body,{x:c.x,y:c.y});
+    t.update(r);assert.equal(r.player.body.hp,115);
+    assert(c.hit&1);
+    t.sync(c.route.first);assert(c.active&&c.opacity===1&&(c.hit&1));
+    t.sync(first+c.duration+.1);assert(!c.visible&&!c.active&&!c.opacity);
+    t.sync(first+c.duration+4.4);assert(c.active&&!c.hit);
+    const fresh=race(region).traffic!.lanes[0];assert(!fresh.visible&&!fresh.hit);
+  }
+});
+
+test('Overtaking and oncoming contact uses the body edge, relative velocity and a single damage event',()=>{
+  function contact(region:number,speed:number,state='inside'){
+    const r=race(region),t=r.traffic!,c=t.lanes[0],b=r.player.body;
+    r.time=c.route.first;t.sync(r.time);b.invincible=0;
+    if(state==='reset')r.reset(r.player);
+    if(state==='shield')b.shieldTime=1;
+    if(state==='jump')b.z=24;
+    if(state==='armor')b.armorTime=2;
+    if(state==='wreck')r.player.destroyed=1;
+    if(state==='finished')r.player.finished=32;
+    const heading=r.track.at(c.s).heading;
+    const side=(b.spec.width+c.width)/2+(state==='outside'?.01:-.01);
+    r.player.s=c.s;
+    Object.assign(b,{x:c.x-Math.sin(heading)*side,y:c.y+Math.cos(heading)*side,heading,
+      vx:speed*Math.cos(heading),vy:speed*Math.sin(heading),forwardSpeed:speed});
+    t.update(r);b.shieldTime=0;b.invincible=0;t.update(r);
+    const events=r.events.filter(e=>e.racer===0&&e.type==='collision');
+    assert.equal(events.length,b.hp<115?1:0);
+    assert.equal(r.player.hits,events.length);
+    return {loss:115-b.hp,ratio:b.forwardSpeed/speed};
+  }
+  for(const i of [2,4]){
+    for(const state of ['shield','jump','reset','outside','finished','wreck'])
+      assert.deepEqual(contact(i,500,state),{loss:0,ratio:1});
+    const fast=contact(i,540),slow=contact(i,240);
+    assert(fast.loss>slow.loss&&slow.loss>0&&fast.loss<=19);
+    assert(fast.ratio<slow.ratio&&fast.ratio>=.65);
+    assert(Math.abs(contact(i,540,'armor').loss-.3*fast.loss)<.0001);
+  }
+  assert.deepEqual(contact(4,70),{loss:0,ratio:1});
+  assert.deepEqual(contact(4,125),{loss:0,ratio:1});
+});
+
+test('Existing v4 laps and tour data survive adding traffic without rerouting time trials',()=>{
+  const p=defaults();
+  for(const i of [1,2,3,4]){
+    Object.assign(p.tour[i],{best:45+i,boss:true,events:[3,2,1],previousBest:52,archivedBests:{3:52}});
+    assert.equal(p.tour[i].layoutVersion,4);
+    assert(!race(i,'time').traffic&&!race(i,'boss').traffic);
+  }
+  assert.deepEqual(validateProfile(p).tour,p.tour);
 });

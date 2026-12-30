@@ -89,6 +89,16 @@ export class Race {
       if(threats.some(o=>o.ahead>-85&&o.ahead<145&&Math.abs(offset+o.side-lane)<54))
         targetSpeed=Math.min(targetSpeed,245);
     }
+    const traffic=this.traffic?.laneAhead(r.s,speed);
+    if(traffic&&escape===undefined){
+      const side=-Math.sign(traffic.offset);
+      const clear=side*Math.min(56,p.width*.2);
+      const crowded=threats.some(o=>o.ahead>-90&&o.ahead<180&&Math.abs(offset+o.side-clear)<55);
+      // Avoid diving across a pack. The centre also clears either lane.
+      lane=crowded?0:clear;
+      if(crowded&&Math.abs(offset-traffic.offset)<75)
+        targetSpeed=Math.min(targetSpeed,Math.max(155,traffic.speed+(traffic.s-r.s-110)*.62));
+    }
     const rock=this.rockfall?.ahead(r.s);
     if(rock&&rock.s-r.s<Math.max(460,speed*1.5)&&rock.s-r.s<speed*rock.remaining*STEP+200){
       lane=-Math.sign(rock.lane)*(85+12*(r.id%3));
@@ -130,7 +140,7 @@ export class Race {
     r.input.throttle=clamp((targetSpeed-speed)/35+.35,0,1);
     r.input.brake=speed>targetSpeed+15;
     r.input.drift=false;
-    const straight=targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
+    const straight=!traffic&&targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
     r.input.boost=b.nitro>8&&straight&&!attacking&&!staging;
     if(attacking&&charge.phase==='warning'&&targetSpeed>speed+180)r.input.boost=true;
     if(r.input.boost){r.input.throttle=1;r.input.brake=false;}

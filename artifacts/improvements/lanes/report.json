@@ -1,0 +1,265 @@
+{
+  "base": "ec1193f",
+  "tests": 90,
+  "typecheck": true,
+  "build": true,
+  "legacySimulations": 10,
+  "production": {
+    "browser": "161.0.8219.4",
+    "route": "/road-havoc/assets/index-ChmzMNBI.js",
+    "sha256": "e12e7802cf7252b0a8e5e11f075c9463279f515135754444742feb4d3443edd4",
+    "method": "Local dist fulfilled in Chromium. Classic VIPER, 8 drivers, seed 17. Fixed 100 ms animation frames. Trusted keyboard and CDP touch starting at the grid; no production hooks or car state injection.",
+    "trials": [
+      {
+        "label": "bus-pass",
+        "viewport": {
+          "width": 1160,
+          "height": 704
+        },
+        "touch": false,
+        "trustedEvents": 34,
+        "totalEvents": 34,
+        "warning": "↑ 저속 버스 · 오른쪽",
+        "health": [
+          100,
+          100
+        ],
+        "contact": null
+      },
+      {
+        "label": "bus-hit",
+        "viewport": {
+          "width": 1160,
+          "height": 704
+        },
+        "touch": false,
+        "trustedEvents": 36,
+        "totalEvents": 36,
+        "warning": "↑ 저속 버스 · 오른쪽",
+        "health": [
+          100,
+          89.4099
+        ],
+        "contact": "저속 버스 접촉"
+      },
+      {
+        "label": "sedan-pass",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "touch": true,
+        "trustedEvents": 38,
+        "totalEvents": 38,
+        "warning": "↓ 대향차 · 왼쪽",
+        "health": [
+          100,
+          100
+        ],
+        "contact": null,
+        "controls": {
+          "before": {
+            "state": "OFF",
+            "fuel": 73,
+            "item": "수리 키트"
+          },
+          "on": {
+            "state": "ON",
+            "fuel": 66,
+            "item": "수리 키트"
+          },
+          "off": {
+            "state": "OFF",
+            "fuel": 66,
+            "item": "수리 키트"
+          },
+          "used": {
+            "state": "OFF",
+            "fuel": 66,
+            "item": "EMPTY"
+          }
+        }
+      },
+      {
+        "label": "sedan-hit",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "touch": true,
+        "trustedEvents": 36,
+        "totalEvents": 36,
+        "warning": "↓ 대향차 · 왼쪽",
+        "health": [
+          100,
+          86.9
+        ],
+        "contact": "대향차 접촉"
+      }
+    ],
+    "portraitTouch": [
+      {
+        "label": "bus-pass",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "touch": true,
+        "trustedEvents": 34,
+        "totalEvents": 34,
+        "warning": "↑ 저속 버스 · 오른쪽",
+        "health": [
+          100,
+          100
+        ],
+        "contact": null
+      },
+      {
+        "label": "sedan-pass",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "touch": true,
+        "trustedEvents": 38,
+        "totalEvents": 38,
+        "warning": "↓ 대향차 · 왼쪽",
+        "health": [
+          100,
+          100
+        ],
+        "contact": null,
+        "controls": {
+          "before": {
+            "state": "OFF",
+            "fuel": 73,
+            "item": "수리 키트"
+          },
+          "on": {
+            "state": "ON",
+            "fuel": 66,
+            "item": "수리 키트"
+          },
+          "off": {
+            "state": "OFF",
+            "fuel": 66,
+            "item": "수리 키트"
+          },
+          "used": {
+            "state": "OFF",
+            "fuel": 66,
+            "item": "EMPTY"
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  "ai": {
+    "regions": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "seeds": [
+      17,
+      29,
+      401
+    ],
+    "classic": 8,
+    "combat": 12,
+    "races": 24,
+    "drivers": 240,
+    "finishers": 240,
+    "recoveries": 0,
+    "shortcutUsers": 88,
+    "contacts": {
+      "slower": 1,
+      "oncoming": 6,
+      "cross": 14
+    }
+  },
+  "storage": {
+    "fixture": "Isolated IndexedDB, previous v3 records and v4 time trial reload",
+    "ghostsKept": 11,
+    "creditsBefore": 30540,
+    "bulldogTurbo": 3,
+    "champion": 10,
+    "v4Lap": 31.091666666665542,
+    "archived": {
+      "1": 61,
+      "2": 55,
+      "3": 32
+    }
+  },
+  "online": {
+    "mixed": [
+      {
+        "host": 7,
+        "guest": 8,
+        "rejected": true,
+        "existingRoomUnchanged": true
+      },
+      {
+        "host": 8,
+        "guest": 7,
+        "rejected": true,
+        "existingRoomUnchanged": true
+      }
+    ],
+    "v8": [
+      {
+        "speed": -114,
+        "hostTime": 8.53333333333349,
+        "hostS": 3586.7,
+        "guestTime": 8.441666666666828,
+        "guestS": 3597.15
+      },
+      {
+        "speed": 54,
+        "hostTime": 13.433333333333211,
+        "hostS": 5275.6,
+        "guestTime": 13.34166666666655,
+        "guestS": 5270.65
+      }
+    ],
+    "transport": "BroadcastChannel after no ICE"
+  },
+  "cliffPortrait": {
+    "method": "390x844 DPR 2, headless Chromium, AI after 2900 course units, 40 consecutive frames. Runs vary in duration and path.",
+    "beforeAuto": {
+      "fps": 16.7,
+      "peakDraws": 80,
+      "from": 2953,
+      "to": 4068,
+      "frames": 40
+    },
+    "afterAuto": {
+      "fps": 16.5,
+      "peakDraws": 59,
+      "from": 2953,
+      "to": 3990,
+      "frames": 40
+    },
+    "beforeLow": {
+      "fps": 44.2,
+      "peakDraws": 55,
+      "from": 2975,
+      "to": 3364,
+      "frames": 40
+    },
+    "afterLow": {
+      "fps": 42.5,
+      "peakDraws": 38,
+      "from": 2997,
+      "to": 3364,
+      "frames": 40
+    }
+  },
+  "unverified": [
+    "physical phone",
+    "internet WebRTC",
+    "deployed Pages and service worker"
+  ]
+}

@@ -3,17 +3,22 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {Race} from '../src/race.ts';
 import {emptyUpgrades} from '../src/data.ts';
 
-const out='artifacts/improvements/districts/'+(process.argv[2]||'simulation');
+const out='test-results/lanes/'+(process.argv[2]||'simulation');
 await mkdir(out,{recursive:true});
 const results=[];
 for(const region of [1,2,3,4])for(const seed of [17,29,401])for(const [mode,count] of [['classic',8],['combat',12]]){
  const r=new Race('viper',emptyUpgrades(),mode,seed,count,region);
  r.playerAutopilot=true;
- const cars=r.racers.map(d=>({id:d.id,gate:0,avoids:0,hits:0,branch:false}));
+ const cars=r.racers.map(d=>({id:d.id,gate:0,avoids:0,hits:0,branch:false,slow:0,oncoming:0,slowHits:0,oncomingHits:0}));
 
  while(r.time<270&&!r.racers.every(d=>d.finished)){
   r.update();
-  for(const e of r.events)if(e.type==='collision'&&e.text?.endsWith('접촉'))cars[e.racer].hits++;
+  for(const e of r.events)if(e.type==='collision'&&e.text?.endsWith('접촉')){
+    const car=cars[e.racer];
+    car.hits++;
+    if(e.text.startsWith('저속'))car.slowHits++;
+    if(e.text.startsWith('대향'))car.oncomingHits++;
+  }
   r.events.length=0;
   if(r.tick%4)continue;
   for(const d of r.racers){
@@ -24,12 +29,19 @@ for(const region of [1,2,3,4])for(const seed of [17,29,401])for(const [mode,coun
    if(d.finished)continue;
    const choice=r.traffic.avoid(d.s,Math.hypot(d.body.vx,d.body.vy));
    if(choice!==undefined)car.avoids++;
+   const lane=r.traffic.laneAhead(d.s,Math.hypot(d.body.vx,d.body.vy));
+   if(lane)car[lane.speed<0?'oncoming':'slow']++;
   }
  }
  for(const d of r.racers)Object.assign(cars[d.id],{time:d.finished,laps:d.laps.slice(0,3),recoveries:d.recoveries});
- const passed=cars.every(d=>d.time&&d.laps.length===3&&d.laps.every(t=>t>12)&&d.gate>=49);
+ const passed=cars.every(d=>d.time&&d.laps.length===3&&d.laps.every(t=>t>12)&&d.gate>=49&&!d.recoveries);
  results.push({region,mode,count,seed,cars,passed});
  console.log(region,mode,seed,passed,'hits',cars.reduce((n,c)=>n+c.hits,0),'resets',cars.reduce((n,c)=>n+c.recoveries,0));
 }
 await writeFile(out+'/grid.json',JSON.stringify(results,null,2));
 assert(results.every(r=>r.passed));
+for(const region of [1,2,3,4]){
+ const cars=results.filter(r=>r.region===region).flatMap(r=>r.cars);
+ assert(cars.some(c=>c.slow)&&cars.some(c=>c.oncoming));
+ console.log(region,'drivers with slow / opposing warnings',cars.filter(c=>c.slow).length,cars.filter(c=>c.oncoming).length);
+}

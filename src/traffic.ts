@@ -1,4 +1,4 @@
-import { STEP } from './data.ts';
+import { STEP, clamp } from './data.ts';
 import { barrierContact, damage } from './physics.ts';
 import type { Track } from './track.ts';
 import type { Race } from './race.ts';
@@ -30,15 +30,58 @@ export function crossingNow(c:Civilian){
   return Math.abs(c.x-c.point.x)<(c.point.width+c.length)/2+30;
 }
 
+// Endpoints include the visible approaches. Positive speed follows the
+// racing line on the right. The opposite lane always stays open.
+type Route={start:number;end:number;speed:number;first:number;bus:boolean};
+const routes:Record<number,Route[]>={
+  1:[{start:5490,end:4900,speed:-122,first:13.6,bus:false},
+     {start:6190,end:6700,speed:85,first:16.6,bus:true}],
+  2:[{start:3810,end:3200,speed:-114,first:9.25,bus:false},
+     {start:5170,end:5410,speed:54,first:13.7,bus:false}],
+  3:[{start:3820,end:4500,speed:108,first:13.2,bus:false},
+     {start:7460,end:6810,speed:-118,first:20.6,bus:false}],
+  4:[{start:3300,end:4320,speed:112,first:8.75,bus:true},
+     {start:14100,end:12650,speed:-158,first:30.5,bus:false}]
+};
+const approach=1.75,departure=.7;
+function laneCar(route:Route){
+  const {bus,speed,start,end}=route;
+  return {route,bus,speed,length:bus?126:74,width:bus?47:37,duration:(end-start)/speed,
+    pass:-1,hit:0,visible:false,active:false,opacity:0,remaining:0,s:0,offset:0,x:0,y:0,heading:0};
+}
+export type LaneCar=ReturnType<typeof laneCar>;
+
+function place(track:Track,c:LaneCar,t:number){
+  const {start,first}=c.route,period=c.duration+2.4;
+  const elapsed=t-first+c.duration*.5;
+  const pass=Math.floor(elapsed/period),age=elapsed-pass*period;
+  if(pass!==c.pass){c.hit=0;c.pass=pass;}
+  c.visible=pass>=0&&age<c.duration;
+  c.remaining=c.duration-age-departure;
+  c.active=c.visible&&age>=approach&&c.remaining>0;
+  c.opacity=c.visible?clamp(Math.min(age/approach,(c.duration-age)/departure),0,1):0;
+  c.s=start+c.speed*Math.min(age,c.duration);
+  const p=track.at(c.s);
+  c.offset=Math.sign(c.speed)*p.width*.235;
+  c.x=p.x-Math.sin(p.heading)*c.offset;
+  c.y=p.y+Math.cos(p.heading)*c.offset;
+  c.heading=p.heading+(c.speed<0?Math.PI:0);
+}
+
 export class Traffic{
   cars:Civilian[];
+  lanes:LaneCar[];
+  private track:Track;
   constructor(track:Track){
+    this.track=track;
+    this.lanes=(routes[track.region]??[]).map(laneCar);
     this.cars=junctions(track).map(vehicle);
     this.sync(0);
   }
   // Guests evaluate the same periodic lanes at authoritative host time.
   sync(time:number){
     const t=Math.round(time/STEP)*STEP;
+    for(const c of this.lanes)place(this.track,c,t);
     for(const c of this.cars){
       const j=c.point,pass=Math.floor((t-j.first)/interval+.5),reverse=pass%2!==0;
       if(pass!==c.pass){c.hit=0;c.pass=pass;}
@@ -56,6 +99,16 @@ export class Traffic{
     return this.cars.find(c=>c.point.s-s>=-90&&c.point.s-s<2120&&c.seconds<=2.65&&
       (c.seconds>0||crossingNow(c)));
   }
+  // The player and AI read the same closing distance. Ignore vehicles
+  // that will have left the stretch before a racer could catch them.
+  laneAhead(s:number,speed:number){
+    for(const c of this.lanes){
+      if(!c.visible||c.remaining<=0)continue;
+      const d=c.s-s,closing=speed-c.speed,reach=50+c.length*.5;
+      if(d< -reach||closing<15&&d>reach)continue;
+      if(d-reach<=Math.max(40,closing)*Math.min(2.15,c.remaining))return c;
+    }
+  }
   avoid(s:number,speed:number){
     const c=this.ahead(s);
     if(!c)return;
@@ -70,6 +123,30 @@ export class Traffic{
   }
   update(race:Race){
     this.sync(race.time);
+    for(const c of this.lanes){
+      if(!c.visible||c.remaining<=0)continue;
+      for(const r of race.racers){
+        const b=r.body,bit=1<<r.id;
+        if(r.finished||r.destroyed>0||(c.hit&bit)||Math.abs(c.s-r.s)>190)continue;
+        if(!c.active){
+          // Never arm a vehicle under a driver during its entrance.
+          if(Math.hypot(b.x-c.x,b.y-c.y)<(c.length+b.spec.length)/2+24)c.hit|=bit;
+          continue;
+        }
+        if(!barrierContact(b,c))continue;
+        c.hit|=bit;
+        const forward=b.vx*Math.cos(c.heading)+b.vy*Math.sin(c.heading);
+        const closing=(forward-Math.abs(c.speed))*Math.sign(c.speed);
+        // No rear-end penalty when a faster civilian catches a braking racer.
+        if(closing<28)continue;
+        const intensity=clamp(closing/640,0,1);
+        if(!damage(b,(c.bus?19:16)*intensity))continue;
+        const scale=1-intensity*(c.bus ? .34 : .3);
+        b.vx*=scale;b.vy*=scale;b.forwardSpeed*=scale;b.lateralSpeed*=scale;
+        r.hits++;
+        race.emit('collision',r,90+180*intensity,c.speed<0?'대향차 접촉':c.bus?'저속 버스 접촉':'저속 승용차 접촉',b.x,b.y);
+      }
+    }
     for(const c of this.cars){
       if(!c.visible||Math.abs(c.x-c.point.x)>(c.point.width+c.length)/2+70)continue;
       for(const r of race.racers){
