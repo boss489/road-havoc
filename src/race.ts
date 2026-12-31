@@ -3,12 +3,12 @@ import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, cl
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
 import { Patrol, hasCrosswalk } from './patrol.ts';
-import { Traffic, hasDistrict, hasTraffic } from './traffic.ts';
+import { Traffic, hasRoadJunctions, hasTraffic } from './traffic.ts';
 import { Rockfall } from './rockfall.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { Sunset, harborEntry } from './sunset.ts';
 export interface Racer { id:number; name:string; body:Body; input:Input; personality:Personality; s:number; previousS:number; progress:number; gate:number; lap:number; lastLap:number; laps:number[]; finished:number; hint:number; item:Item|null; itemCooldown:number; destroyed:number; recovery:number; lane:number; shortcut:boolean; kills:number; respawns:number; hits:number; nearMisses:number; boosts:number; wasBoosting:boolean; topSpeed:number; airTime:number; slip:number; nearestDistance:number;recoveries:number;wrecks:number;errorTime:number }
-export interface RaceEvent { type:'rock'|'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item }
+export interface RaceEvent { type:'rock'|'collision'|'explosion'|'shot'|'boost'|'drift'|'jump'|'pickup'|'finish'|'lap'|'warning'|'emp'|'near'|'item'; x:number; y:number; value:number; racer:number; other?:number; text?:string; item?:Item; impactKind?:'traffic'; normalX?:number; normalY?:number; impactHeavy?:boolean }
 export interface Projectile { id:number; x:number; y:number; px:number; py:number; heading:number; speed:number; owner:number; target:number; life:number; type:'missile'|'bullet'; damage:number }
 export interface Hazard { id:number; x:number; y:number; owner:number; life:number; arm:number; type:'mine'|'oil'|'airstrike'|'crate'; radius:number }
 export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jump'; cooldown:number }
@@ -21,6 +21,7 @@ export class Race {
   traffic?:Traffic;
   patrol?:Patrol;
   racers:Racer[]=[]; projectiles:Projectile[]=[]; hazards:Hazard[]=[]; pickups:Pickup[]=[]; events:RaceEvent[]=[];
+  private aiMotion=new WeakMap<Racer,{progress:number;time:number}>();
   localId=0;humanIds=new Set([0]);networked=false;remote=false;matchOver=false;advance?: (dt:number)=>void;
   mode:Mode; time=0; countdown=3; tick=0; paused=false; result:Result|null=null; random:()=>number; nextId=1; playerAutopilot=false; elapsed=0; collisionCount=0; bossCooldown=7;bossWindup=0;ghostFrames:number[][]=[];wrongWayTime=0;
   constructor(carId:string,upgrades:Upgrades,mode:Mode='classic',seed=Date.now(),count=8,region=0,networked=false) {
@@ -41,10 +42,10 @@ export class Race {
       b.groundHeight=this.track.heightAt(b.x,b.y);
       this.racers.push({id:i,name:i===0?'YOU':mode==='boss'?CIRCUITS[this.track.region].boss.name:AI_NAMES[i-1],body:b,input:neutralInput(),personality:PERSONALITIES[i%5],s:p.s,previousS:p.s,progress:s,gate:0,lap:1,lastLap:0,laps:[],finished:0,hint:-1,item:null,itemCooldown:2+i,destroyed:0,recovery:0,lane,shortcut:i%4===0,kills:0,respawns:0,hits:0,nearMisses:0,boosts:0,wasBoosting:false,topSpeed:0,airTime:0,slip:0,nearestDistance:0,recoveries:0,wrecks:0,errorTime:0});
     }
-    for(const fraction of [hasDistrict(region) ? .16 : .085,.235,.415,.60,.80,.94])for(const offset of [-65,65]){
+    for(const fraction of [hasRoadJunctions(region) ? .16 : .085,.235,region===7?.435:.415,.60,.80,.94])for(const offset of [-65,65]){
       const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,s:p.s,kind:'item',cooldown:0});
     }
-    for(const fraction of [.34,.87]){const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
+    for(const fraction of [region===7?.352:.34,.87]){const p=this.track.at(this.track.length*fraction);this.pickups.push({x:p.x,y:p.y,s:p.s,kind:'boost',cooldown:0});}
     const jump=this.track.shortcut[14];this.pickups.push({x:jump.x,y:jump.y,s:jump.s,kind:'jump',cooldown:0});
     for(let i=0;i<9;i++){const p=this.track.at(this.track.length*((this.track.region?.89:.59)+i*.006)),offset=(i%2?1:-1)*Math.min(105,p.width*.5-30);this.hazards.push({id:this.nextId++,x:p.x-Math.sin(p.heading)*offset,y:p.y+Math.cos(p.heading)*offset,owner:-1,life:9999,arm:0,type:'crate',radius:24});}
   }
@@ -164,7 +165,7 @@ export class Race {
     r.input.item=!attacking&&!!r.item&&r.itemCooldown<=0&&uses[r.item];
   }
   reset(r:Racer,penalty=true) {
-    this.sunset?.reset(r);
+    this.aiMotion.delete(r);this.sunset?.reset(r);
     if(r===this.player)this.patrol?.reset();
     const safeS=Math.min(r.progress, r.gate*this.track.length/this.track.gates)-65,p=this.track.at(safeS);
     r.body.x=p.x;r.body.y=p.y;r.body.px=p.x;r.body.py=p.y;r.body.heading=r.body.previousHeading=p.heading;r.body.vx=Math.cos(p.heading)*100;r.body.vy=Math.sin(p.heading)*100;r.body.angularVelocity=0;r.body.steeringAngle=0;r.body.forwardSpeed=100;r.body.lateralSpeed=0;r.body.driftAngle=0;r.body.gripRecovery=1;r.body.reverseTime=0;r.body.z=0;r.body.vz=0;r.body.groundHeight=this.track.heightAt(p.x,p.y);r.body.suspension=0;r.body.suspensionVelocity=0;r.body.roadSlope=0;r.body.invincible=2.5;r.body.drifting=false;r.body.driftCharge=0;
@@ -220,20 +221,36 @@ export class Race {
           if(this.track.region&&(Math.abs(angleDelta(b.heading,ramp.heading))>.5||Math.abs(dx*Math.sin(ramp.heading)-dy*Math.cos(ramp.heading))>59||dx*Math.cos(ramp.heading)+dy*Math.sin(ramp.heading)<-12))continue;
           b.vz=this.track.region?Math.min(125,270*230/b.forwardSpeed):125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,CIRCUITS[this.track.region].sections[3]);}
       }
-      if(b.forwardSpeed<45&&!this.humanIds.has(r.id))r.recovery+=dt;else r.recovery=0;
-      if(r.recovery>7){r.recoveries++;this.reset(r);}
       if(this.tick%12===0)this.slipstream(r,dt*12);
     }
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
-    this.traffic?.update(this);
+    this.traffic?.update(this,dt);
     this.patrol?.update(this,dt);
     this.rockfall?.update(this);
+    // Measure actual post-contact motion, not the pre-wall throttle target.
+    // AI can back away when a solid bus/rail blocks it; human steering is unchanged.
+    for(const r of this.racers){
+      if(r.finished||r.destroyed>0)continue;
+      const aiControlled=!this.humanIds.has(r.id)||r===this.player&&this.playerAutopilot,b=r.body;
+      const forward=b.vx*Math.cos(b.heading)+b.vy*Math.sin(b.heading);
+      if(!aiControlled){r.recovery=0;this.aiMotion.delete(r);continue;}
+      // A short burst of wheel speed against a rail does not mean progress.
+      // The watchdog is AI-only, starts after launch, and tolerates yielding.
+      const motion=this.aiMotion.get(r)??{progress:r.progress,time:this.time};
+      if(r.progress>motion.progress+80||this.time<3){motion.progress=r.progress;motion.time=this.time;}
+      this.aiMotion.set(r,motion);
+      if(forward<45)r.recovery+=dt;else r.recovery=0;
+      if(r.recovery>7||this.time-motion.time>9){r.recoveries++;this.reset(r);}
+    }
     for(const r of this.racers)if(r.body.hp<=0&&r.destroyed<=0){r.destroyed=2.2;r.wrecks++;this.emit('explosion',r,2,'WRECKED');r.body.driftCharge=0;}
     const direction=this.track.at(this.player.s).heading,velocity=this.player.body.vx*Math.cos(direction)+this.player.body.vy*Math.sin(direction);this.wrongWayTime=velocity<-80?this.wrongWayTime+dt:0;if(this.wrongWayTime>2){this.emit('warning',this.player,1,'WRONG WAY');this.wrongWayTime=-1;}
     if(this.mode==='classic'&&!this.networked&&!this.practice&&this.tick%4===0)this.sunset?.passes(this);
     if(!this.practice&&!this.result&&this.player.finished)this.finish();
   }
   progress(r:Racer,s:number,distance:number,width:number) {
+    // Cars may coast under AI after the finish, but their scored three laps and
+    // gate/record must remain immutable while the remaining field completes.
+    if(r.finished){r.previousS=s;r.s=s;return;}
     let delta=s-r.previousS;if(delta>this.track.length/2)delta-=this.track.length;if(delta<-this.track.length/2)delta+=this.track.length;
     if(Math.abs(delta)<130&&distance<width*.5+65)r.progress+=delta;
     r.previousS=s;r.s=s;

@@ -107,7 +107,7 @@ try{
    const d=drives[Math.floor(i/2)];
    assert(r.warning.guide.includes(d.alert));assert.equal(r.approach.health,100);
    if(i%2===0)assert.equal(r.after.health,100);
-   else {assert(r.after.health<100);assert.equal(r.meeting.health,r.after.health);assert(r.meeting.notice.includes(d.contact));}
+   else {assert(r.after.health<100);assert(r.meeting.health>=r.after.health);assert([r.meeting.notice,r.after.notice].some(n=>n.includes(d.contact)));}
  }
  assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{

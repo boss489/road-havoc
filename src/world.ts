@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { track as defaultTrack, type Track } from './track.ts';
 import {districts,crossingMarks} from './districts.ts';
+import {buildOpenWorld,hasOpenWorld} from './open-world.ts';
 import { crosswalkAt } from './patrol.ts';
 import {junctions,hasDistrict} from './traffic.ts';
 import {lavaField,volcanicOutcrop,cinders} from './magma.ts';
@@ -40,6 +41,7 @@ export const grandstandSites=[[.035,1],[.31,-1],[.69,1]].map(([fraction,side])=>
   return {x:p.x*UNIT-Math.sin(p.heading)*d,z:p.y*UNIT+Math.cos(p.heading)*d,rotation:-p.heading-side*Math.PI/2,radius:3.8};
 });
 export function buildWorld(scene:THREE.Object3D,track=defaultTrack){
+  delete scene.userData.openWorld;
   if(track.region!==0){buildRegionalWorld(scene,track);return;}
   const random=rng(7128),sections=new Map<string,THREE.Group>();
   const scenery:{kind:string;x:number;z:number;radius:number;clearance:number}[]=[];scene.userData.scenery=scenery;
@@ -237,7 +239,8 @@ function surfaceTexture(kind:Surface,base:string,region:number){
   const wet=kind==='wet',water=kind==='water',ice=kind==='ice';
   const paved=kind==='asphalt'||wet;
   const tex=canvasTexture(512,512,c=>{
-    c.fillStyle=wet?(region===1?'#253654':'#3c5867'):water?'#377f98':paved?base:surfaces[kind].color;
+    const open=hasOpenWorld(region);
+    c.fillStyle=wet?(region===1?'#253654':region===6?'#48585f':'#3c5867'):water?'#377f98':paved?base:region===5&&kind==='snow'?'#b7ccd5':surfaces[kind].color;
     c.fillRect(0,0,512,512);
     for(let i=0;i<10500;i++){
       c.fillStyle=i%2?'#f8eadb35':'#100e1b40';
@@ -276,7 +279,12 @@ function surfaceTexture(kind:Surface,base:string,region:number){
         }
         c.fillStyle=glow;c.fillRect(0,0,512,512);
       }
-      if(paved){
+      if(paved&&open){
+        // Quiet centre lane line, no repetitive racing curb paint on public roads.
+        c.fillStyle=region===6?'#d6c78b9e':region===5?'#eaf1f29a':'#d7c9a995';
+        for(let i=0;i<2;i++)c.fillRect(253,30+i*256,6,74);
+        c.fillStyle='#1e262630';for(const x of [13,491])c.fillRect(x,0,8,512);
+      }else if(paved){
         c.fillStyle=region===1?'#92ecffc0':'#fff6d4a0';
         for(let i=0;i<2;i++)c.fillRect(253,24+i*256,6,88);
         for(const x of [21,476]){
@@ -324,7 +332,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   const theme=CIRCUITS[track.region],region=track.region,random=rng(9000+region),scenery:{kind:string;x:number;z:number;radius:number;clearance:number}[]=[];
   scene.userData.scenery=scenery;
   const magma=region===MAGMA_RIFT;
-  const district=hasDistrict(region),crossings=junctions(track);
+  const open=hasOpenWorld(region),district=hasDistrict(region)||open,crossings=junctions(track);
   const groundTexture=magma||district?null:canvasTexture(512,512,c=>{
     c.fillStyle=theme.ground;c.fillRect(0,0,512,512);
     for(let i=0;i<12000;i++){c.fillStyle=i%2?'#ffffff08':'#00000008';c.fillRect(random()*512,random()*512,1,1);}
@@ -361,7 +369,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   if(groundTexture){groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(12,12);groundTexture.anisotropy=16;}
   const lava=magma?lavaField():null;
   if(lava){scene.userData.lavaTime=lava.uniforms.seconds;scene.add(cinders(lava.uniforms.seconds));}
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),lava??new THREE.MeshBasicMaterial({map:groundTexture}));ground.rotation.x=-Math.PI/2;ground.position.set(90,district?-4:-.08,85);scene.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(230,230),lava??new THREE.MeshBasicMaterial({map:groundTexture,color:open?theme.ground:'#ffffff'}));ground.rotation.x=-Math.PI/2;ground.position.set(90,district?-4:-.08,85);scene.add(ground);
   const mats=new Map<Surface,THREE.Material>();
   function pavement(kind:Surface){
     const previous=mats.get(kind);if(previous)return previous;
@@ -369,7 +377,7 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
     const mat=new THREE.MeshStandardMaterial({map,roughness:kind==='wet'||kind==='water'?.42:kind==='ice'?.52:.95,side:THREE.DoubleSide});
     mat.name=kind;mats.set(kind,mat);return mat;
   }
-  const verge=new THREE.MeshBasicMaterial({color:theme.verge,side:THREE.DoubleSide}),line=new THREE.MeshBasicMaterial({color:region===5?'#355a72':'#eee7cd',side:THREE.DoubleSide});
+  const verge=new THREE.MeshBasicMaterial({color:open?(region===5?'#dae7e9':region===6?'#a6aea5':'#927d65'):theme.verge,side:THREE.DoubleSide}),line=new THREE.MeshBasicMaterial({color:open?(region===5?'#e4edf0':region===6?'#c3c5b0':'#d5c6a6'):region===5?'#355a72':'#eee7cd',side:THREE.DoubleSide});
   function pave(route:Track['samples'],branch=false){
     // Split on material changes and retain short, individually cullable sections.
     for(let i=0,j;i<route.length-1;i=j){
@@ -377,9 +385,9 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       j=i+1;
       while(j<route.length-1&&j<i+48&&track.material(route[j].s)===kind)j++;
       const slice=route.slice(i,j+1);
-      scene.add(ribbon(slice,0,branch?25:54,branch?.043:0,verge,track,true),
+      scene.add(ribbon(slice,0,branch?25:open?region===5?46:28:54,branch?.043:0,verge,track,true),
         ribbon(slice,0,0,branch?.06:.025,pavement(kind),track,true));
-      if(!branch&&kind!=='water')for(const side of [-1,1])scene.add(ribbon(slice,side,3,.036,line,track,true));
+      if(!branch&&kind!=='water'&&(!open||kind==='asphalt'||kind==='wet'))for(const side of [-1,1])scene.add(ribbon(slice,side,open?1.8:3,.036,line,track,true));
     }
   }
   pave([...track.samples,{...track.samples[0],s:track.length}]);pave(track.shortcut,true);
@@ -388,7 +396,8 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
   function group(x:number,z:number){const key=Math.floor(x/20)+','+Math.floor(z/20);let g=props.get(key);if(!g){g=new THREE.Group();props.set(key,g);}return g;}
   const viaduct=region===1||region===8||magma;
   if(district){
-    districts(scene,track,group,scenery,(x,z,r)=>roadClearance(x,z,r,track));
+    if(open)buildOpenWorld(scene,track,group,scenery,(x,z,r)=>roadClearance(x,z,r,track));
+    else districts(scene,track,group,scenery,(x,z,r)=>roadClearance(x,z,r,track));
     for(const j of crossings)crossingMarks(track,j,group);
   }else if([5,7].includes(region))embankments(scene,track);
   // Directional reflectors line the outside of bends and long grades.
@@ -429,12 +438,18 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
       }
       continue;
     }
-    beam(theme.verge,y+.25,.5,.14);beam(theme.accent,y+.51,.05,.17);
+    if(open){
+      // Render the unchanged collision boundary as a natural public-road curb or guardrail.
+      if(region===6){beam('#727c79',y+.11,.22,.22);beam('#c1c5b4',y+.235,.045,.24);}
+      else if(region===5){beam('#72868d',y+.33,.16,.13);beam('#d1dce0',y+.45,.07,.16);if(i%2===0)box(g,'#536c78',x,y+.23,z,.12,.46,.12,-rail.heading);}
+      else {beam('#6e685f',y+.19,.38,.2);beam('#b0a18a',y+.40,.045,.24);}
+      if(i%5===0)box(g,region===6?'#e6d5a3':region===5?'#d9e5e6':'#d4b373',x,y+(region===6?.28:.5),z,.13,.12,.15,-rail.heading);
+    }else{beam(theme.verge,y+.25,.5,.14);beam(theme.accent,y+.51,.05,.17);}
     if(y>.08&&(!district||region===4&&Math.abs(rail.x-3040)<540)){
       beam(viaduct?'#182032':'#504b46',y*.5-.08,y+.22,.18);
       if(viaduct&&i%3===0)box(g,'#425776',x,y*.49,z,.35,y,.34,-rail.heading);
     }
-    if(viaduct||i%3===0){
+    if(!open&&(viaduct||i%3===0)){
       const color=i%6<3?theme.accent:'#fff2d6';
       box(g,color,x,y+.6,z,.19,.16,.2,-rail.heading);
     }
@@ -481,8 +496,8 @@ function buildRegionalWorld(scene:THREE.Object3D,track:Track){
     if(roadClearance(x,z,2.5,track)>.5)stamp(labelTexture(theme.sections[i],theme.asphalt,theme.accent),x,z,4.8,1,-p.heading-Math.PI/2);
   }
   const start=track.at(0),g=group(start.x*UNIT,start.y*UNIT);
-  for(let row=0;row<3;row++)for(let col=0;col<14;col++){const d=(col-6.5)*.5;box(g,(row+col)%2?'#f3f1d7':'#283c45',start.x*UNIT-Math.sin(start.heading)*d+Math.cos(start.heading)*row*.25,.045,start.y*UNIT+Math.cos(start.heading)*d+Math.sin(start.heading)*row*.25,.25,.02,.5,-start.heading);}
-  for(let i=0;i<12;i++){const p=track.at(-95-Math.floor(i/2)*115),lane=(i%2?-53:53)*UNIT;box(g,'#d6d4be',p.x*UNIT-Math.sin(p.heading)*lane,.04,p.y*UNIT+Math.cos(p.heading)*lane,1.4,.02,.05,-p.heading);}
+  for(let row=0;row<3;row++)for(let col=0;col<14;col++){const d=(col-6.5)*.5;box(g,(row+col)%2?'#f3f1d7':'#283c45',start.x*UNIT-Math.sin(start.heading)*d+Math.cos(start.heading)*row*.25,(open?track.heightAt(start.x,start.y)*UNIT:0)+.045,start.y*UNIT+Math.cos(start.heading)*d+Math.sin(start.heading)*row*.25,.25,.02,.5,-start.heading);}
+  for(let i=0;i<12;i++){const p=track.at(-95-Math.floor(i/2)*115),lane=(i%2?-53:53)*UNIT;box(g,'#d6d4be',p.x*UNIT-Math.sin(p.heading)*lane,(open?track.heightAt(p.x,p.y)*UNIT:0)+.04,p.y*UNIT+Math.cos(p.heading)*lane,1.4,.02,.05,-p.heading);}
   const ramp=track.shortcut[14],deck=new THREE.Mesh(new THREE.BoxGeometry(2.6,.15,2.9),new THREE.MeshStandardMaterial({color:theme.accent,roughness:.7})),rampGroup=new THREE.Group();rampGroup.position.set(ramp.x*UNIT,track.heightAt(ramp.x,ramp.y)*UNIT,ramp.y*UNIT);rampGroup.rotation.set(0,-ramp.heading,Math.atan(slopeAt(region,ramp.x,ramp.y,ramp.heading)),'YXZ');deck.position.set(-1.22,.34,0);deck.rotation.z=.19;
   const stripes=new THREE.Group();
   for(const side of [-1,1]){

@@ -51,16 +51,56 @@ export function validateProfile(raw:unknown):Profile {
   return p;
 }
 let db:IDBDatabase|undefined;
+const BACKUP_KEY='road-havoc-backup',RECOVERY_KEY='road-havoc-recovery';
+interface LocalSave {format:'road-havoc-local';pending:boolean;revision:number;baseRevision:number|null;profile:Profile}
+let primaryRevision:number|null=null,lastRevision=0,preservePendingLocal=false;
 export let storageWarning='';
+export let storageBackend:'indexeddb'|'local'|'unavailable'='unavailable';
+export let recoveryProfile:Profile|undefined;
+function readLocal(key=BACKUP_KEY):LocalSave|undefined{
+  try{const raw=JSON.parse(localStorage.getItem(key)||'null');if(!raw||typeof raw!=='object')return;
+    if(raw.format==='road-havoc-local'&&raw.profile?.version===1)return {format:'road-havoc-local',pending:raw.pending===true,revision:Number.isSafeInteger(raw.revision)&&raw.revision>0?raw.revision:0,baseRevision:Number.isSafeInteger(raw.baseRevision)&&raw.baseRevision>=0?raw.baseRevision:null,profile:validateProfile(raw.profile)};
+    if(raw.version===1)return {format:'road-havoc-local',pending:false,revision:0,baseRevision:null,profile:validateProfile(raw)};
+  }catch{}
+}
+function writeLocal(profile:Profile,pending:boolean,revision:number,baseRevision:number|null,key=BACKUP_KEY){localStorage.setItem(key,JSON.stringify({format:'road-havoc-local',pending,revision,baseRevision,profile} satisfies LocalSave));}
+function mirror(profile:Profile,revision:number){if(preservePendingLocal)return;try{writeLocal(profile,false,revision,revision);}catch{/* Primary IDB transaction already committed. */}}
+function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{
+  let settled=false;const req=indexedDB.open('road-havoc',1),timer=setTimeout(()=>fail(Error('storage timeout')),3000);
+  function fail(e:unknown){if(settled)return;settled=true;clearTimeout(timer);reject(e);}
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('save'))req.result.createObjectStore('save');};
+  req.onblocked=()=>fail(Error('storage blocked'));req.onerror=()=>fail(req.error);
+  req.onsuccess=()=>{if(settled){req.result.close();return;}settled=true;clearTimeout(timer);resolve(req.result);};
+});}
+function readPrimary():Promise<{raw:unknown;revision:number}>{return new Promise((resolve,reject)=>{
+  const tx=db!.transaction('save'),store=tx.objectStore('save'),p=store.get('profile'),r=store.get('profile-revision');
+  tx.oncomplete=()=>resolve({raw:p.result,revision:Number.isSafeInteger(r.result)&&r.result>=0?r.result:0});tx.onabort=()=>reject(tx.error??Error('read aborted'));tx.onerror=()=>reject(tx.error??Error('read failed'));
+});}
+function writePrimary(profile:Profile,revision:number):Promise<void>{return new Promise((resolve,reject)=>{
+  if(!db){reject(Error('storage closed'));return;}const tx=db.transaction('save','readwrite'),store=tx.objectStore('save');store.put(profile,'profile');store.put(revision,'profile-revision');tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??Error('save aborted'));tx.onerror=()=>reject(tx.error??Error('save failed'));
+});}
 export async function loadProfile():Promise<Profile>{
-  try{db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('road-havoc',1);req.onupgradeneeded=()=>req.result.createObjectStore('save');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});const raw=await new Promise((resolve,reject)=>{const req=db!.transaction('save').objectStore('save').get('profile');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return validateProfile(raw);}
-  catch{storageWarning='브라우저 저장 공간을 사용할 수 없어 임시 저장으로 실행 중입니다.';try{return validateProfile(JSON.parse(localStorage.getItem('road-havoc-backup')||'null'));}catch{return defaults();}}
+  const local=readLocal();preservePendingLocal=false;recoveryProfile=readLocal(RECOVERY_KEY)?.profile;lastRevision=local?.revision??0;primaryRevision=local?.baseRevision??null;
+  try{db=await openDatabase();db.onversionchange=()=>{db?.close();db=undefined;};
+    const {raw,revision}=await readPrimary();primaryRevision=revision;lastRevision=Math.max(lastRevision,revision);
+    // A pending secondary save is only newer if it descends from the current primary revision.
+    // An unknown/stale base (another tab or inaccessible old data) never silently overwrites it.
+    const recover=!!local&&(raw==null||local.pending&&local.baseRevision!==null&&local.baseRevision>=revision&&local.revision>revision),profile=recover?local!.profile:validateProfile(raw);
+    if(recover){const next=Math.max(Date.now(),lastRevision+1);lastRevision=next;try{await writePrimary(profile,next);primaryRevision=next;}catch{storageBackend='local';storageWarning='보조 저장소에서 진행을 복구했습니다. 저장 데이터 백업을 권장합니다.';return profile;}}
+    else if(local?.pending&&local.revision!==revision){recoveryProfile=local.profile;try{writeLocal(local.profile,true,local.revision,local.baseRevision,RECOVERY_KEY);}catch{preservePendingLocal=true;}storageWarning='별도 복구 백업을 보관했습니다. 설정에서 내보낼 수 있습니다.';}
+    else storageWarning='';
+    storageBackend='indexeddb';mirror(profile,primaryRevision);return profile;
+  }catch{db?.close();db=undefined;const profile=local?.profile??defaults();try{if(local)writeLocal(profile,local.pending,local.revision,local.baseRevision);else{localStorage.getItem(BACKUP_KEY);}storageBackend='local';storageWarning=local?'브라우저 보조 저장소에 진행을 저장합니다. 설정에서 백업할 수 있습니다.':'기존 저장소에 연결하지 못했습니다. 현재 새 진행은 별도 복구 백업으로 보존합니다.';}catch{storageBackend='unavailable';storageWarning='브라우저 저장 공간에 접근할 수 없습니다. 진행 저장에 실패하면 재시도하세요.';}return profile;}
 }
 let queue=Promise.resolve();
 export function saveProfile(profile:Profile):Promise<void>{
   const copy=structuredClone(profile);
-  queue=queue.catch(()=>{}).then(async()=>{if(db){await new Promise<void>((resolve,reject)=>{const tx=db!.transaction('save','readwrite');tx.objectStore('save').put(copy,'profile');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}else{localStorage.setItem('road-havoc-backup',JSON.stringify(copy));}});
-  return queue;
+  queue=queue.catch(()=>{}).then(async()=>{
+    const revision=Math.max(Date.now(),lastRevision+1);lastRevision=revision;
+    if(db)try{await writePrimary(copy,revision);primaryRevision=revision;storageBackend='indexeddb';storageWarning='';mirror(copy,revision);return;}catch{/* Primary transaction aborted; use durable secondary store. */}
+    try{if(preservePendingLocal&&recoveryProfile){writeLocal(recoveryProfile,true,0,null,RECOVERY_KEY);preservePendingLocal=false;}writeLocal(copy,true,revision,primaryRevision);storageBackend='local';storageWarning='보조 저장소에 진행을 저장했습니다. 설정에서 백업할 수 있습니다.';}
+    catch(e){storageBackend='unavailable';storageWarning='저장하지 못했습니다. 저장 공간을 확인하고 다시 저장하세요.';throw e;}
+  });return queue;
 }
 export interface Ghost { region?:number; time:number;car:string;frames:number[][] }
 export async function loadGhost(region=0):Promise<Ghost|undefined>{

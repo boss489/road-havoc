@@ -1,5 +1,6 @@
 import { STEP, clamp } from './data.ts';
-import { barrierContact, damage } from './physics.ts';
+import { damage } from './physics.ts';
+import { resolveTrafficContact,type TrafficHull } from './traffic-contact.ts';
 import type { Track } from './track.ts';
 import type { Race } from './race.ts';
 
@@ -10,9 +11,11 @@ const plans:Record<number,[number,number,number,number][]> = {
   1:[[1630,4.59,1,0],[8015,18.8,-1,1]],
   2:[[1710,4.72,1,1],[6350,16.2,-1,0]],
   3:[[1620,4.78,-1,0]],
-  4:[[1740,4.67,-1,0]]
+  4:[[1740,4.67,-1,0]],
+  6:[[1600,4.65,1,1]]
 };
-export const hasDistrict=(region:number)=>!!plans[region];
+export const hasDistrict=(region:number)=>region>=1&&region<=4;
+export const hasRoadJunctions=(region:number)=>!!plans[region];
 export function junctions(track:Track){
   return (plans[track.region]??[]).map(([s,first,dir,bus])=>{
     const p=track.at(s);
@@ -45,12 +48,12 @@ const routes:Record<number,Route[]>={
      {start:7460,end:6810,speed:-118,first:20.6,bus:false}],
   4:[{start:3300,end:4320,speed:112,first:8.75,bus:true},
      {start:14100,end:12650,speed:-158,first:30.5,bus:false}],
-  5:[{start:1550,end:2590,speed:92,first:5.3,bus:true,kind:'shuttle'},
-     {start:7480,end:6920,speed:-102,first:15.5,bus:false,kind:'utility'}],
-  6:[{start:7250,end:9100,speed:118,first:20,bus:true},
-     {start:11000,end:10220,speed:-134,first:25.4,bus:false}],
-  7:[{start:4520,end:5890,speed:96,first:11.3,bus:false,kind:'utility'},
-     {start:11850,end:11160,speed:-108,first:26.8,bus:false,kind:'utility'}],
+  5:[{start:1750,end:3100,speed:92,first:5.3,bus:true,kind:'shuttle'},
+     {start:12400,end:11350,speed:-102,first:26.5,bus:false,kind:'utility'}],
+  6:[{start:5200,end:5780,speed:108,first:13.5,bus:true},
+     {start:15100,end:14400,speed:-124,first:32.4,bus:false}],
+  7:[{start:5000,end:5660,speed:96,first:13.5,bus:false,kind:'utility'},
+     {start:7000,end:6150,speed:-108,first:17.8,bus:false,kind:'utility'}],
   8:[{start:3270,end:1770,speed:-163,first:4.9,bus:false,kind:'pace'},
      {start:11300,end:12100,speed:141,first:28,bus:false,kind:'pace'}],
   9:[{start:13840,end:14440,speed:96,first:40.35,bus:false,kind:'pace'}]
@@ -86,6 +89,7 @@ export class Traffic{
   cars:Civilian[];
   lanes:LaneCar[];
   private track:Track;
+  private contactTimes=new WeakMap<object,Map<number,number>>();
   constructor(track:Track){
     this.track=track;
     this.lanes=(routes[track.region]??[]).map(laneCar);
@@ -135,44 +139,37 @@ export class Traffic{
     const direction=(lateral*c.speed*c.point.side < -12?1:-1)*Math.sign(c.speed)*c.point.side;
     return direction*(c.point.width*.5-31);
   }
-  update(race:Race){
+  // Collision response continues each physics tick. Only the damage, hit
+  // statistic and feedback are throttled per racer/vehicle contact, never solidity.
+  private contact(race:Race,c:LaneCar|Civilian,hull:TrafficHull,label:string,armed:boolean){
+    let last=this.contactTimes.get(c);if(!last){last=new Map();this.contactTimes.set(c,last);}
+    for(const r of race.racers){
+      if(r.finished||r.destroyed>0)continue;
+      const b=r.body,bit=1<<r.id;
+      const hit=resolveTrafficContact(b,hull);
+      if(!hit){if(Math.hypot(b.x-c.x,b.y-c.y)>(c.length+b.spec.length)/2+65){last.delete(r.id);c.hit&=~bit;}continue;}
+      // Fade-in/fade-out remains solid when visible; no surprise damage when
+      // an encounter spawns alongside a racer. A shield blocks damage only.
+      if(!armed||hit.speed<28||last.has(r.id))continue;
+      last.set(r.id,race.time);c.hit|=bit;
+      const intensity=clamp(hit.speed/640,0,1),mass=clamp((c.bus?2800:1500)/b.spec.mass,.55,2.5);
+      damage(b,(c.bus?25:18)*intensity*clamp(Math.sqrt(mass),.72,1.4));
+      r.hits++;race.collisionCount++;
+      const event=race.emit('collision',r,hit.speed,label,hit.x,hit.y);
+      Object.assign(event,{impactKind:'traffic',normalX:hit.nx,normalY:hit.ny,impactHeavy:c.bus});
+    }
+  }
+  update(race:Race,dt=STEP){
     this.sync(race.time);
     for(const c of this.lanes){
-      if(!c.visible||c.remaining<=0)continue;
-      for(const r of race.racers){
-        const b=r.body,bit=1<<r.id;
-        if(r.finished||r.destroyed>0||(c.hit&bit)||Math.abs(c.s-r.s)>190)continue;
-        if(!c.active){
-          // Never arm a vehicle under a driver during its entrance.
-          if(Math.hypot(b.x-c.x,b.y-c.y)<(c.length+b.spec.length)/2+24)c.hit|=bit;
-          continue;
-        }
-        if(!barrierContact(b,c))continue;
-        c.hit|=bit;
-        const forward=b.vx*Math.cos(c.heading)+b.vy*Math.sin(c.heading);
-        const closing=(forward-Math.abs(c.speed))*Math.sign(c.speed);
-        // No rear-end penalty when a faster civilian catches a braking racer.
-        if(closing<28)continue;
-        const intensity=clamp(closing/640,0,1);
-        if(!damage(b,(c.bus?19:16)*intensity))continue;
-        const scale=1-intensity*(c.bus ? .34 : .3);
-        b.vx*=scale;b.vy*=scale;b.forwardSpeed*=scale;b.lateralSpeed*=scale;
-        r.hits++;
-        race.emit('collision',r,90+180*intensity,c.speed<0?'대향차 접촉':`저속 ${vehicleName(c)} 접촉`,b.x,b.y);
-      }
+      if(!c.visible||c.opacity<.1){this.contactTimes.delete(c);continue;}
+      const p=this.track.at(c.s-c.speed*dt),offset=Math.sign(c.speed)*p.width*.235;
+      const px=p.x-Math.sin(p.heading)*offset,py=p.y+Math.cos(p.heading)*offset;
+      this.contact(race,c,{...c,px,py,vx:(c.x-px)/dt,vy:(c.y-py)/dt},c.speed<0?'대향차 접촉':`저속 ${vehicleName(c)} 접촉`,c.active);
     }
     for(const c of this.cars){
-      if(!c.visible||Math.abs(c.x-c.point.x)>(c.point.width+c.length)/2+70)continue;
-      for(const r of race.racers){
-        const b=r.body,bit=1<<r.id;
-        if(r.finished||r.destroyed>0||(c.hit&bit)||!barrierContact(b,c))continue;
-        c.hit|=bit; // one encounter even when a shield expires during contact
-        if(!damage(b,c.bus?19:12))continue;
-        const scale=c.bus ? .64 : .76;
-        b.vx*=scale;b.vy*=scale;b.forwardSpeed*=scale;b.lateralSpeed*=scale;
-        r.hits++;
-        race.emit('collision',r,c.bus?285:190,c.bus?'버스 접촉':'승용차 접촉',b.x,b.y);
-      }
+      if(!c.visible||Math.abs(c.x-c.point.x)>(c.point.width+c.length)/2+70){this.contactTimes.delete(c);continue;}
+      this.contact(race,c,{...c,px:c.x-c.speed*dt,py:c.y,vx:c.speed,vy:0},c.bus?'버스 접촉':'승용차 접촉',true);
     }
   }
 }

@@ -11,7 +11,7 @@ test('10 additional lanes have an open passing side, clear sight and separation 
   let total=0;
   for(const i of [0,5,6,7,8,9]){
     const r=single(i),t=r.track,traffic=r.traffic!;
-    assert.equal(traffic.cars.length,0);
+    assert.equal(traffic.cars.length,i===6?1:0);
     total+=traffic.lanes.length;
     for(const c of traffic.lanes){
       const {first}=c.route;

@@ -93,7 +93,8 @@ async function crossing(region,dodge){
  run.enter=await freeze(arrival-.32,name+'-enter');await resume();
  run.cross=await freeze(arrival+.08,name+'-cross');await resume();
  run.exit=await freeze(arrival+.46,name+'-exit');
- run.contact=run.exit.traffic[0].hit&1;
+ // The per-vehicle hit bit is cleared on separation; durable race hits prove contact.
+ run.contact=Number(run.exit.hits>0&&run.exit.hp<115);
  console.log(name,run.warning,run.enter.x,run.enter.hp,run.exit.hp,run.contact,run.exit.keys);
 }
 async function saves(){

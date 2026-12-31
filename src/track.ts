@@ -37,7 +37,9 @@ export class Track {
       const a=this.samples[i], b=this.samples[(i+1)%this.samples.length];
       a.heading=Math.atan2(b.y-a.y,b.x-a.x);
       const [from,to,amount]=CIRCUITS[this.region].narrowing,fraction=a.s/this.length;
-      a.width=CIRCUITS[this.region].width-(fraction>from&&fraction<to?amount:0);
+      const profile=CIRCUITS[this.region].widthProfile;
+      if(profile){const end=profile.findIndex((row,k)=>k>0&&fraction<=row[0]);const [lo,w0]=profile[Math.max(0,end-1)],[hi,w1]=profile[end<0?profile.length-1:end];const u=hi>lo?clamp((fraction-lo)/(hi-lo),0,1):0;a.width=lerp(w0,w1,u*u*(3-2*u));}
+      else a.width=CIRCUITS[this.region].width-(fraction>from&&fraction<to?amount:0);
     }
     for(let i=0;i<this.samples.length;i++) {
       const a=this.samples[(i-3+this.samples.length)%this.samples.length], b=this.samples[(i+3)%this.samples.length];

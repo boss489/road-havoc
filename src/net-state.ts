@@ -4,7 +4,7 @@ import { validRegion,MAGMA_RIFT } from './circuits.ts';
 import { createBody, type Body, type Input } from './physics.ts';
 
 // v9 adds six regions of lane traffic reconstructed from authoritative host time.
-export const NET_VERSION=9;
+export const NET_VERSION=11;
 export interface Member {peer:string;car:string;ready:boolean}
 export const bodyKeys=['x','y','vx','vy','heading','angularVelocity','forwardSpeed','lateralSpeed','acceleration','steeringAngle','driftAngle','reverseTime','traction','nitro','hp','maxHp','driftCharge','driftDistance','driftDirection','driftTime','boostTime','miniBoost','gripRecovery','wallCooldown','z','vz','jumpCooldown','oilTime','empTime','shieldTime','armorTime','ramTime','invincible','disrupted','groundHeight','suspension','suspensionVelocity','roadSlope'] as const satisfies readonly (keyof Body)[];
 const racerKeys=['s','previousS','progress','gate','lap','lastLap','finished','itemCooldown','destroyed','kills','respawns','hits','nearMisses','boosts','topSpeed','airTime'] as const satisfies readonly (keyof Racer)[];
@@ -40,7 +40,7 @@ export function validSnapshot(v:unknown):v is Snapshot {
   const entities=(v:unknown,keys:readonly string[],types:string[])=>Array.isArray(v)&&v.length<=100&&v.every(a=>Array.isArray(a)&&a.length===keys.length+1&&a.slice(0,-1).every(finite)&&types.includes(a.at(-1)));
   if(!entities(s.projectiles,projectileKeys,['bullet','missile'])||!entities(s.hazards,hazardKeys,['mine','oil','crate','airstrike'])||!numbers(s.pickups,15))return false;
   if(!s.projectiles.every(p=>Number.isInteger(p[7])&&Number(p[7])>=0&&Number(p[7])<8&&Number.isInteger(p[8])&&Number(p[8])>=-1&&Number(p[8])<8)||!s.hazards.every(h=>Number.isInteger(h[3])&&Number(h[3])>=-1&&Number(h[3])<8))return false;
-  return Array.isArray(s.events)&&s.events.length<=96&&s.events.every(e=>e&&(e.type!=='rock'||s.region===MAGMA_RIFT)&&['rock','collision','explosion','shot','boost','drift','jump','pickup','finish','lap','warning','emp','near','item'].includes(e.type)&&finite(e.x)&&finite(e.y)&&finite(e.value)&&Number.isInteger(e.racer)&&e.racer>=0&&e.racer<8&&(e.other===undefined||e.type==='collision'&&Number.isInteger(e.other)&&e.other>=0&&e.other<8&&e.other!==e.racer)&&(e.text===undefined||typeof e.text==='string'&&e.text.length<=80)&&(e.item===undefined||ITEMS.includes(e.item)));
+  return Array.isArray(s.events)&&s.events.length<=96&&s.events.every(e=>e&&(e.type!=='rock'||s.region===MAGMA_RIFT)&&['rock','collision','explosion','shot','boost','drift','jump','pickup','finish','lap','warning','emp','near','item'].includes(e.type)&&finite(e.x)&&finite(e.y)&&finite(e.value)&&Number.isInteger(e.racer)&&e.racer>=0&&e.racer<8&&(e.other===undefined||e.type==='collision'&&Number.isInteger(e.other)&&e.other>=0&&e.other<8&&e.other!==e.racer)&&(e.text===undefined||typeof e.text==='string'&&e.text.length<=80)&&(e.item===undefined||ITEMS.includes(e.item))&&(e.impactKind===undefined||e.type==='collision'&&e.impactKind==='traffic'&&finite(e.normalX)&&finite(e.normalY)&&Math.abs(e.normalX)<=1.01&&Math.abs(e.normalY)<=1.01&&typeof e.impactHeavy==='boolean'));
 }
 export function applySnapshot(race:Race,s:Snapshot){
   if(s.region!==race.track.region||s.rockSeed!==race.rockfall?.seed)return;

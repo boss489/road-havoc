@@ -5,7 +5,7 @@ import type { Track } from './track.ts';
 
 // Mid-block crossings, away from junctions, shortcuts and pickup lanes.
 // One walker at a time, alternating pavements on a fixed 16 s signal.
-const sites:Record<number,[number,number]>={1:[9300,23.7],6:[2450,7.6]};
+const sites:Record<number,[number,number]>={1:[9300,23.7],6:[8900,7.6]};
 export const hasCrosswalk=(region:number)=>!!sites[region];
 export const crosswalkAt=(track:Track)=>hasCrosswalk(track.region)?track.at(sites[track.region][0]):undefined;
 type Phase='idle'|'dispatch'|'chase'|'caught'|'clear';

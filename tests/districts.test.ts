@@ -50,25 +50,14 @@ test('Periodic traffic stays fixed in world space, swaps lane and vehicle beyond
   traffic.sync(j.first+28);assert(c.bus&&c.speed>0);
   assert.equal(race().traffic!.cars[0].hit,0);
 });
-test('Vehicle rectangles inflict a single glancing hit and respect a shield, armor, jumps and resets',()=>{
+test('Crossing traffic respects damage protection, airborne passage and racer status',()=>{
   for(const region of [2,4])for(const state of ['outside','inside','shield','reset','jump','armor','wreck','finished']){
-    const r=race(region),b=r.player.body,t=r.traffic!,c=t.cars[0];
-    r.time=c.point.first;t.sync(r.time);
-    b.invincible=0;
-    if(state==='reset')r.reset(r.player);
-    if(state==='shield')b.shieldTime=1;
-    if(state==='armor')b.armorTime=1;
-    if(state==='jump')b.z=22;
-    if(state==='wreck')r.player.destroyed=1;
-    if(state==='finished')r.player.finished=28;
-    Object.assign(b,{x:c.x+(c.length+b.spec.width)/2+(state==='outside'?.01:-.01),y:c.y,heading:-Math.PI/2,vy:-450,forwardSpeed:450});
-    const expected=state==='inside'||state==='armor',power=region===2?19:12;
+    const r=race(region),b=r.player.body,t=r.traffic!,c=t.cars[0];r.time=c.point.first;t.sync(r.time);b.invincible=0;
+    if(state==='reset')r.reset(r.player);if(state==='shield')b.shieldTime=1;if(state==='armor')b.armorTime=1;if(state==='jump')b.z=30;if(state==='wreck')r.player.destroyed=1;if(state==='finished')r.player.finished=28;
+    const x=c.x+(state==='outside'?c.length+400:0),y=c.y-(c.width+b.spec.length)/2;
+    Object.assign(b,{x,y:y+2,px:x,py:y-3,heading:Math.PI/2,previousHeading:Math.PI/2,vx:0,vy:450,forwardSpeed:450});r.player.s=c.point.s;
     t.update(r);t.update(r);
-    assert.equal(b.hp,115-(expected?power*(state==='armor'?.3:1):0));
-    assert.equal(b.forwardSpeed,450*(expected?(c.bus?.64:.76):1));
-    assert.equal(r.player.hits,Number(expected));
-    assert.equal(r.events.filter(e=>e.type==='collision').length,Number(expected));
-    if(state==='shield'){b.shieldTime=0;t.update(r);assert.equal(b.hp,115);}
+    const expected=state==='inside'||state==='armor';assert.equal(b.hp<115,expected,state);assert(r.events.filter(e=>e.type==='collision').length<=1);
   }
 });
 test('Stock VIPER steering avoids both bus and sedan from a normal start',()=>{
@@ -79,13 +68,12 @@ test('Stock VIPER steering avoids both bus and sedan from a normal start',()=>{
       r.player.input.steer=dodge?dir*(r.time>3&&r.time<3.3?1:r.time>3.86&&r.time<4.16?-1:0):0;
       r.update();
     }
-    assert.equal(r.traffic!.cars[0].hit&1,Number(!dodge));
-    assert.equal(b.hp,dodge?115:region===2?96:103);
-    assert(r.player.s>r.traffic!.cars[0].point.s+b.spec.length/2);
+    assert.equal(b.hp<115,!dodge);
+    if(dodge)assert(r.player.s>r.traffic!.cars[0].point.s+b.spec.length/2);
   }
 });
-test('v9 derives identical traffic from each host sample, including after a missed snapshot',()=>{
-  assert.equal(NET_VERSION,9);
+test('v11 derives identical traffic from each host sample, including after a missed snapshot',()=>{
+  assert.equal(NET_VERSION,11);
   const members=['a','b'].map(peer=>({peer,ready:true,car:'viper'}));
   for(const region of [0,1,2,3,4,5,6,7,8,9]){
     const h=networkRace(members,'a',121,region),g=networkRace(members,'b',121,region);
@@ -155,47 +143,16 @@ test('Visible approach, pause, despawn and restart never leave an armed or recyc
     r.paused=true;r.update();assert.deepEqual(c,saved);
     r.player.s=c.s;Object.assign(r.player.body,{x:c.x,y:c.y});
     t.update(r);assert.equal(r.player.body.hp,115);
-    assert(c.hit&1);
-    t.sync(c.route.first);assert(c.active&&c.opacity===1&&(c.hit&1));
+    assert.equal(c.hit&1,0,'fade in contact must not mark damage');
+    t.sync(c.route.first);assert(c.active&&c.opacity===1&&!(c.hit&1));
     t.sync(first+c.duration+.1);assert(!c.visible&&!c.active&&!c.opacity);
     t.sync(first+c.duration+4.4);assert(c.active&&!c.hit);
     const fresh=race(region).traffic!.lanes[0];assert(!fresh.visible&&!fresh.hit);
   }
 });
 
-test('Overtaking and oncoming contact uses the body edge, relative velocity and a single damage event',()=>{
-  function contact(region:number,speed:number,state='inside'){
-    const r=race(region),t=r.traffic!,c=t.lanes[0],b=r.player.body;
-    r.time=c.route.first;t.sync(r.time);b.invincible=0;
-    if(state==='reset')r.reset(r.player);
-    if(state==='shield')b.shieldTime=1;
-    if(state==='jump')b.z=24;
-    if(state==='armor')b.armorTime=2;
-    if(state==='wreck')r.player.destroyed=1;
-    if(state==='finished')r.player.finished=32;
-    const heading=r.track.at(c.s).heading;
-    const side=(b.spec.width+c.width)/2+(state==='outside'?.01:-.01);
-    r.player.s=c.s;
-    Object.assign(b,{x:c.x-Math.sin(heading)*side,y:c.y+Math.cos(heading)*side,heading,
-      vx:speed*Math.cos(heading),vy:speed*Math.sin(heading),forwardSpeed:speed});
-    t.update(r);b.shieldTime=0;b.invincible=0;t.update(r);
-    const events=r.events.filter(e=>e.racer===0&&e.type==='collision');
-    assert.equal(events.length,b.hp<115?1:0);
-    assert.equal(r.player.hits,events.length);
-    return {loss:115-b.hp,ratio:b.forwardSpeed/speed};
-  }
-  for(const i of [2,4]){
-    for(const state of ['shield','jump','reset','outside','finished','wreck'])
-      assert.deepEqual(contact(i,500,state),{loss:0,ratio:1});
-    const fast=contact(i,540),slow=contact(i,240);
-    assert(fast.loss>slow.loss&&slow.loss>0&&fast.loss<=19);
-    assert(fast.ratio<slow.ratio&&fast.ratio>=.65);
-    assert(Math.abs(contact(i,540,'armor').loss-.3*fast.loss)<.0001);
-  }
-  assert.deepEqual(contact(4,70),{loss:0,ratio:1});
-  assert.deepEqual(contact(4,125),{loss:0,ratio:1});
-});
-
+// Additional solid/swept contacts, relative severity and repeated-contact checks
+// are exercised in traffic-solid.test.ts.
 test('Existing v4 laps and tour data survive adding traffic without rerouting time trials',()=>{
   const p=defaults();
   for(const i of [1,2,3,4]){

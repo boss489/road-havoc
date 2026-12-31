@@ -1,5 +1,6 @@
 import {chooseVictim,limiterCurve,type AudioSettings} from './audio-mix.ts';
 import type {Item} from './data.ts';
+import {trafficCueLayers} from './traffic-impact.ts';
 type AudioCtx=AudioContext|OfflineAudioContext;
 export type Mixer=ReturnType<typeof createMixer>;
 export function createMixer(c:AudioCtx,destination:AudioNode){const master=c.createGain(),music=c.createGain(),musicState=c.createGain(),duck=c.createGain(),engine=c.createGain(),effects=c.createGain(),compressor=c.createDynamicsCompressor(),limiter=c.createWaveShaper();compressor.threshold.value=-13;compressor.knee.value=16;compressor.ratio.value=5;compressor.attack.value=.003;compressor.release.value=.18;limiter.curve=limiterCurve;limiter.oversample='none';music.connect(musicState).connect(duck).connect(master);engine.connect(master);effects.connect(master);master.connect(compressor).connect(limiter).connect(destination);return {master,music,musicState,duck,engine,effects,compressor,limiter};}
@@ -15,8 +16,10 @@ export class Voice{private sources=new Set<AudioScheduledSourceNode>();private g
  private close(){if(this.closed)return;this.closed=true;this.gate.disconnect();this.panner?.disconnect();this.release();}
 }
 export class VoicePool{private voices:Voice[]=[];private offset=0;private dropped=0;private preempted=0;constructor(private c:AudioCtx,private bus:AudioNode,private noise:AudioBuffer,readonly cap=12){}play(priority:number,gain:number,pan:number,fn:(v:Voice)=>void){const idx=chooseVictim(this.voices,priority,this.cap);if(idx===-2){this.dropped++;return false;}if(idx>=0){this.preempted++;this.voices[idx].stop();}this.offset=(this.offset+1)%17;const voice=new Voice(this.c,this.bus,this.noise,this.offset*.031,priority,gain,pan,()=>{this.voices=this.voices.filter(v=>v!==voice);});this.voices.push(voice);try{fn(voice);return true;}catch{voice.stop();return false;}}stop(){for(const v of [...this.voices])v.stop();this.voices=[];}stats(){return {active:this.voices.length,cap:this.cap,dropped:this.dropped,preempted:this.preempted};}}
-export type Cue='collision'|'explosion'|'boost'|'shot'|'pickup'|'drift'|'finish'|'emp'|'rock'|'takeoff'|'landing'|'near'|'lap'|'final'|'warning'|'siren'|'count'|'go'|'shift'|'ui'|'reward'|'equip'|'error';
+export type Cue='traffic-scrape'|'traffic-crash'|'traffic-heavy'|'collision'|'explosion'|'boost'|'shot'|'pickup'|'drift'|'finish'|'emp'|'rock'|'takeoff'|'landing'|'near'|'lap'|'final'|'warning'|'siren'|'count'|'go'|'shift'|'ui'|'reward'|'equip'|'error';
 export function effectCue(v:Voice,cue:Cue,strength=1){const s=Math.max(.1,Math.min(1,strength));switch(cue){
+ case 'traffic-scrape':case 'traffic-crash':case 'traffic-heavy':
+  for(const layer of trafficCueLayers(cue,s)){const {start,duration,from,to,level}=layer;if(layer.kind==='grit')v.grit(start,duration,from,to,level,layer.q);else v.tone(start,duration,from,to,level,'triangle');}break;
  case 'collision':v.grit(0,.08+s*.19,1100+s*2700,260+s*510,.21+.32*s,.9);v.tone(.005,.09+s*.14,220+s*40,58,.21*s,'triangle');if(s>.55)v.grit(.045,.24,2600,450,.18*s);break;
  case 'explosion':v.grit(0,.6,2050,240,.49,.65);v.tone(0,.59,115,26,.37);v.grit(.07,.28,5100,570,.25);break;
  case 'boost':v.grit(0,.46,440,2900,.32,1.4,.025);v.tone(.015,.33,145,490,.16,'triangle');break;

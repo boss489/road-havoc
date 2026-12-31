@@ -1,4 +1,5 @@
 import {appearance} from './club.ts';
+import {AutoQuality,renderBudget,type QualityLevel} from './auto-quality.ts';
 import { patrolView } from './patrol-view.ts';
 import { hasDistrict } from './traffic.ts';
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { CIRCUITS } from './circuits.ts';
 import { buildWorld, canvasTexture, labelTexture } from './world.ts';
 import { createCar, UNIT, matte, paint } from './models.ts';
 import { sound } from './audio.ts';
+import { trafficImpact } from './traffic-impact.ts';
 import { ITEM_ART, itemColor } from './item-art.ts';
 import { createItemModel, createItemEffect, effectMesh, glowTexture } from './item-visuals.ts';
 
@@ -32,11 +34,12 @@ export class RoadScene {
   private rockMarkers:ReturnType<typeof rockMarker>[]=[];
   chargePath=new THREE.Group();
   chargeMark=mesh(ringGeo,'#ffca55');
+  autoQuality=new AutoQuality();private lastQuality?:QualityLevel;
   race?:Race;profile!:Profile;controls!:Controls;onFrame:(race:Race,fps:number,full:boolean)=>void=()=>{};onFinish:(race:Race)=>void=()=>{};onEvent:(event:RaceEvent)=>void=()=>{};
   renderer!:THREE.WebGLRenderer;world=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,350);sun=new THREE.DirectionalLight('#fff0d3',3.1);
   views:CarView[]=[];pickupViews:THREE.Group[]=[];hazardViews=new Map<number,THREE.Group>();projectileViews=new Map<number,THREE.Group>();itemEffects:Effect[]=[];
   ghost?:Ghost;ghostImage?:THREE.Group;ghostIndex=0;
-  accumulator=0;cameraAngle=.45;cameraX=0;cameraY=0;resultDelay=0;finished=false;lastCountdown=-1;frameCount=0;fps=60;lastTime=0;shake=0;boostLens=0;
+  accumulator=0;cameraAngle=.45;cameraX=0;cameraY=0;resultDelay=0;finished=false;lastCountdown=-1;frameCount=0;fps=60;lastTime=0;shake=0;boostLens=0;impactX=0;impactY=0;
   particles:Particle[]=[];particleMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:glowTexture,transparent:true,opacity:.7,depthWrite:false}),400);
   chips=new THREE.InstancedMesh(cubeGeo,new THREE.MeshBasicMaterial({transparent:true,opacity:.84}),160);
   skidMesh=new THREE.InstancedMesh(cubeGeo,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.48,depthWrite:false}),1200);skidCount=0;targetRing=mesh(ringGeo,'#ff8167',.8);
@@ -71,21 +74,18 @@ export class RoadScene {
     this.resize();window.addEventListener('resize',()=>this.resize());this.renderer.setAnimationLoop(time=>this.update(time));
     this.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();if(this.race&&!this.race.paused)this.controls.onPause?.();});
   }
-  resize(){
+  resize(render=true){
     if(!this.renderer)return;
     const q=this.profile.settings.quality;
-    this.renderer.setPixelRatio(q==='low'?.8:Math.min(devicePixelRatio,q==='medium'?1.25:q==='high'?2.5:2));
-    this.renderer.setSize(innerWidth,innerHeight);
+    if(this.lastQuality!==q){this.autoQuality.reset();this.lastQuality=q;}
+    const compact=hasDistrict(this.region)&&Math.min(innerWidth,innerHeight)<600;
+    const budget=renderBudget(q,this.autoQuality.tier,devicePixelRatio,compact);
+    this.renderer.setPixelRatio(budget.ratio);this.renderer.setSize(innerWidth,innerHeight);
+    this.renderer.domElement.dataset.renderQuality=budget.effective;
     this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();
-    this.renderer.shadowMap.enabled=q!=='low';
-    // Dense districts have more shadow casters. Keep the car and HUD resolution unchanged.
-    const compact=q==='auto'&&hasDistrict(this.region)&&Math.min(innerWidth,innerHeight)<600;
-    const shadowSize=q==='low'||q==='medium'||compact?1024:2048;
-    if(this.sun.shadow.mapSize.x!==shadowSize){
-      this.sun.shadow.mapSize.set(shadowSize,shadowSize);
-      this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
-    }
-    if(this.race){this.updateCamera(0,1,true);this.renderer.render(this.world,this.camera);}
+    this.renderer.shadowMap.enabled=budget.shadows;
+    if(this.sun.shadow.mapSize.x!==budget.shadowSize){this.sun.shadow.mapSize.set(budget.shadowSize,budget.shadowSize);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
+    if(render&&this.race){this.updateCamera(0,1,true);this.renderer.render(this.world,this.camera);}
   }
   setCircuit(track:Track){
     if(this.region===track.region)return;
@@ -114,7 +114,7 @@ export class RoadScene {
       });
       for(const marker of this.rockMarkers)marker.root.visible=false;
     }
-    this.race=race;this.profile=profile;this.shake=0;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.chips.count=0;this.skidCount=0;this.skidMesh.count=0;
+    this.race=race;this.profile=profile;this.shake=0;this.impactX=0;this.impactY=0;this.autoQuality.resetWindow();this.resize();this.fps=60;this.lastTime=0;this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.chips.count=0;this.skidCount=0;this.skidMesh.count=0;
     for(const v of this.views){release(v.body);release(v.shadow);release(v.label);}for(const p of this.pickupViews)release(p);for(const v of [...this.hazardViews.values(),...this.projectileViews.values()])release(v);for(const fx of this.itemEffects)release(fx.object);this.hazardViews.clear();this.projectileViews.clear();this.itemEffects=[];
     this.views=race.racers.map(r=>{
       const style=!race.networked&&r.id===race.localId?appearance(profile,r.body.spec.id):undefined;
@@ -154,7 +154,7 @@ export class RoadScene {
     const b=race.player.body;this.cameraX=b.x;this.cameraY=b.y;this.cameraAngle=this.profile.settings.rotation>0?-b.heading-Math.PI/2+.38:.4;this.updateCamera(.1,1,true);this.drawTrackObjects();for(const r of race.racers)this.drawCar(r,0,1);this.renderer.render(this.world,this.camera);
   }
   update(time:number){
-    const ms=this.lastTime?time-this.lastTime:16.67;this.lastTime=time;const race=this.race;if(!race||race.paused)return;const dt=Math.min(.1,ms/1000);this.fps+=((1000/Math.max(1,ms))-this.fps)*.025;this.frameCount++;
+    const ms=this.lastTime?time-this.lastTime:16.67;this.lastTime=time;const race=this.race;if(!race||race.paused){this.autoQuality.resetWindow();return;}if(this.profile.settings.quality==='auto'&&race.countdown<=0&&!race.result&&this.autoQuality.sample(ms))this.resize(false);const dt=Math.min(.1,ms/1000);this.fps+=((1000/Math.max(1,ms))-this.fps)*.025;this.frameCount++;
     if(!race.playerAutopilot&&!race.player.finished&&this.accumulator+dt>=STEP)race.player.input=this.controls.read(this.profile.settings);
     this.accumulator+=dt*(race.practice&&race.countdown<=0?.48:race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
     const t=race.remote?1:clamp(this.accumulator/STEP,0,1);this.updateCamera(dt,t);
@@ -185,13 +185,13 @@ export class RoadScene {
     this.boostLens+=((b.boosting?1:0)-this.boostLens)*(1-Math.exp(-dt*(b.boosting?8:3)));
     const fov=38+this.boostLens*7;if(Math.abs(this.camera.fov-fov)>.01){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
     const distance=(landscape?24:innerHeight>innerWidth?26:29)+speed*.0025+(r.rockfall||r.traffic&&r.track.region?(innerHeight>innerWidth?6:2):0),angle=this.cameraAngle;
-    this.shake=Math.max(0,this.shake-dt*3);const jitter=this.profile.settings.shake?Math.sin(r.time*90)*(this.shake*.12+this.boostLens*.025):0;
+    this.shake=Math.max(0,this.shake-dt*3);const response=Math.exp(-Math.max(0,dt)*12);this.impactX*=response;this.impactY*=response;const jitter=this.profile.settings.shake?Math.sin(r.time*90)*(this.shake*.12+this.boostLens*.025):0;const impactX=this.profile.settings.shake?this.impactX:0,impactY=this.profile.settings.shake?this.impactY:0;
     const target=new THREE.Vector3(this.cameraX*UNIT,r.track.heightAt(b.x,b.y)*UNIT,this.cameraY*UNIT);
     // Tilt into long climbs, open the view over a descent without following the short bumps.
     const grade=r.track.region?slopeAt(r.track.region,b.x,b.y,heading):0;
     const pitch=Math.atan2(.57,.82)+grade*.72;
     const reach=Math.sin(pitch)*distance*Math.hypot(.57,.82);
-    this.camera.position.set(target.x+Math.sin(angle)*reach+jitter,Math.cos(pitch)*distance*Math.hypot(.57,.82)+target.y,target.z+Math.cos(angle)*reach);this.camera.lookAt(target);
+    this.camera.position.set(target.x+Math.sin(angle)*reach+jitter+impactX,Math.cos(pitch)*distance*Math.hypot(.57,.82)+target.y,target.z+Math.cos(angle)*reach+impactY);this.camera.lookAt(target);
     this.sun.position.set(target.x-18,35,target.z+12);this.sun.target.position.copy(target);this.sun.target.updateMatrixWorld();
   }
   drawCar(r:Racer,dt:number,t=clamp(this.accumulator/STEP,0,1)){
@@ -358,7 +358,25 @@ export class RoadScene {
     for(let i=0;i<count&&this.particles.length<max;i++){const life=smoke?.7+Math.random()*.5:.3+Math.random()*.45;this.particles.push({x,y,z,vx:(Math.random()-.5)*(smoke?.8:4),vy:smoke?.7+Math.random():1+Math.random()*3,vz:(Math.random()-.5)*(smoke?.8:4),life,max:life,size,color:new THREE.Color(color),smoke});if(heading!==undefined){const p=this.particles[this.particles.length-1],speed=smoke?2:7;p.vx-=Math.cos(heading)*speed;p.vz-=Math.sin(heading)*speed;p.vy=smoke?.5:Math.random()*.8;}}
   }
   effect(e:RaceEvent){
-    const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000;sound.event(e,b,this.race!.localId);
+    const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000,traffic=trafficImpact(e,b,this.race!.localId);sound.event(e,b,this.race!.localId);
+    if(near&&traffic){
+      // Single contact-specific fan, not a generic collision burst layered twice.
+      const y=.27+this.race!.track.heightAt(e.x,e.y)*UNIT,first=this.particles.length;
+      this.emitParticles(e.x*UNIT,y,e.y*UNIT,'#fff0bc',traffic.sparks,false,.10+traffic.strength*.055);
+      for(let i=first;i<this.particles.length;i++){const spark=this.particles[i],fan=(Math.random()-.5)*2.15,speed=2+traffic.strength*4+Math.random()*3;
+        spark.vx=(traffic.nx*Math.cos(fan)-traffic.ny*Math.sin(fan))*speed;spark.vz=(traffic.ny*Math.cos(fan)+traffic.nx*Math.sin(fan))*speed;
+        spark.vy=.65+Math.random()*(1.5+traffic.strength*2.2);spark.life=spark.max=.20+Math.random()*.30;
+      }
+      const chips=this.particles.length;this.emitParticles(e.x*UNIT,y+.06,e.y*UNIT,'#f1bb82',traffic.chips,false,.10);
+      for(let i=chips;i<this.particles.length;i++){const chip=this.particles[i],side=(Math.random()-.5)*4;chip.chip=true;chip.vx=traffic.nx*(2+Math.random()*3)-traffic.ny*side;chip.vz=traffic.ny*(2+Math.random()*3)+traffic.nx*side;chip.vy=1+Math.random()*2.7;chip.life=chip.max=.40+Math.random()*.25;}
+      if(traffic.smoke)this.emitParticles(e.x*UNIT,y+.12,e.y*UNIT,'#a39d91',traffic.smoke,true,.15+traffic.strength*.13);
+      if(traffic.local){if(this.profile.settings.shake){
+        // Motion is capped and decays within a fraction of a second: never
+        // freeze the physics or alter input, zoom or camera follow target.
+        if(Math.hypot(this.impactX,this.impactY)<=traffic.kick){this.impactX=traffic.nx*traffic.kick;this.impactY=traffic.ny*traffic.kick;}
+        this.shake=Math.max(this.shake,traffic.shake);
+      }}
+    }
     if(near&&e.type==='rock'){
       const y=.25+this.race!.track.heightAt(e.x,e.y)*UNIT;
       this.shake=Math.max(this.shake,.45*(1-Math.hypot(e.x-b.x,e.y-b.y)/1000));
@@ -372,7 +390,7 @@ export class RoadScene {
       }
       this.emitParticles(e.x*UNIT,y+.25,e.y*UNIT,'#713932',9,true,.3);
     }
-    if(near&&(e.type==='collision'||e.type==='explosion')){
+    if(near&&!traffic&&(e.type==='collision'||e.type==='explosion')){
       const strength=clamp(e.type==='collision'?e.value/420:e.value,0,1);
       this.emitParticles(e.x*UNIT,.3+this.race!.track.heightAt(e.x,e.y)*UNIT,e.y*UNIT,e.type==='explosion'?'#ffb755':'#ffe0a3',e.type==='explosion'?32:Math.round(4+strength*14),false,.13);
       if(e.type==='explosion')this.emitParticles(e.x*UNIT,.5+this.race!.track.heightAt(e.x,e.y)*UNIT,e.y*UNIT,'#657573',14,true,.3);
