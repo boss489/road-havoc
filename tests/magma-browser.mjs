@@ -158,6 +158,7 @@ try{
   assert.equal(Object.keys(report.migrated.ghosts).length,10);
   await click('championship');await p.waitForSelector('.championship-main');
   assert.match(await p.locator('.championship-main .page-heading').innerText(),/1050 POINTS · 10 \/ 10/);
+  await p.locator('[data-slide="10"]').click();
   const free=p.locator('[data-action=free-region][data-region="10"]');
   await free.scrollIntoViewIfNeeded();await shot('bonus');
   await free.click();await p.waitForSelector('#race-region');

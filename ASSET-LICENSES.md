@@ -7,6 +7,7 @@
 | `public/assets/source/vehicles.png` | 내장 imagegen으로 생성한 8종 독자 차량 원본 |
 | `public/assets/cars.png`, `cars.json`, `environment.png` | 기존 2D 원본 아틀라스. 환경은 현재 렌더러에서 사용하며 차량은 개별 PNG로 사용 |
 | `src/models.ts`, `public/assets/cars/*.png` | 기존 2D 차량 PNG와 쿼터뷰 공간에 배치하는 코드 |
+| `public/assets/tour/*.webp` | 코스별 지형과 주요 구간을 바탕으로 직접 그린 벡터 일러스트 11장. 1080×648 WebP로 변환 |
 | `public/assets/source/garage.png` | 현재 차고 표지의 imagegen 원본 |
 | `public/assets/garage.webp` | 기존 imagegen 차고 원본의 WebP 내보내기 |
 | `public/assets/source/environment.png` | 내장 imagegen 환경 일러스트 원본 |

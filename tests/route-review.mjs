@@ -71,6 +71,7 @@ try{
     await page.setViewportSize(viewport);await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);
     await page.screenshot({path:`${output}/tour-${viewport.width}.webp`,type:'webp',quality:80,fullPage:true});
+    await page.locator('[data-slide="9"]').click();
     await page.locator('[data-action="free-region"][data-region="9"]').click();assert(await page.locator('.track-preview').innerText().then(t=>t.includes('최상급')));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);await page.locator('[data-action="close-modal"]').click();await page.evaluate(()=>window.__havoc.home());
   }

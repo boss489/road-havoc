@@ -39,6 +39,7 @@ try{
   for(const [width,height] of [[390,844],[844,390],[800,1280]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await page.locator('[data-slide="7"]').click();
     await page.locator('[data-action=free-region][data-region="7"]').click();await page.getByRole('button',{name:'출발선으로'}).click();await page.waitForFunction(()=>window.__havoc.race?.track.region===7);
     await page.evaluate(()=>{const h=window.__havoc;h.race.paused=true;h.scene.resize();h.scene.onFrame(h.race,60);});await page.waitForTimeout(250);await page.screenshot({path:`${output}/mobile-${width}.png`});
     const boxes=await page.locator('[data-control=drift],[data-control=boost]').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));assert(boxes.every(b=>b.x>=0&&b.y>=0&&b.right<=width&&b.bottom<=height));
@@ -69,7 +70,7 @@ try{
   await page.getByRole('heading',{name:'YOU OWN THE ROAD.'}).waitFor({timeout:30000});
   await page.waitForFunction(()=>window.__havoc.profile.tour[1].boss);
   const reward=await page.evaluate(()=>({credits:window.__havoc.profile.credits,total:window.__havoc.race.result.total,owned:window.__havoc.profile.owned}));assert.equal(reward.credits-beforeReward,reward.total+2000);assert(reward.owned.includes('drift'));assert(await page.locator('.reward').innerText().then(t=>t.includes('보스 첫 격파')));
-  await page.getByRole('button',{name:'차고로',exact:true}).click();await page.locator('[data-action=view-car][data-car=drift]').click();await page.locator('[data-action=tuning]').click();await page.locator('[data-action=paint][data-color="#8e5fc9"]').click();
+  await page.getByRole('button',{name:'차고',exact:true}).click();await page.locator('[data-action=view-car][data-car=drift]').click();await page.locator('[data-action=tuning]').click();await page.locator('[data-action=paint][data-color="#8e5fc9"]').click();
   await page.waitForFunction(()=>window.__havoc.profile.paints.drift==='#8e5fc9');assert.equal(await page.evaluate(()=>window.__havoc.profile.credits),reward.credits);report.checks.push('Real final checkpoint triggers the first boss reward, next region unlock, accurate result credits and free reward paint selection');
   assert.deepEqual(report.errors,[]);report.passed=true;
 }finally{await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();}

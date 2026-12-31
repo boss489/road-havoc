@@ -1,0 +1,193 @@
+// Run with a local Vite dev server. All saves live in disposable browser contexts.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {CIRCUITS,MAGMA_RIFT} from '../src/circuits.ts';
+import {hasTraffic} from '../src/traffic.ts';
+
+const base=process.env.BASE_URL||'http://127.0.0.1:5178';
+const out=process.env.OUTPUT_DIR||'test-results/menu';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch();
+const report={browser:browser.version(),views:[],launches:[],errors:[]};
+const active='.region:not([inert])';
+async function open(width,height,mobile=true){
+  const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
+  p.setDefaultTimeout(15000);
+  p.on('pageerror',error=>report.errors.push(error.message));
+  await p.goto(base);
+  await p.waitForSelector('.hero-cta');
+  await p.evaluate(()=>document.fonts.ready);
+  return p;
+}
+async function shot(p,name){
+  await p.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())));
+  await p.screenshot({path:out+'/'+name+'.png'});
+}
+const action=(p,a)=>p.locator('[data-action='+a+']').first();
+async function settled(p,i){
+  const slide=p.locator(active);
+  assert.equal(await slide.locator('h2').textContent(),CIRCUITS[i].name);
+  assert.equal(await p.locator('[aria-current=true]').getAttribute('data-slide'),String(i));
+  await p.evaluate(async()=>{
+    const track=document.querySelector('.regions');
+    await Promise.all(track.getAnimations().map(a=>a.finished));
+    await document.querySelector('.region:not([inert]) img').decode();
+  });
+  const issues=await slide.evaluate(el=>{
+    const issues=[];
+    if(document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight)issues.push('overflow');
+    for(const node of el.querySelectorAll('button,h2,.route-character,.route-tip,.lap-record,.tour-progress,.track-map')){
+      const b=node.getBoundingClientRect();
+      if(b.x<0||b.y<0||b.right>innerWidth+.5||b.bottom>innerHeight+.5||!node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))issues.push(node.className.baseVal||node.outerHTML.slice(0,90));
+    }
+    return issues;
+  });
+  assert.deepEqual(issues,[],p.viewportSize().width+' · '+CIRCUITS[i].name+' '+issues.join(', '));
+}
+async function swipe(cdp,locator,dx,dy=0){
+  const b=await locator.boundingBox();
+  const x=b.x+b.width*.5,y=b.y+b.height*.5;
+  const touch=(type,n)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{id:1,x:x+dx*n,y:y+dy*n}]});
+  await touch('touchStart',0);
+  for(const n of [.25,.5,.75,1])await touch('touchMove',n);
+  await touch('touchEnd',1);
+}
+const snapshot=p=>p.evaluate(async()=>{
+  const db=await new Promise(resolve=>{const r=indexedDB.open('road-havoc');r.onsuccess=()=>resolve(r.result);});
+  const saved=await new Promise(resolve=>{const r=db.transaction('save').objectStore('save').get('profile');r.onsuccess=()=>resolve(r.result);});
+  db.close();
+  return {saved,backup:localStorage.getItem('road-havoc-backup'),profile:window.__havoc.profile,race:!!window.__havoc.race,dialog:!!document.querySelector('.modal')};
+});
+async function launch(p,i,mode){
+  await p.waitForSelector('#race-region');
+  assert.equal(await p.inputValue('#race-region'),String(i));
+  assert.equal(await p.locator('.mode-card.selected').getAttribute('data-mode'),mode);
+  assert.equal((await snapshot(p)).saved.selectedRegion,i);
+  await action(p,'start').click();
+  await p.waitForSelector('#speed',{timeout:45000});
+  const data=await p.evaluate(()=>{
+    const r=window.__havoc.race;
+    return {region:r.track.region,mode:r.mode,drivers:r.racers.length,traffic:!!r.traffic,items:!!document.querySelector('.item-button'),car:r.player.body.spec.id};
+  });
+  assert.equal(data.region,i);
+  assert.equal(data.mode,mode);
+  assert.equal(data.traffic,hasTraffic(i)&&['classic','combat'].includes(mode));
+  assert.equal(data.items,mode!=='time');
+  assert.equal(data.drivers,mode==='time'?1:mode==='boss'?2:8);
+  for(const control of ['left','right','drift','boost'])assert(await p.locator('[data-control='+control+']').isVisible());
+  report.launches.push(data);
+  await shot(p,'race-'+i+'-'+mode);
+}
+try{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
+    const p=await open(width,height),cdp=await p.context().newCDPSession(p);
+    const tap=a=>action(p,a).tap();
+    await shot(p,width+'-home');
+    await tap('race-menu');
+    await shot(p,width+'-quick');
+    await tap('close-modal');
+    await tap('garage');
+    await shot(p,width+'-garage');
+    const last=p.locator('.car-tile').last();
+    await last.tap();
+    await p.locator('.car-tile.selected[data-car=nightfall]').waitFor();
+    assert(await last.evaluate(el=>{const b=el.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth;}));
+    await p.locator('.car-tile').first().tap();
+    await tap('tuning');
+    await shot(p,width+'-tuning');
+    await tap('club');
+    await p.waitForSelector('.club-main');
+    await tap('championship');
+    const before=await snapshot(p);
+    await settled(p,0);
+    await shot(p,width+'-tour');
+    const poster=p.locator(active+' .course-poster');
+    await swipe(cdp,poster,-109);
+    await settled(p,1);
+    await shot(p,width+'-neon');
+    await swipe(cdp,poster,109);
+    await settled(p,0);
+    // Deliberately begin on actionable buttons, including the locked course CTA.
+    await swipe(cdp,p.locator(active+' [data-mode=classic]'),42,43);
+    await settled(p,0);
+    await swipe(cdp,p.locator(active+' .region-drive'),-100);
+    await settled(p,1);
+    await swipe(cdp,p.locator(active+' .region-drive'),-38,-41);
+    await settled(p,1);
+    await swipe(cdp,p.locator(active+' .region-drive'),-6,6);
+    await settled(p,1);
+    assert.deepEqual(await snapshot(p),before);
+    assert.equal(await p.locator(active+' .event-stages button:enabled').count(),0);
+    await p.locator('[data-step="-1"]').tap();
+    await settled(p,0);
+    for(let i=1;i<CIRCUITS.length;i++){
+      await p.locator('[data-step="1"]').tap();
+      await settled(p,i);
+      if(width===390)await shot(p,'course-'+i);
+    }
+    assert.deepEqual(await snapshot(p),before);
+    assert.equal(await p.locator(active+' .event-stages button:enabled').count(),4);
+    assert.match(await p.locator(active).innerText(),/상시 개방/);
+    if(width===568){
+      await p.locator(active+' [data-mode=boss]').tap();
+      assert.match(await p.locator('.mode-card.selected').innerText(),/보스 연습/);
+      await launch(p,MAGMA_RIFT,'boss');
+    }else if(width===390){
+      await p.locator('[data-slide="1"]').tap();
+      await p.locator(active+' .region-drive').tap();
+      await p.waitForSelector('#race-region');
+      assert.match(await p.locator('.mode-card[data-mode=boss]').innerText(),/보스 연습/);
+      await launch(p,1,'classic');
+    }else{
+      const i=width===320?7:4;
+      await p.locator('[data-slide="'+i+'"]').tap();
+      await p.locator(active+' .region-drive').tap();
+      const mode=width===320?'time':'combat';
+      await p.locator('.mode-card[data-mode='+mode+']').tap();
+      await launch(p,i,mode);
+    }
+    report.views.push({width,height,slides:CIRCUITS.length,swipes:true,diagonal:true,unchanged:true});
+    await p.close();
+  }
+  const p=await open(1280,800,false);
+  await shot(p,'desktop-home');
+  // Raw ten-region save from before the new layout and bonus course.
+  await p.evaluate(async()=>{
+    const old={selected:'volt',owned:['viper','volt'],upgrades:{volt:{engine:4}},credits:12345,races:9,selectedRegion:1,
+      tour:Array.from({length:10},(_,i)=>({events:i<2?[1,2,1]:[0,0,0],boss:i===0,best:i===0?39:i===1?41:0}))};
+    const db=await new Promise(resolve=>{const r=indexedDB.open('road-havoc');r.onsuccess=()=>resolve(r.result);});
+    const tx=db.transaction('save','readwrite');
+    tx.objectStore('save').put(old,'profile');
+    await new Promise(resolve=>tx.oncomplete=resolve);
+    db.close();
+  });
+  await p.reload();
+  await action(p,'championship').click();
+  const before=await snapshot(p);
+  assert.equal(before.profile.upgrades.volt.engine,4);
+  assert.equal(before.profile.credits,12345);
+  assert.equal(before.profile.tour.length,11);
+  await settled(p,1);
+  assert.match(await p.locator(active).innerText(),/이전 루트 00:41.00/);
+  assert.deepEqual(await p.locator(active+' .event-stages small').allTextContents(),['#1','#2','#1']);
+  await shot(p,'desktop-seeded');
+  for(const [key,i] of [['ArrowLeft',0],['End',10],['Home',0],['ArrowRight',1]]){
+    await p.keyboard.press(key);
+    await settled(p,i);
+    if(i===0)assert.match(await p.locator(active).innerText(),/00:39.00/);
+  }
+  assert.deepEqual(await snapshot(p),before);
+  await p.locator(active+' [data-mode=boss]').press('Enter');
+  assert.match(await p.locator('.mode-card.selected').innerText(),/보스전/);
+  await shot(p,'official-boss');
+  await launch(p,1,'boss');
+  assert.equal(report.launches.at(-1).car,'volt');
+  report.seeded=true;
+  report.keyboard=true;
+  assert.deepEqual(report.errors,[]);
+  report.passed=true;
+}finally{
+  await writeFile(out+'/menu.json',JSON.stringify(report,null,2));
+  await browser.close();
+}

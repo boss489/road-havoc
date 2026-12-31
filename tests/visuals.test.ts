@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import sharp from 'sharp';
 import { grandstandSites, roadClearance } from '../src/world.ts';
 import { track } from '../src/track.ts';
+import { CIRCUITS } from '../src/circuits.ts';
 import { ITEMS } from '../src/data.ts';
 import { createItemModel, createItemEffect } from '../src/item-visuals.ts';
 
@@ -51,4 +52,22 @@ test('All 14 pickup models have distinct, finite 3D geometry and bounded visual 
     }
   }
   assert.equal(shapes.size,14);
+});
+
+test('Each circuit has a distinct, decodable widescreen Tour illustration',async()=>{
+  const thumbnails:Buffer[]=[];
+  for(const c of CIRCUITS){
+    const slug=c.name.toLowerCase().replaceAll(' ','-');
+    const poster=sharp('public/assets/tour/'+slug+'.webp');
+    const {width,height,format}=await poster.metadata();
+    assert.equal(format,'webp');
+    assert(width>=900&&height>=540&&width>height,c.name);
+    // Compare decoded thumbnails so re-encoding a duplicate cannot pass.
+    const current=await poster.resize(24,15).removeAlpha().raw().toBuffer();
+    thumbnails.forEach((other,i)=>{
+      const delta=current.reduce((sum,value,j)=>sum+Math.abs(value-other[j]),0);
+      assert(delta/current.length>10,c.name+' looks too similar to '+CIRCUITS[i].name);
+    });
+    thumbnails.push(current);
+  }
 });

@@ -136,6 +136,7 @@ async function saves(){
  }
  assert.equal(m.credits,30540);assert.equal(m.upgrades.bulldog.turbo,3);
  await click('championship');assert.match(await p.locator('.page-heading').innerText(),/10 \/ 10/);
+ await p.locator('[data-slide="2"]').click();
  await p.locator('[data-action=free-region][data-region="2"]').click();
  await p.locator('.mode-card[data-mode=time]').click();await click('start');await p.waitForSelector('.race-ui');
  report.result=await p.evaluate(()=>{

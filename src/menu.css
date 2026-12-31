@@ -1,0 +1,373 @@
+/* Pre-race shell */
+.menu {
+  --panel:#14212b;
+  --rim:#b5d7ed26;
+  --orange:#ff8145;
+  --gutter:clamp(12px,3vw,44px);
+  background:radial-gradient(ellipse at 80% 0,#1e3846,transparent 63%),#0b121b;
+  color:#f6f8fb;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.menu .topbar {width:100%;height:74px;min-height:0;max-width:1450px;padding:0 var(--gutter);border-color:var(--rim)}
+.menu .topbar nav button {color:#bccdd7;min-height:44px;font-size:14px}
+.menu .topbar nav button.active {background:linear-gradient(transparent,#ff874521);color:white}
+.menu .topbar nav button.active:after {height:3px}
+.menu .square,.menu .page-heading .secondary {min-width:44px;min-height:44px}
+.menu button:focus-visible {outline-offset:-3px}
+.menu :is(.garage-main,.home-main,.championship-main) {max-width:1450px;padding:20px var(--gutter);margin:auto}
+.menu .page-heading {margin-bottom:14px}
+.menu .page-heading h1 {font-size:clamp(26px,3vw,40px)}
+.menu .page-heading h1 em,.grid-kicker,.menu .page-heading .eyebrow {color:var(--orange)}
+.menu .primary {font-weight:800;min-height:46px;padding:10px 18px}
+@media(max-width:930px){
+  .menu .topbar {height:auto;display:grid;grid-template-columns:auto 1fr;gap:0 6px;padding-top:3px}
+  .menu .topbar nav {grid-column:span 2;width:100%;height:44px;display:flex;gap:0;order:2}
+  .menu .topbar nav button {flex:1;letter-spacing:.8px;font-size:13px}
+  .menu .topbar nav .wide-nav-label,.menu .avatar,.menu .brand small {display:none}
+  .menu .topbar nav .compact-nav-label {display:inline}
+  .menu .profile-bar {justify-self:end;gap:8px}
+  .menu .credits {gap:4px}
+  .menu .credits strong {font-size:16px;letter-spacing:0}
+  .menu .brand {padding:0;font-size:19px;gap:6px}
+  .menu :is(.garage-main,.home-main,.championship-main) {padding-block:10px}
+}
+@media(max-width:365px){
+  .menu .credits small {display:none}
+  .menu .brand {font-size:16px}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .menu .topbar {display:flex;height:46px;padding:0 8px;gap:10px;flex-wrap:nowrap}
+  .menu .topbar nav {order:0;flex:1;max-width:445px;height:44px;gap:0}
+  .menu .topbar nav button {flex:1;font-size:12px;letter-spacing:.4px}
+  .menu .brand small,.menu .avatar,.menu .credits small {display:none}
+  .menu .profile-bar {order:1;gap:5px}
+  .menu .brand {font-size:16px}
+  .menu .brand-stripes {font-size:28px;letter-spacing:-6px}
+}
+
+/* Tour */
+.tour-menu {display:flex;flex-direction:column;height:100dvh}
+.menu .championship-main {
+  flex:1;display:flex;flex-direction:column;width:100%;min-height:0;max-height:860px;
+  padding-bottom:10px;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.championship-main .page-heading {flex:none}
+.championship-main .page-heading p {
+  display:flex;align-items:center;gap:8px;color:#f2d69e;font-weight:bold;letter-spacing:1px;
+}
+.tour-window {flex:1;min-height:0;overflow:clip;border:1px solid var(--rim);border-radius:14px;background:#101c27}
+.region {position:relative}
+.regions {display:flex;height:100%;gap:0;transition:transform .3s cubic-bezier(.21,.8,.25,1)}
+.regions.dragging {transition:none}
+@media(prefers-reduced-motion:reduce){.regions{transition:none}}
+.regions .region {
+  flex:0 0 100%;min-height:0;display:grid;grid-template-columns:58% 42%;
+  padding:0;border:0;background:linear-gradient(135deg,#1c2e40,#111c29);overflow:hidden;
+}
+.course-poster {position:relative;isolation:isolate;min-height:0}
+.course-poster img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.course-poster:after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#060e1dfa,transparent 43%),linear-gradient(120deg,#02102566,transparent 36%);
+}
+.course-state,.course-poster .track-map,.preview-art .track-map {
+  position:absolute;top:18px;background:#091322ce;color:var(--accent);border:1px solid #ffffff42;border-radius:8px;
+}
+.course-state {left:18px;display:flex;align-items:center;gap:8px;padding:7px 13px;font-size:14px;font-weight:700;color:white}
+.course-state .icon {color:var(--accent);width:17px}
+.course-poster .track-map {right:18px;width:clamp(78px,10vw,135px);height:auto;padding:5px;margin:0}
+.course-title {position:absolute;left:5%;bottom:6%;right:3%;text-shadow:0 2px 8px #061424}
+.course-title h2 {font-size:clamp(35px,5.6vw,84px);letter-spacing:-.035em;line-height:1;font-style:italic;margin:0}
+.course-title .route-character {display:flex;align-items:center;gap:12px;font-size:16px;color:white;margin-top:7px}
+.course-title b {color:var(--accent);border-right:1px solid #fff7;padding-right:12px}
+.briefing {padding:clamp(15px,2.5vw,40px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.6vh,26px)}
+.lap-record {display:flex;align-items:center;gap:12px;font-weight:bold;font-size:14px;color:#a9c1ce;line-height:1}
+.lap-record strong {font-size:30px;color:white}
+.briefing .route-tip {font-size:15px;color:#c1d1de;line-height:1.55;word-break:keep-all}
+.tour-progress {border-top:1px solid var(--rim);padding-top:18px;font-size:15px;color:var(--accent);line-height:1.4}
+.tour-progress span {display:flex;gap:6px;align-items:center;color:#cfdae5;font-size:13px;margin-top:6px}
+.tour-progress .icon {width:16px;height:16px;color:#ffce79}
+.region .event-stages {grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.region .event-stages button {
+  display:flex;gap:8px;align-items:center;background:#253645;border:1px solid #385063;
+  color:white;font-size:16px;padding:10px 12px;min-height:56px;border-radius:6px;line-height:1.1
+}
+.region .event-stages button:disabled {background:#14212e;opacity:1;color:#92a6b8;border-color:var(--rim)}
+.region .event-stages button:hover:enabled,.menu .car-tile:hover {border-color:var(--orange)}
+.region .event-stages .icon:first-child {margin:0;color:var(--accent);width:20px}
+.region .event-stages button:disabled .icon {color:#8095a8}
+.region .event-stages button:last-child {font-size:14px}
+.region .region-drive {margin:0;font-size:16px;justify-content:space-between;min-height:52px}
+.tour-nav,.tour-pages {display:flex;justify-content:center;align-items:center}
+.tour-nav {margin-top:12px;gap:12px}
+.tour-nav .square {background:#223442;border-color:#537084;border-radius:6px}
+.tour-nav [aria-disabled=true] {opacity:.55}
+.tour-pages {flex:1;max-width:600px}
+.tour-pages button {flex:1;position:relative;height:48px;padding:0;font-size:16px;font-weight:bold;color:#9eb3c3}
+.tour-pages button:after {content:'';position:absolute;left:6%;right:6%;bottom:5px;background:#526577;height:3px}
+.tour-pages button[aria-current],.tour-pages button:hover {color:var(--orange)}
+.tour-pages button[aria-current]:after {background:var(--orange)}
+.tour-live {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media(max-width:1100px),(max-height:700px){
+  .regions .region {grid-template-columns:53% 47%}
+  .briefing {padding:16px;gap:12px}
+  .briefing .route-tip,.tour-progress {font-size:13px}
+  .tour-progress {padding-top:10px}
+  .tour-progress span {font-size:12px}
+  .region .event-stages button,.region .event-stages button:last-child {font-size:14px;min-height:46px;gap:5px;padding:6px 8px}
+  .course-title h2 {font-size:4.9vw}
+  .course-title .route-character {font-size:14px}
+}
+@media(orientation:portrait),(max-width:730px) and (min-height:551px){
+  .menu .championship-main {max-height:1120px;padding-bottom:6px}
+  .regions .region {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+  .course-title h2 {font-size:min(9.3vw,66px)}
+  .course-poster .track-map {width:clamp(59px,18vw,100px);top:10px;right:10px}
+  .course-state {left:10px;top:10px;font-size:12px;padding:3px 9px;gap:5px}
+  .course-title .route-character {font-size:13px;gap:7px;margin-top:3px}
+  .course-title b {padding-right:7px}
+  .briefing {padding:14px;gap:11px}
+  .lap-record strong {font-size:23px}
+  .menu .championship-main .page-heading {margin:0 2px 9px;gap:4px}
+  .championship-main .page-heading h1 {white-space:nowrap}
+  .championship-main .page-heading p {font-size:13px;letter-spacing:0;gap:0 5px;flex-wrap:wrap;justify-content:end}
+  .championship-main .page-heading .icon {width:17px}
+  .tour-nav {gap:5px;margin-top:6px}
+  .tour-pages button {font-size:13px;height:44px}
+}
+@media(max-height:730px) and (orientation:portrait),(max-height:600px){
+  .menu .championship-main {padding:4px 8px}
+  .briefing {padding:8px 10px;gap:6px}
+  .briefing .route-tip {font-size:12px;line-height:1.35}
+  .tour-progress {padding-top:5px;font-size:12px}
+  .tour-progress span {font-size:11px;margin-top:2px}
+  .lap-record {font-size:12px;gap:8px}
+  .lap-record strong {font-size:20px}
+  .region .event-stages {gap:5px}
+  .region .event-stages button,.region .event-stages button:last-child {font-size:12px;min-height:44px;padding:4px 6px}
+  .region .event-stages .icon:first-child {width:16px}
+  .region .region-drive {min-height:44px;font-size:14px;padding:5px 12px}
+  .menu .championship-main .page-heading {margin:0 2px 4px}
+  .menu .championship-main h1 {font-size:20px}
+  .tour-nav {margin-top:2px}
+  .course-title .route-character {font-size:11px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .menu .championship-main {display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr) 44px;gap:4px 12px}
+  .tour-window {grid-column:span 2;grid-row:1}
+  .menu .championship-main .page-heading {display:block;margin:0;align-self:center}
+  .championship-main .page-heading p {font-size:11px;letter-spacing:0;gap:4px}
+  .championship-main .page-heading p .icon {display:none}
+  .tour-nav {margin:0;gap:6px}
+  .tour-pages button {font-size:13px;height:44px}
+  .course-state {font-size:11px;left:8px;top:8px;padding:3px 8px}
+  .course-poster .track-map {top:7px;right:7px;width:58px}
+  .course-title h2 {font-size:4.5vw}
+  .regions .region {grid-template-columns:minmax(0,1fr) max(286px,46%)}
+}
+@media(orientation:landscape) and (max-height:380px){
+  .briefing {padding:4px 7px;gap:4px}
+  .briefing .route-tip {position:absolute;left:2%;width:43%;bottom:6px;font-size:11px;text-shadow:0 1px 3px #000}
+  .course-title {bottom:45px}
+  .course-poster:after {background:linear-gradient(#07102000 33%,#08101cf7 90%)}
+  .region .event-stages button,.region .event-stages button:last-child {min-height:40px}
+}
+
+/* Home */
+.grid-hero,.pit-board>* {
+  position:relative;overflow:hidden;border:1px solid var(--rim);border-radius:12px;background:var(--panel);
+}
+.grid-hero {isolation:isolate;display:grid;min-height:clamp(375px,51vh,575px);align-items:center}
+.grid-machine {
+  position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081320 2%,#0b1422cd 26%,transparent 63%),
+    linear-gradient(0deg,#09111fcc,transparent 28%),url('/assets/garage.webp') center 58%/cover;
+}
+.custom-machine {background:radial-gradient(ellipse at 72% 50%,color-mix(in srgb,var(--car-color) 36%,transparent),transparent 48%),repeating-linear-gradient(-60deg,#ffffff08 0 2px,transparent 2px 24px),#101d2b}
+.custom-machine img {position:absolute;width:53%;height:100%;object-fit:contain;right:0;transform:rotate(60deg) scale(.92);filter:drop-shadow(20px 12px 10px #000a)}
+.grid-machine button {
+  position:absolute;right:18px;bottom:18px;min-height:44px;display:flex;align-items:center;gap:10px;
+  font-weight:bold;font-size:17px;background:#0e1c29ea;border:1px solid var(--rim);border-left:3px solid var(--car-color);padding:6px 12px;
+}
+.grid-machine button .icon {width:17px}
+.grid-plan {width:50%;padding:clamp(20px,4vw,65px)}
+.grid-kicker {font-weight:bold;letter-spacing:2px;font-size:15px;display:flex;align-items:center;gap:10px}
+.grid-kicker span {color:white}
+.grid-plan h1 {font-size:clamp(59px,6.4vw,100px);font-style:italic;letter-spacing:-.035em;line-height:.89;margin:18px 0}
+.grid-plan .hero-description {margin:0;min-height:0;max-width:none;font-size:15px;line-height:1.5;color:#cfdae7;text-wrap:pretty}
+.grid-plan .hero-cta {margin-top:26px;width:100%;max-width:390px;display:flex;justify-content:space-between;font-size:17px;min-height:54px}
+.grid-options {margin-top:9px;display:flex;gap:8px;max-width:390px;flex-wrap:wrap}
+.grid-options button {padding:8px;gap:5px;flex:1 0 auto;min-height:44px;font-size:14px;background:#182838f2;border-radius:4px}
+.grid-options button[data-action=classic] {width:100%}
+.grid-options .icon {width:16px;color:var(--orange)}
+.pit-board {margin-top:14px;display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:14px}
+.pit-board>* {padding:16px 20px}
+.grid-course {
+  display:flex;flex-direction:column;text-align:left;justify-content:end;align-items:start;
+  min-height:155px;background:linear-gradient(40deg,#040d1af5,transparent 90%),var(--poster) center/cover;
+}
+.grid-course .grid-kicker {color:white;font-size:13px;margin-bottom:auto;text-shadow:0 1px 5px black}
+.grid-course strong {font-size:32px;font-style:italic;line-height:1}
+.grid-course span:last-child {font-size:12px;margin-top:6px}
+.grid-course:hover,.grid-machine button:hover {border-color:var(--orange)}
+.pit-board .card-heading {margin:0 0 9px}
+.pit-board .card-heading>span {font-size:16px;color:white}
+.pit-board .text-button {font-size:14px;color:var(--orange);min-height:44px}
+.pit-board .record-card>div {margin-top:4px;padding-top:4px}
+.pit-board .eyebrow,.pit-board .stat>span {font-size:10px;color:#aec2d4;letter-spacing:.4px}
+.pit-board .stat strong {font-size:24px}
+.pit-board .quick-stats {gap:8px}
+.menu .club-teaser {border-radius:10px}
+@media(max-width:1030px){
+  .pit-board {grid-template-columns:1fr 1fr}
+  .pit-board .machine-card {grid-column:span 2;order:3}
+}
+@media(max-width:680px) and (orientation:portrait){
+  .grid-hero {display:block;min-height:0;background:#111d29}
+  .grid-machine {position:relative;z-index:0;height:clamp(164px,29dvh,320px)}
+  .grid-machine:not(.custom-machine) {background:linear-gradient(transparent 65%,#111d29),url('/assets/garage.webp') 74% 60%/cover}
+  .custom-machine img {width:100%;transform:rotate(60deg)}
+  .grid-machine button {bottom:5px;right:10px;font-size:14px;padding:4px 8px}
+  .grid-plan {width:100%;padding:8px 14px 14px}
+  .grid-plan h1 {font-size:clamp(35px,11vw,62px);margin:7px 0}
+  .grid-kicker {font-size:12px}
+  .grid-plan .hero-description {font-size:13px}
+  .grid-plan .hero-cta {margin-top:15px;max-width:none;min-height:48px}
+  .grid-options {max-width:none}
+  .grid-options button {font-size:12px}
+  .pit-board {display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .pit-board>* {padding:12px 14px}
+  .grid-course {min-height:130px}
+  .pit-board .machine-card {order:0}
+  .pit-board .stat>span {font-size:9px;letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .grid-hero {min-height:calc(100dvh - 66px)}
+  .grid-plan {padding:12px 16px;width:54%}
+  .grid-plan h1 {font-size:clamp(31px,6vw,55px);margin:10px 0}
+  .grid-plan .hero-description {font-size:12px}
+  .grid-plan .hero-cta {margin-top:12px;font-size:14px;min-height:44px}
+  .grid-options button {font-size:12px}
+  .grid-machine button {right:10px;bottom:10px;font-size:14px}
+}
+
+/* Vehicle selection */
+.collection {min-width:0}
+.menu .car-stage {
+  border-radius:12px;min-height:clamp(280px,42vh,470px);isolation:isolate;
+  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--car-color) 32%,transparent),transparent 65%),
+    repeating-linear-gradient(-50deg,#ffffff06 0 2px,transparent 2px 22px),#111e29;
+}
+.menu .stage-ring {transform:none;border-color:#ffffff35}
+.menu .car-stage .eyebrow {font-size:12px;letter-spacing:1.2px}
+.menu .car-stage h2 {font-size:30px}
+.menu .car-number {font-size:clamp(75px,11vw,145px);color:#ffffff14;top:10px;right:18px;z-index:-1}
+.menu .showcase-car {top:6%;left:52%;height:90%;transform:translateX(-50%) rotate(60deg);filter:drop-shadow(16px 10px 9px #000a)}
+.menu .stage-bottom {color:#d4e3ed;font-size:12px;padding:10px 0}
+.menu .car-roster {grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.menu .car-tile {height:109px;padding:4px;display:grid;justify-items:center;grid-template-rows:60px auto;border-radius:6px;background:#162534}
+.menu .car-tile.selected {background:linear-gradient(#ff873830,#152332);border-color:var(--orange)}
+.menu .car-tile img {height:68px;width:100%;margin:0;transform:rotate(63deg)}
+.menu .car-tile>span:not(.tile-number) {text-align:center;font-size:12px}
+.menu .car-tile small {font-size:10px;color:#b9cfdf}
+.menu .car-tile .tile-number {display:none}
+.menu .car-tile>.icon {top:2px;right:5px}
+.menu .car-details {background:var(--panel);padding:24px;border:1px solid var(--rim);border-radius:12px}
+.menu .car-details>.muted {color:#b4c6d3;font-size:14px;line-height:1.5}
+.menu .car-details .eyebrow {font-size:11px}
+.menu .purchase-panel .primary,.menu .purchase-panel .secondary {flex:1 0 auto}
+.menu .upgrade-row button {min-height:44px}
+@media(max-width:800px){
+  .menu .garage-layout {gap:12px}
+  .menu .car-stage {min-height:clamp(185px,30dvh,350px);padding:12px}
+  .menu .car-stage h2 {font-size:23px}
+  .menu .stage-bottom {font-size:10px;left:12px;right:12px;padding:6px 0}
+  .menu .car-stage .eyebrow {font-size:10px}
+  .menu .car-details {padding:14px}
+  .menu .detailed-stats {margin:12px 0;gap:8px}
+  .menu .car-roster {display:flex;overflow:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+  .menu .car-tile {flex:0 0 27%;scroll-snap-align:center;height:96px;grid-template-rows:53px auto}
+  .menu .car-tile img {height:55px}
+  .menu .car-tile>span:not(.tile-number) {font-size:11px}
+}
+@media(orientation:landscape) and (max-width:800px){
+  .menu .garage-layout {grid-template-columns:1fr 1fr}
+  .menu .car-tile {flex-basis:31%}
+}
+
+/* Race setup. Keep the course selector and start button in reach. */
+.menu .race-dialog {padding:10px}
+.race-dialog .modal {width:min(920px,100%);padding:0;display:flex;flex-direction:column;max-height:calc(100dvh - 20px);background:#0f1c29;border-radius:14px;overflow:hidden}
+.race-dialog .modal-close {right:10px;top:10px;width:44px;height:44px;background:#243747}
+.race-config {min-height:0;display:flex;flex-direction:column}
+.race-dialog .circuit-picker {display:flex;align-items:center;gap:18px;margin:0;padding:10px 64px 10px 16px}
+.race-dialog .circuit-picker span {font-size:22px;color:var(--orange);font-style:italic;font-weight:bold;white-space:nowrap}
+.race-dialog select {background:#1a2b3a;color:white;border:1px solid #43596a;font-size:14px;min-width:0;text-overflow:ellipsis;border-radius:6px}
+.race-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:4px 16px 14px;scrollbar-width:thin}
+.race-dialog .track-preview {display:block;border:0;background:none;padding:0;margin:0}
+.preview-art {height:clamp(126px,30dvh,260px);position:relative;background:linear-gradient(0deg,#071525e8,transparent 50%),var(--poster) center/cover;border-radius:9px}
+.preview-art h3 {position:absolute;left:14px;bottom:7px;font-style:italic;font-size:30px}
+.preview-art .track-map {right:10px;top:10px;width:71px;height:auto}
+.race-dialog .track-preview p {font-size:13px;max-width:none;margin:5px 0;line-height:1.45;color:#c3d4de;word-break:keep-all}
+.race-dialog .track-preview .route-character {font-size:14px;color:var(--accent)}
+.race-dialog .track-preview .traffic-tip {font-size:12px;color:#ffce8d}
+.race-dialog .chips {margin:4px 0}
+.race-dialog .chips span {font-size:11px;color:#d1dde5}
+.mode-card {border-radius:7px}
+.race-dialog .mode-card {background:#192b3c;color:white;padding:12px;gap:10px}
+.race-dialog .mode-card.selected {background:#402b24;border-color:var(--orange)}
+.race-dialog .mode-card small,.race-dialog .tour-hint {font-size:12px;color:#c7d8e6;line-height:1.45;word-break:keep-all}
+.race-dialog .tour-hint {margin:8px 0}
+.race-dialog .race-ready {padding:10px 16px;background:#1c3040;gap:12px;border-top:1px solid var(--rim)}
+.race-ready img {height:48px;transform:rotate(32deg)}
+.race-ready .primary {margin-left:auto}
+@media(orientation:portrait),(max-width:560px){
+  .race-scroll {display:block;padding:0 10px 10px}
+  .race-dialog .circuit-picker {padding-left:10px}
+  .race-dialog .circuit-picker span {display:none}
+  .preview-art {height:clamp(110px,17dvh,190px)}
+  .preview-art .track-map {width:54px}
+  .race-dialog .track-preview p {font-size:12px}
+  .race-dialog .mode-options {margin-top:10px;grid-template-columns:1fr 1fr;gap:6px}
+  .race-dialog .mode-card {display:block;position:relative;padding:8px}
+  .race-dialog .mode-card strong {font-size:14px;letter-spacing:0}
+  .race-dialog .mode-card small {font-size:11px}
+  .race-dialog .mode-card>.icon {display:none}
+  .race-dialog .mode-card.selected>.icon:last-child {display:block;position:absolute;top:5px;right:5px;width:14px}
+  .race-dialog .race-ready {padding:8px 10px;gap:6px}
+  .race-ready img {display:none}
+  .race-dialog .race-ready strong {font-size:16px}
+  .race-dialog .race-ready .primary {min-width:130px;gap:8px;padding:8px;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .menu .race-dialog {padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .race-dialog .modal {max-height:100dvh}
+  .race-dialog .circuit-picker {padding:5px 60px 5px 10px}
+  .race-dialog .modal-close {top:5px}
+  .race-scroll {gap:10px;padding:0 10px 10px}
+  .race-dialog .race-ready {padding:5px 10px}
+  .race-dialog .mode-card {padding:6px;min-height:46px}
+  .race-dialog .mode-card strong {font-size:14px}
+  .race-dialog .mode-card small {font-size:11px;margin:0}
+  .race-dialog .track-preview p {font-size:12px}
+}
+
+/* Keep long titles, saved lap times and all four choices visible on compact screens. */
+.grid-plan .hero-description {font-weight:700;word-break:keep-all}
+.menu .car-stage:hover .showcase-car {transform:translateX(-50%) rotate(56deg)}
+@media(max-height:360px) and (orientation:landscape){
+  .race-dialog .mode-options {gap:4px}
+  .race-dialog .mode-card {min-height:44px;padding:4px}
+  .grid-options button[data-action=classic] {width:auto}
+  .grid-options:has([data-action=classic]) {gap:4px}
+  .grid-options:has([data-action=classic]) button {font-size:11px;padding:5px}
+  .grid-options:has([data-action=classic]) .icon {display:none}
+}
+@media(max-height:620px) and (orientation:portrait){
+  .championship-main .page-heading p {font-size:12px}
+  .course-poster .track-map {width:46px;top:5px;right:5px}
+  .course-state {top:5px;left:5px}
+  .course-title h2 {font-size:8.5vw}
+  .grid-plan .hero-cta {margin-top:9px}
+  .course-poster:after {background:linear-gradient(transparent 25%,#061321ed)}
+  .grid-hero:has([data-action=classic]) .grid-machine {height:140px}
+}
