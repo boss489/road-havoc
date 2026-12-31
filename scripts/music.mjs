@@ -4,10 +4,11 @@ import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Mp3Encoder } from '@breezystack/lamejs';
+import { mapScores, renderMapScore } from './map-score.mjs';
 
 const RATE=32000, BITRATE=96, PREROLL=.32, FRAME=1152;
 const OUT=fileURLToPath(new URL('../public/assets/music/',import.meta.url));
-const key=createHash('sha256').update(await readFile(fileURLToPath(import.meta.url))).update(await readFile(new URL('../package-lock.json',import.meta.url))).digest('hex');
+const key=createHash('sha256').update(await readFile(fileURLToPath(import.meta.url))).update(await readFile(new URL('./map-score.mjs',import.meta.url))).update(await readFile(new URL('../package-lock.json',import.meta.url))).digest('hex');
 const scores=[
   {id:'garage',title:'AFTERGLOW GARAGE',bpm:104,bars:32,seed:0xcfe1,root:45,scale:[0,2,3,5,7,9,10],chords:[[0,3,7,10],[5,9,12,14],[-2,2,5,9],[3,7,10,14]],motif:[4,7,6,4,2,3,1,2,4,8,7,5,6,3,2,1],drum:'garage'},
   {id:'sprint',title:'CHROME CURRENT',bpm:144,bars:48,seed:0x9374,root:43,scale:[0,2,3,5,7,8,10],chords:[[0,3,7,12],[-4,-1,3,7],[3,7,10,12],[-2,2,5,10]],motif:[0,4,6,8,7,5,4,1,2,4,5,9,8,6,4,3],drum:'sprint'},
@@ -15,7 +16,7 @@ const scores=[
   {id:'final',title:'LAST LIGHT',bpm:144,bars:32,seed:0x786b,root:43,scale:[0,2,3,5,7,8,10],chords:[[0,3,7,14],[3,7,10,15],[-4,0,3,12],[-2,2,5,9]],motif:[7,4,8,6,5,9,7,4,6,10,9,7,8,5,4,2],drum:'final'},
 ];
 await mkdir(OUT,{recursive:true});
-if(!process.argv.includes('--force'))try{const old=JSON.parse(await readFile(OUT+'manifest.json','utf8'));if(old.key===key&&old.tracks.length===scores.length&&await Promise.all(old.tracks.map(async t=>(await stat(OUT+t.file)).size===t.bytes)).then(a=>a.every(Boolean))){console.log('Original four-track score is up to date.');process.exit(0)}}catch{}
+if(!process.argv.includes('--force'))try{const old=JSON.parse(await readFile(OUT+'manifest.json','utf8'));if(old.key===key&&old.tracks.length===scores.length+mapScores.length&&await Promise.all(old.tracks.map(async t=>(await stat(OUT+t.file)).size===t.bytes)).then(a=>a.every(Boolean))){console.log('Original fifteen-track score is up to date.');process.exit(0)}}catch{}
 const TAU=2*Math.PI;
 function seedRandom(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
 const hz=m=>440*2**((m-69)/12),clip=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -109,5 +110,5 @@ function render(s){
   return {mp3,metadata:{id:s.id,title:s.title,file,bpm:s.bpm,bars:s.bars,seconds:n/RATE,loopStart,bytes:mp3.length,sha256:createHash('sha256').update(mp3).digest('hex'),pcmPeak:peak*gain,pcmRms:rms*gain,seam}};
 }
 const tracks=[];
-for(const s of scores){const {mp3,metadata}=render(s);await writeFile(OUT+metadata.file,mp3);tracks.push(metadata);console.log(`${s.title}: ${metadata.seconds.toFixed(2)}s, ${(metadata.bytes/1000).toFixed(0)}kB, PCM peak ${metadata.pcmPeak.toFixed(3)}, RMS ${metadata.pcmRms.toFixed(3)}`)}
+for(const s of [...scores,...mapScores]){const {mp3,metadata}=s.id.startsWith('map-')?renderMapScore(s):render(s);await writeFile(OUT+metadata.file,mp3);tracks.push(metadata);console.log(`${s.title}: ${metadata.seconds.toFixed(2)}s, ${(metadata.bytes/1000).toFixed(0)}kB, PCM peak ${metadata.pcmPeak.toFixed(3)}, RMS ${metadata.pcmRms.toFixed(3)}`)}
 await writeFile(OUT+'manifest.json',JSON.stringify({key,rate:RATE,bitrate:BITRATE,tracks},null,2)+'\n');

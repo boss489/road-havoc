@@ -269,7 +269,7 @@ async function startRace(onlineRace?:Race,practice=false,car=profile.selected){
   await prepareCars(next.racers.map(driver=>driver.body.spec));
   if(page!=='loading'||onlineRace&&room?.race!==onlineRace)return;
   race=next;
-  sound.beginRace(next.mode);scene!.startRace(race,profile);page='race';hud();controls.clear();controls.enabled=true;
+  sound.beginRace(next.mode,next.track.region);scene!.startRace(race,profile);page='race';hud();controls.clear();controls.enabled=true;
 }
 function pause(){if(!race||page!=='race')return;if(room){controls.clear();controls.enabled=false;modal(`<p class="eyebrow">ONLINE RACE</p><h2>경기는 계속됩니다.</h2><p class="muted">다른 참가자를 위해 경기를 멈추지 않습니다.</p><div class="pause-options"><button class="primary" data-action="resume">계속 달리기</button><button class="secondary" data-action="online-leave">방 나가기</button></div>`);return;}race.paused=true;controls.clear();controls.enabled=false;sound.pauseRace();modal(`<p class="eyebrow">TAKE A BREATHER</p><h2>RACE PAUSED</h2><p class="muted">${CIRCUITS[race.track.region].name} · LAP ${race.player.lap} / 3</p><div class="pause-options"><button class="primary" data-action="resume">계속 달리기 ${icon('play')}</button><button class="secondary" data-action="settings">${icon('gear')} 설정</button><button class="secondary" data-action="restart">${icon('flag')} 다시 시작</button><button class="text-button" data-action="quit">차고로 돌아가기</button></div>`,'pause-dialog');}
 function resume(){if(!race)return;document.querySelector('.modal-backdrop')?.remove();if(!room){race.paused=false;scene!.lastTime=0;}controls.clear();controls.enabled=true;sound.resumeRace();hud();}

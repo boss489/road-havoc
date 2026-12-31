@@ -1,13 +1,21 @@
 import {surfaces,type Surface} from './terrain.ts';
 import type {Body} from './physics.ts';
 import type {RaceEvent} from './race.ts';
-import type {Mode} from './data.ts';
+import {REGIONS,type Mode} from './data.ts';
 export interface AudioSettings {volume:number;music:boolean;musicVolume:number;engineVolume:number;effectsVolume:number}
 export const audioDefaults:AudioSettings={volume:.55,music:true,musicVolume:.55,engineVolume:.85,effectsVolume:.9};
 const bound=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
 export function audioPreferences(input:unknown):AudioSettings{const v=input&&typeof input==='object'?input as Partial<AudioSettings>:{};const n=(k:Exclude<keyof AudioSettings,'music'>)=>typeof v[k]==='number'&&Number.isFinite(v[k])?bound(v[k]!,0,1):audioDefaults[k];return {volume:n('volume'),music:typeof v.music==='boolean'?v.music:audioDefaults.music,musicVolume:n('musicVolume'),engineVolume:n('engineVolume'),effectsVolume:n('effectsVolume')};}
-export type MusicTrack='garage'|'sprint'|'combat'|'final';
-export function raceMusic(mode:Mode,lap:number):MusicTrack{return lap>=3?'final':mode==='boss'||mode==='combat'?'combat':'sprint';}
+export type MapMusicTrack=`map-${number}`;
+export type MusicTrack='garage'|'sprint'|'combat'|'final'|MapMusicTrack;
+export function mapMusic(region:unknown):MapMusicTrack|undefined{return typeof region==='number'&&Number.isInteger(region)&&region>=0&&region<REGIONS.length?`map-${region}`:undefined;}
+export function isMapMusic(track:MusicTrack):track is MapMusicTrack{return /^map-(?:[0-9]|10)$/.test(track);}
+/** Every normal/time race has a course identity. Combat starts with that identity,
+ * ramps into the existing battle arrangement on lap two, and keeps the final cue.
+ * Boss encounters retain their signature battle track from the starting line. */
+export function raceMusic(mode:Mode,lap:number,region?:number):MusicTrack{
+ return lap>=3?'final':mode==='boss'||mode==='combat'&&(lap>=2||!mapMusic(region))?'combat':mapMusic(region)??'sprint';
+}
 const profiles:Record<string,[number,number,number,OscillatorType,OscillatorType,number]>= {
  viper:[53,1.52,.95,'sawtooth','triangle',.26],bulldog:[38,1.98,.72,'sawtooth','square',.30],phantom:[73,2.01,1.3,'triangle','sawtooth',.19],drift:[58,1.8,1.12,'sawtooth','triangle',.22],rhino:[33,1.42,.64,'square','triangle',.32],volt:[92,2.56,1.55,'triangle','sine',.12],raptor:[47,1.62,.88,'sawtooth','square',.24],nightfall:[67,2.22,1.24,'sawtooth','triangle',.16],bison:[34,1.75,.68,'square','triangle',.34]};
 const roadLevels:Record<Surface,[number,number]>={asphalt:[.028,1450],wet:[.065,2400],water:[.143,3700],dirt:[.078,1100],sand:[.105,850],gravel:[.09,2150],snow:[.075,980],ice:[.04,3200],ash:[.088,1250]};
