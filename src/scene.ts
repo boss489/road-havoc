@@ -1,3 +1,4 @@
+import {appearance} from './club.ts';
 import { patrolView } from './patrol-view.ts';
 import { hasDistrict } from './traffic.ts';
 import * as THREE from 'three';
@@ -116,7 +117,8 @@ export class RoadScene {
     this.race=race;this.profile=profile;this.shake=0;this.resize();this.accumulator=0;this.finished=false;this.resultDelay=0;this.lastCountdown=-1;this.ghostIndex=0;this.boostLens=0;this.particles=[];this.chips.count=0;this.skidCount=0;this.skidMesh.count=0;
     for(const v of this.views){release(v.body);release(v.shadow);release(v.label);}for(const p of this.pickupViews)release(p);for(const v of [...this.hazardViews.values(),...this.projectileViews.values()])release(v);for(const fx of this.itemEffects)release(fx.object);this.hazardViews.clear();this.projectileViews.clear();this.itemEffects=[];
     this.views=race.racers.map(r=>{
-      const body=createCar(r.body.spec,!race.networked&&r.id===race.localId?profile.paints[r.body.spec.id]||r.body.spec.color:r.body.spec.color,!race.networked&&r.id===race.localId?profile.cosmetics[r.body.spec.id]:race.mode==='boss'&&r.id===1?['armor','bumper','wing']:[]);
+      const style=!race.networked&&r.id===race.localId?appearance(profile,r.body.spec.id):undefined;
+      const body=createCar(r.body.spec,style?.paint??r.body.spec.color,style?.cosmetics??(race.mode==='boss'&&r.id===1?['armor','bumper','wing']:[]));
       if(race.mode==='boss'&&r.id===1){const art=body.getObjectByName('painted-car') as THREE.Mesh; (art.material as THREE.MeshBasicMaterial).color.set(CIRCUITS[race.track.region].boss.color);}
       body.traverse(o=>{if(o instanceof THREE.Mesh)o.userData.ownedGeometry=true;});
       const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.8),new THREE.MeshBasicMaterial({map:this.shadowTexture,transparent:true,depthWrite:false,opacity:.6}));shadow.rotation.x=-Math.PI/2;shadow.userData.ownedGeometry=true;shadow.material.userData.owned=true;
@@ -129,7 +131,7 @@ export class RoadScene {
         const material=new THREE.MeshBasicMaterial({map:this.flameTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.AdditiveBlending});material.userData.owned=true;
         const f=new THREE.Mesh(new THREE.PlaneGeometry(.52,1),material);f.rotation.x=-Math.PI/2;f.position.set(side*r.body.spec.width*UNIT*.28,.26,0);f.userData.ownedGeometry=true;body.add(f);return f;
       });
-      if(!race.networked&&r.id===this.race!.localId&&profile.cosmetics[profile.selected]?.includes('glow')){const glow=mesh(ringGeo,'#70ffe0',.65);glow.rotation.x=-Math.PI/2;glow.scale.set(.7,1.1,1);glow.position.y=.03;glow.material.userData.owned=true;body.add(glow);}this.world.add(body,shadow,label);return {body,shadow,label,shield,armor,ram,flames,emission:0,boosting:false,driftEmission:0,wheelEmission:0};
+      if(style?.cosmetics.includes('glow')){const glow=mesh(ringGeo,'#70ffe0',.65);glow.rotation.x=-Math.PI/2;glow.scale.set(.7,1.1,1);glow.position.y=.03;glow.material.userData.owned=true;body.add(glow);}this.world.add(body,shadow,label);return {body,shadow,label,shield,armor,ram,flames,emission:0,boosting:false,driftEmission:0,wheelEmission:0};
     });
     this.pickupViews=race.pickups.map(p=>{
       const group=new THREE.Group();group.position.set(p.x*UNIT,.1+race.track.heightAt(p.x,p.y)*UNIT,p.y*UNIT);

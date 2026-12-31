@@ -192,3 +192,56 @@
 
 #guide.rock-alert.pursuit:not(:empty){background:#121e3aef;color:#fff;border-color:#66d9ff;border-left:5px solid #ff4359}
 #guide.pursuit::after{background:#ff526b}
+
+/* Permanent Driver Club: no time limits, payments or competitive boosts. */
+.club-nav-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-left:5px;vertical-align:middle;box-shadow:0 0 6px #6cdbcf90}
+.club-teaser{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 23px;margin-top:13px;border:1px solid #5fb6a75c;border-left:4px solid var(--teal);background:linear-gradient(112deg,#1b3939,#152326);gap:18px;color:#d7e8e1}
+.club-teaser>span:first-child{display:grid;gap:3px}.club-teaser>span:first-child>small{font-size:10px;letter-spacing:2px;color:var(--teal)}
+.club-teaser strong{font-size:21px;line-height:1.2}.club-teaser>span:first-child>span{font-size:12px;color:#b4c7bd;line-height:1.5}
+.club-teaser-balance{display:flex;align-items:center;gap:12px;flex-shrink:0}.club-teaser-balance>b{font-size:25px;color:#e4e9dd}
+.club-token{color:#a7f0dc;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.club-token>span{font-size:.85em;color:var(--teal)}
+.club-main{max-width:1440px;margin:auto;padding:30px 48px 46px}
+.club-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(125deg,#284743a0,#19272d);border-top:3px solid var(--teal);padding:27px 30px;margin-bottom:20px}
+.club-heading h1{font-size:clamp(30px,5vw,51px);font-style:italic;line-height:1.08;letter-spacing:-.7px;margin:10px 0}.club-heading h1 span{color:var(--teal)}
+.club-heading p:last-child,.club-intro p{font-size:13px;color:#b7c9c1;line-height:1.65;margin-top:8px}
+.club-wallet{display:grid;gap:5px;min-width:155px;flex:none;padding:14px 18px;background:#0d2227ac;border:1px solid #6cdbcf4c}
+.club-wallet small{font-size:10px;letter-spacing:1.5px;color:#b5dbd0}.club-wallet .club-token{font-size:28px;line-height:1}.club-wallet>span:last-child{font-size:11px;color:#a5baaf}
+.club-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.club-tabs button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:10px 18px;background:#18272b;border:1px solid #75877f39;color:#d0e0d6;font-weight:700;font-size:15px;gap:12px}
+.club-tabs [aria-pressed=true]{border-color:#7de2d8;background:#22504d;color:#e6fff5}
+.club-tabs small{font-size:11px;color:#abdbd0;white-space:nowrap}
+.club-intro{margin-bottom:18px}.club-intro h2{font-size:24px;font-style:italic;line-height:1.1}
+.club-progress-summary{display:flex;gap:15px;align-items:center;max-width:440px;margin-top:12px;font-size:12px;color:var(--teal)}.club-progress-summary span{flex:none}
+.club-main progress{width:100%;height:7px;border:none;border-radius:5px;background:#091c20;accent-color:var(--teal);overflow:hidden}
+.club-main progress::-webkit-progress-bar{background:#091c20;border-radius:5px}.club-main progress::-webkit-progress-value{background:var(--teal);border-radius:5px}
+.contract-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.contract-card{display:flex;flex-direction:column;gap:9px;background:linear-gradient(135deg,#223034,#152125);padding:18px;border:1px solid #718b7d38;border-top:2px solid #425c55;min-width:0}
+.contract-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.contract-head .eyebrow{font-size:9px;letter-spacing:1px}
+.contract-card h3{font-size:21px;line-height:1.1;margin:0;color:#e2ece3}.contract-card>p{font-size:13px;line-height:1.45;color:#c6d5cd;margin:0;min-height:40px}
+.contract-route{font-size:10px;color:#a0b9ae;line-height:1.35;min-height:14px}.contract-progress{display:flex;align-items:center;gap:8px}.contract-progress strong{white-space:nowrap;font-size:13px;color:var(--teal)}
+.contract-action{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;border-top:1px solid #7ba89a25;padding-top:11px}
+.contract-action>span{font-size:11px;color:#acbfb5}.contract-action button{min-height:44px;padding:9px 12px;font-size:12px;gap:4px}
+.contract-card.claimable{border-color:#79f2d9;border-top:3px solid var(--teal)}.contract-card.claimable .contract-action>span,.club-done{color:var(--teal)!important}
+.contract-card.claimed{border-top-color:#50756b;opacity:.86}
+.club-car{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:#1c3033;border:1px solid #6cdbcf35;margin-top:13px;gap:12px}
+.club-car>span{display:grid;gap:2px;font-size:10px;color:#a6c0b5}.club-car strong{font-size:21px;color:white;line-height:1.1}.club-car small{font-size:11px;color:var(--teal)}
+.club-car button,.style-actions button,.garage-club-link,.style-equipped-banner button{min-height:44px;font-size:12px;padding:10px 16px}
+.style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.style-card{background:#172427;border:1px solid #718b7d39;border-top:3px solid var(--pack-color);min-width:0;display:flex;flex-direction:column}
+.style-card.equipped{box-shadow:inset 0 0 0 1px var(--pack-accent);border-color:var(--pack-accent)}
+.style-visual{display:grid;place-items:center;padding:11px 10px 9px;background:radial-gradient(ellipse at center,var(--pack-color) 0%,#213236 33%,#142125 75%);overflow:hidden}
+.style-visual>.eyebrow{justify-self:start;font-size:8px;color:#eff9f0;letter-spacing:1.4px}.style-car{height:112px;width:100%;max-width:180px;filter:drop-shadow(0 7px 8px #050b12a9)}
+.style-samples{display:flex;align-items:center;gap:5px;font-size:9px;color:#c5d1cf;justify-self:start}.style-samples i{width:15px;height:15px;border-radius:3px;border:1px solid #b4d6ce}
+.style-info{display:flex;flex-direction:column;gap:7px;padding:15px;flex:1}
+.style-state{font-size:10px;color:var(--pack-accent);font-weight:700}.style-info h3{font-size:22px;font-style:italic;line-height:1;margin:0;color:var(--pack-color)}.style-info>b{font-size:13px}
+.style-info p{font-size:12px;color:#b6cac1;line-height:1.5;margin:0 0 8px;min-height:49px}
+.style-actions{display:grid;gap:7px;margin-top:auto}.style-actions button{justify-content:center;width:100%}.style-actions button:disabled{opacity:.5}
+.club-disclaimer{display:block;background:#16272b;border:1px solid #60776e51;padding:14px 17px;margin:18px 0 0;font-size:12px;color:#abc4b9;line-height:1.65}
+.club-disclaimer strong{color:var(--teal)}.club-disclaimer p{margin:5px 0 0}
+.club-race-hint{color:var(--teal);font-size:12px;line-height:1.5;padding:8px 10px;border-left:2px solid var(--teal);background:#112a30}
+.club-result{margin:10px 0;display:grid;gap:6px;padding:10px;border:1px solid #6cdbcf66;color:var(--teal);font-size:12px;background:#11252b}.club-result button{min-height:44px;justify-content:center}
+.garage-club-link{width:100%;margin-bottom:10px;color:var(--teal)}
+.style-equipped-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:10px;border-left:3px solid var(--teal);background:#1a3a3b;font-size:12px;color:#ceeee1}.style-equipped-banner small{display:block;font-size:10px;color:#a8c5b9}
+@media(max-width:1000px){.club-main{padding:24px 28px 34px}.contract-grid,.style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.club-main{padding:16px 13px 26px}.club-heading{padding:18px 16px;align-items:start;flex-wrap:wrap;gap:13px}.club-heading h1{font-size:36px}.club-heading p:last-child{font-size:12px}.club-wallet{display:flex;align-items:center;min-width:0;width:100%;padding:10px 13px;justify-content:space-between;gap:6px}.club-wallet .club-token{font-size:22px}.club-wallet>span:last-child{font-size:10px}.club-tabs{margin-bottom:17px}.club-tabs button{font-size:13px;padding:10px;gap:4px}.club-tabs small{font-size:10px}.club-intro h2{font-size:22px}.club-intro p{font-size:12px}.contract-grid{grid-template-columns:1fr;gap:9px}.contract-card{padding:14px;gap:8px}.contract-card>p{min-height:0}.contract-card h3{font-size:20px}.style-grid{gap:9px}.style-info{padding:12px}.style-info h3{font-size:18px}.style-info p{font-size:11px;min-height:52px}.style-visual{padding:10px 8px}.style-car{height:95px}.style-actions button{font-size:11px;padding:8px}.club-teaser{padding:13px 14px;gap:8px}.club-teaser strong{font-size:17px}.club-teaser>span:first-child>small{font-size:8px;letter-spacing:1px}.club-teaser>span:first-child>span{font-size:11px}.club-teaser-balance{gap:5px}.club-teaser-balance>b{font-size:20px}.club-token{font-size:12px}}
+@media(max-width:360px){.style-grid{grid-template-columns:1fr}.club-wallet small,.club-wallet>span:last-child{font-size:9px}.topbar nav button{letter-spacing:.7px}.club-teaser-balance>b{display:none}}
