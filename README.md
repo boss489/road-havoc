@@ -108,7 +108,7 @@ npm install
 npm run dev
 ```
 
-기본 주소: **http://localhost:5178/**. 같은 Wi-Fi의 휴대폰에서는 개발 서버가 출력하는 `Network` 주소로 접속합니다. 최초 음악 재생은 레이스 시작 버튼을 누를 때 활성화됩니다.
+기본 주소: **http://localhost:5178/**. 같은 Wi-Fi의 휴대폰에서는 개발 서버가 출력하는 `Network` 주소로 접속합니다. 음악은 최초 터치·클릭·키 입력 뒤 활성화됩니다. 설정에서 전체·음악·엔진/환경·효과음 볼륨을 따로 조절할 수 있으며 일시정지하면 음향도 잠시 멈춥니다.
 
 ```bash
 npm run build
@@ -232,6 +232,6 @@ scripts/         2D 아틀라스 내보내기, 음악 생성, 오프라인 캐�
 tests/           코어·시뮬레이션·브라우저 검증
 ```
 
-`node scripts/assets.mjs`로 보관한 원본에서 차량·환경 아틀라스와 차고 표지를 다시 내보냅니다. `node scripts/music.mjs`는 음악을 재생성합니다. 일반 빌드에는 재생성이 필요하지 않습니다.
+`node scripts/assets.mjs`로 보관한 원본에서 차량·환경 아틀라스와 차고 표지를 다시 내보냅니다. `npm run audio:music`으로 오리지널 4곡을 강제 재생성합니다. `npm run dev`와 `npm run build`에서도 원본이나 의존성이 바뀌면 자동으로 생성됩니다. 자세한 설계는 [AUDIO-DESIGN.md](AUDIO-DESIGN.md)를 참고하세요.
 
 렌더링 API: [Three.js 공식 문서](https://threejs.org/docs/). 에셋 출처는 [ASSET-LICENSES.md](./ASSET-LICENSES.md)를 참조하세요. Circuit Superstars는 카메라와 미니어처 분위기의 시각 참고이며 해당 게임의 모델·텍스처를 사용하지 않았습니다.

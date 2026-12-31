@@ -1,11 +1,12 @@
+import { audioDefaults, audioPreferences, type AudioSettings } from './audio-mix.ts';
 import { CIRCUITS, validRegion, MAGMA_RIFT, TOUR_COUNT } from './circuits.ts';
 import type { Result } from './race.ts';
 import { freshClub, validateClub, recordClubRace, type Club } from './club.ts';
 import { CARS, PARTS, clamp, emptyUpgrades, type Mode, type Upgrades } from './data.ts';
-export interface Settings { volume:number; music:boolean; rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; itemButton:boolean; autoThrottle:boolean; shake:boolean; racers:number }
+export interface Settings extends AudioSettings { rotation:number; quality:'auto'|'low'|'medium'|'high'; controls:'buttons'|'drag'|'joystick'; buttonSize:number; controlHeight:number; itemButton:boolean; autoThrottle:boolean; shake:boolean; racers:number }
 export interface RegionProgress { best:number; events:number[]; boss:boolean; layoutVersion?:number; previousBest?:number; archivedBests?:Record<number,number> }
 export interface Profile { version:1; harbor:{intro:boolean;classic:boolean;combat:boolean;best:number}; credits:number; selected:string; owned:string[]; upgrades:Record<string,Upgrades>; paints:Record<string,string>; cosmetics:Record<string,string[]>; best:number; races:number; wins:number; kills:number; drift:number; bossWon:boolean; legacyBossAccess:boolean; selectedRegion:number; tour:RegionProgress[]; settings:Settings; club:Club }
-export const defaults=():Profile=>({version:1,harbor:{intro:false,classic:false,combat:false,best:0},credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,legacyBossAccess:false,selectedRegion:0,tour:CIRCUITS.map(c=>({best:0,events:[0,0,0],boss:false,...(c.layoutVersion>1?{layoutVersion:c.layoutVersion}:{})})),club:freshClub(),settings:{volume:.55,music:true,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,itemButton:true,autoThrottle:true,shake:true,racers:8}});
+export const defaults=():Profile=>({version:1,harbor:{intro:false,classic:false,combat:false,best:0},credits:2500,selected:'viper',owned:['viper'],upgrades:{viper:emptyUpgrades()},paints:{},cosmetics:{},best:0,races:0,wins:0,kills:0,drift:0,bossWon:false,legacyBossAccess:false,selectedRegion:0,tour:CIRCUITS.map(c=>({best:0,events:[0,0,0],boss:false,...(c.layoutVersion>1?{layoutVersion:c.layoutVersion}:{})})),club:freshClub(),settings:{...audioDefaults,rotation:.8,quality:'auto',controls:'buttons',buttonSize:1,controlHeight:0,itemButton:true,autoThrottle:true,shake:true,racers:8}});
 export function validateProfile(raw:unknown):Profile {
   const p=defaults();if(!raw||typeof raw!=='object')return p;
   const v=raw as Record<string,unknown>, finite=(x:unknown,lo:number,hi:number,fallback=0)=>typeof x==='number'&&Number.isFinite(x)?clamp(x,lo,hi):fallback;
@@ -43,7 +44,7 @@ export function validateProfile(raw:unknown):Profile {
 
   const paints=v.paints as Record<string,unknown>|undefined, cosmetics=v.cosmetics as Record<string,unknown>|undefined;
   for(const c of CARS){if(typeof paints?.[c.id]==='string'&&/^#[0-9a-f]{6}$/i.test(paints[c.id] as string))p.paints[c.id]=paints[c.id] as string;const list=cosmetics?.[c.id];if(Array.isArray(list))p.cosmetics[c.id]=list.filter((x):x is string=>typeof x==='string'&&['glow','stripe','wing','armor','wheels','exhaust','bumper','decal'].includes(x));}
-  const s=v.settings as Record<string,unknown>|undefined;if(s){p.settings.volume=finite(s.volume,0,1,.55);p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['music','autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];
+  const s=v.settings as Record<string,unknown>|undefined;if(s){Object.assign(p.settings,audioPreferences(s));p.settings.rotation=finite(s.rotation,0,1,.8);p.settings.buttonSize=finite(s.buttonSize,.75,1.3,1);p.settings.controlHeight=finite(s.controlHeight,0,100);p.settings.racers=Math.round(finite(s.racers,8,12,8));for(const key of ['autoThrottle','shake'] as const)if(typeof s[key]==='boolean')p.settings[key]=s[key];if(['auto','low','medium','high'].includes(String(s.quality)))p.settings.quality=s.quality as Settings['quality'];
     if(s.controls==='buttons'||s.controls==='drag'||s.controls==='joystick')p.settings.controls=s.controls;
   }
   p.club=validateClub(v.club,p.owned);

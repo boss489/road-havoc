@@ -161,9 +161,9 @@ export class RoadScene {
     for(const r of race.racers)this.drawCar(r,dt,t);this.drawTrackObjects();this.drawGhost();
     const impact=race.events.some(e=>e.type==='rock'||(race.traffic&&e.type==='collision'&&e.racer===race.localId));
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
-    const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.tone(count>0?520:1040,count>0?.15:.45,'sine',.16);}sound.update(race.player.body,false,race.track.material(race.player.s));
+    const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.countdown(count);}if(!race.player.finished&&!race.result){const player=race.player;const road=race.track.material(player.s);const offroad=player.nearestDistance>race.track.at(player.s).width*.5;sound.drive(player.body,offroad&&road==='asphalt'?'gravel':road,player.input.throttle);}
     this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0||!!impact);
-    if(race.result&&(!race.networked||race.matchOver)&&!this.finished){this.resultDelay+=dt;if(this.resultDelay>1.7){this.finished=true;race.paused=true;this.onFinish(race);}}
+    if(race.result&&(!race.networked||race.matchOver)&&!this.finished){this.resultDelay+=dt;if(this.resultDelay>1.7){this.finished=true;race.paused=true;sound.result();this.onFinish(race);}}
   }
   updateCamera(dt:number,t:number,immediate=false){
     const r=this.race!,b=r.player.body,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t,rotation=this.profile.settings.rotation,landscape=innerWidth>innerHeight&&innerHeight<550;
@@ -358,7 +358,7 @@ export class RoadScene {
     for(let i=0;i<count&&this.particles.length<max;i++){const life=smoke?.7+Math.random()*.5:.3+Math.random()*.45;this.particles.push({x,y,z,vx:(Math.random()-.5)*(smoke?.8:4),vy:smoke?.7+Math.random():1+Math.random()*3,vz:(Math.random()-.5)*(smoke?.8:4),life,max:life,size,color:new THREE.Color(color),smoke});if(heading!==undefined){const p=this.particles[this.particles.length-1],speed=smoke?2:7;p.vx-=Math.cos(heading)*speed;p.vz-=Math.sin(heading)*speed;p.vy=smoke?.5:Math.random()*.8;}}
   }
   effect(e:RaceEvent){
-    const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000;if(near)sound.effect(e.type);
+    const b=this.race!.player.body,near=Math.hypot(e.x-b.x,e.y-b.y)<1000;sound.event(e,b,this.race!.localId);
     if(near&&e.type==='rock'){
       const y=.25+this.race!.track.heightAt(e.x,e.y)*UNIT;
       this.shake=Math.max(this.shake,.45*(1-Math.hypot(e.x-b.x,e.y-b.y)/1000));
@@ -379,7 +379,7 @@ export class RoadScene {
       if(e.racer===this.race!.localId||e.other===this.race!.localId)this.shake=Math.max(this.shake,strength);
     }
     if(near&&(e.item&&['item','pickup'].includes(e.type)||e.type==='explosion')){
-      const item=e.item??'shock';if(e.type==='item')sound.item(item);
+      const item=e.item??'shock';
       const {object,animate}=createItemEffect(item,e.type,this.race!.racers[e.racer]?.body.heading??0,this.iconTextures.get(item)!);object.position.set(e.x*UNIT,.12+this.race!.track.heightAt(e.x,e.y)*UNIT,e.y*UNIT);animate(0);this.world.add(object);
       const limit=this.profile.settings.quality==='low'?20:48;if(this.itemEffects.length>=limit)release(this.itemEffects.shift()!.object);this.itemEffects.push({event:e,started:this.race!.time,object,duration:1.1,animate});if(e.type==='pickup')this.emitParticles(e.x*UNIT,.4+this.race!.track.heightAt(e.x,e.y)*UNIT,e.y*UNIT,ITEM_ART[item].color,6,false,.08);
     }
