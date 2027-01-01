@@ -21,10 +21,6 @@ function stylePreview(pack:StylePack){
     ${pack.parts.some(p=>p==='wheels')?'<g fill="#e4c47e"><path d="M47 39h6v11h-6zM127 39h6v11h-6zM47 88h6v11h-6zM127 88h6v11h-6z"/></g>':''}
   </svg>`;
 }
-export function clubTeaser(profile:Profile){
-  const claimable=availableContracts(profile).length;
-  return `<button class="club-teaser" data-action="club"><span><small>ROAD HAVOC / DRIVER CLUB</small><strong>도전 과제 & 스타일 상점</strong><span>완주와 기술로 스타일 토큰을 모으세요. ${claimable?claimable+'개 보상 수령 가능':'과제는 언제든 도전할 수 있어요.'}</span></span><span class="club-teaser-balance">${chips(tokens(profile.club))}<b aria-hidden="true">→</b></span></button>`;
-}
 export function renderClubContent(profile:Profile,tab:ClubTab){
   const count=profile.club.claimed.length,ready=availableContracts(profile).length,car=CARS.find(c=>c.id===profile.selected)!;
   const equipped=appearance(profile,car.id).pack;

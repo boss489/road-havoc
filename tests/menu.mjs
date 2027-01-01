@@ -83,7 +83,23 @@ try{
   for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
     const p=await open(width,height),cdp=await p.context().newCDPSession(p);
     const tap=a=>action(p,a).tap();
+    assert.deepEqual(await p.locator('nav button').evaluateAll(buttons=>buttons.map(b=>b.dataset.action)),['home','garage','championship','club']);
+    for(const a of ['continue','race-menu','online-menu','club','achievements','help','settings']){
+      const button=p.locator('[data-action='+a+']');
+      assert.equal(await button.count(),1,a);
+      assert(await button.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        return b.height>=44&&b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&
+          el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      }),width+' home '+a);
+    }
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&document.documentElement.scrollHeight===innerHeight));
     await shot(p,width+'-home');
+    for(const [a,content] of [['achievements','.achievement-list'],['help','.handbook'],['online-menu','#online-code']]){
+      await tap(a);
+      await p.locator(content).waitFor();
+      await tap('close-modal');
+    }
     await tap('race-menu');
     await shot(p,width+'-quick');
     await tap('close-modal');
@@ -98,6 +114,17 @@ try{
     await shot(p,width+'-tuning');
     await tap('club');
     await p.waitForSelector('.club-main');
+    if(width===320){
+      // A short viewport leaves real scroll room on Home. Avoid Playwright auto-scrolling the nav into view.
+      await p.setViewportSize({width,height:480});
+      await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+      assert(await p.evaluate(()=>scrollY>0));
+      await p.locator('nav [data-action=home]').dispatchEvent('click');
+      await p.waitForSelector('.hero-cta');
+      assert(await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight&&scrollY===0));
+      await p.setViewportSize({width,height});
+      await tap('club');
+    }
     await tap('championship');
     const before=await snapshot(p);
     await settled(p,0);

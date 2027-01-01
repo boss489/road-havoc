@@ -174,10 +174,10 @@
 }
 
 /* Home */
-.grid-hero,.pit-board>* {
+.grid-hero {
   position:relative;overflow:hidden;border:1px solid var(--rim);border-radius:12px;background:var(--panel);
+  isolation:isolate;display:grid;align-items:center;min-height:clamp(375px,100dvh - 190px,min(54vw,700px));
 }
-.grid-hero {isolation:isolate;display:grid;min-height:clamp(375px,51vh,575px);align-items:center}
 .grid-machine {
   position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081320 2%,#0b1422cd 26%,transparent 63%),
     linear-gradient(0deg,#09111fcc,transparent 28%),url('/assets/garage.webp') center 58%/cover;
@@ -199,55 +199,60 @@
 .grid-options button {padding:8px;gap:5px;flex:1 0 auto;min-height:44px;font-size:14px;background:#182838f2;border-radius:4px}
 .grid-options button[data-action=classic] {width:100%}
 .grid-options .icon {width:16px;color:var(--orange)}
-.pit-board {margin-top:14px;display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:14px}
-.pit-board>* {padding:16px 20px}
-.grid-course {
-  display:flex;flex-direction:column;text-align:left;justify-content:end;align-items:start;
-  min-height:155px;background:linear-gradient(40deg,#040d1af5,transparent 90%),var(--poster) center/cover;
+.grid-machine button:hover {border-color:var(--orange)}
+.home-footer {display:flex;align-items:center;gap:12px;margin-top:12px}
+.home-footer span {margin-right:auto;padding-left:6px;color:#a0b6c7;font-size:12px;letter-spacing:1px}
+.home-footer button {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:0 12px;color:#cfdae7;font-size:14px;font-weight:700;border-radius:6px;
 }
-.grid-course .grid-kicker {color:white;font-size:13px;margin-bottom:auto;text-shadow:0 1px 5px black}
-.grid-course strong {font-size:32px;font-style:italic;line-height:1}
-.grid-course span:last-child {font-size:12px;margin-top:6px}
-.grid-course:hover,.grid-machine button:hover {border-color:var(--orange)}
-.pit-board .card-heading {margin:0 0 9px}
-.pit-board .card-heading>span {font-size:16px;color:white}
-.pit-board .text-button {font-size:14px;color:var(--orange);min-height:44px}
-.pit-board .record-card>div {margin-top:4px;padding-top:4px}
-.pit-board .eyebrow,.pit-board .stat>span {font-size:10px;color:#aec2d4;letter-spacing:.4px}
-.pit-board .stat strong {font-size:24px}
-.pit-board .quick-stats {gap:8px}
-.menu .club-teaser {border-radius:10px}
-@media(max-width:1030px){
-  .pit-board {grid-template-columns:1fr 1fr}
-  .pit-board .machine-card {grid-column:span 2;order:3}
-}
-@media(max-width:680px) and (orientation:portrait){
+.home-footer button:hover {background:var(--panel);color:white}
+.home-footer .icon {width:18px;color:var(--orange)}
+@media(max-width:900px) and (orientation:portrait){
   .grid-hero {display:block;min-height:0;background:#111d29}
-  .grid-machine {position:relative;z-index:0;height:clamp(164px,29dvh,320px)}
-  .grid-machine:not(.custom-machine) {background:linear-gradient(transparent 65%,#111d29),url('/assets/garage.webp') 74% 60%/cover}
+  .grid-machine {position:relative;z-index:0;height:clamp(164px,100dvh - 464px,min(76vw,48dvh))}
+  .grid-machine:not(.custom-machine) {background:linear-gradient(transparent 65%,#111d29),url('/assets/garage.webp') 85% 60%/cover}
   .custom-machine img {width:100%;transform:rotate(60deg)}
   .grid-machine button {bottom:5px;right:10px;font-size:14px;padding:4px 8px}
-  .grid-plan {width:100%;padding:8px 14px 14px}
-  .grid-plan h1 {font-size:clamp(35px,11vw,62px);margin:7px 0}
+  .grid-plan {width:100%;padding:clamp(8px,3dvh - 10px,22px) clamp(14px,5vw,36px) clamp(14px,3dvh,28px)}
+  .grid-plan h1 {font-size:clamp(35px,12vw,68px);margin:clamp(7px,2dvh - 4px,16px) 0}
   .grid-kicker {font-size:12px}
-  .grid-plan .hero-description {font-size:13px}
+  .grid-plan .hero-description {font-size:clamp(13px,3.7vw,16px)}
   .grid-plan .hero-cta {margin-top:15px;max-width:none;min-height:48px}
   .grid-options {max-width:none}
-  .grid-options button {font-size:12px}
-  .pit-board {display:flex;flex-direction:column;gap:10px;margin-top:10px}
-  .pit-board>* {padding:12px 14px}
-  .grid-course {min-height:130px}
-  .pit-board .machine-card {order:0}
-  .pit-board .stat>span {font-size:9px;letter-spacing:0}
+  .grid-options button {font-size:clamp(12px,3.5vw,15px)}
+  .home-footer {margin-top:6px}
+}
+@media(max-width:480px){
+  .home-footer {gap:4px}
+  .home-footer span {font-size:11px;letter-spacing:.6px}
+  .home-footer button {font-size:13px;padding:0 8px;gap:5px}
 }
 @media(orientation:landscape) and (max-height:550px){
-  .grid-hero {min-height:calc(100dvh - 66px)}
+  .menu .home-main {padding-block:7px}
+  .home-footer {margin-top:4px}
+  .grid-hero {min-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
   .grid-plan {padding:12px 16px;width:54%}
   .grid-plan h1 {font-size:clamp(31px,6vw,55px);margin:10px 0}
   .grid-plan .hero-description {font-size:12px}
   .grid-plan .hero-cta {margin-top:12px;font-size:14px;min-height:44px}
   .grid-options button {font-size:12px}
   .grid-machine button {right:10px;bottom:10px;font-size:14px}
+}
+
+@media(max-height:360px) and (orientation:landscape){
+  .grid-plan {padding-block:6px}
+  .grid-plan h1 {margin:5px 0}
+  .grid-plan .hero-cta,.grid-options {margin-top:6px}
+}
+@media(max-height:740px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
+  .grid-options button[data-action=classic] {width:auto}
+  .grid-options:has([data-action=classic]) {gap:4px}
+  .grid-options:has([data-action=classic]) button {font-size:clamp(11px,3vw,12px);padding:5px}
+  .grid-options:has([data-action=classic]) .icon {display:none}
+}
+@media(max-height:740px) and (orientation:portrait){
+  .grid-hero:has([data-action=classic]) h1 {font-size:min(10vw,52px)}
 }
 
 /* Vehicle selection */
@@ -357,10 +362,6 @@
 @media(max-height:360px) and (orientation:landscape){
   .race-dialog .mode-options {gap:4px}
   .race-dialog .mode-card {min-height:44px;padding:4px}
-  .grid-options button[data-action=classic] {width:auto}
-  .grid-options:has([data-action=classic]) {gap:4px}
-  .grid-options:has([data-action=classic]) button {font-size:11px;padding:5px}
-  .grid-options:has([data-action=classic]) .icon {display:none}
 }
 @media(max-height:620px) and (orientation:portrait){
   .championship-main .page-heading p {font-size:12px}

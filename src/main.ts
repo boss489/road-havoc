@@ -18,7 +18,7 @@ import { goals, harborEntry, harborExit } from './sunset.ts';
 import { sound } from './audio.ts';
 import { itemColor, itemIcon } from './item-art.ts';
 import { availableContracts, appearance, claimContract, CONTRACTS, contractById, equipStyle, grantMockPurchase, MockStyleBilling, regionContracts, redeemStyle, styleById, progress as clubProgress } from './club.ts';
-import { clubTeaser, renderClubContent, type ClubTab } from './club-view.ts';
+import { renderClubContent, type ClubTab } from './club-view.ts';
 import {exportBackup,parseBackup,BACKUP_LIMIT,type SaveBackup} from './save-backup.ts';
 
 const ui=document.querySelector<HTMLDivElement>('#ui')!;
@@ -53,7 +53,7 @@ function tourPlan(){
   return {...plan,title,hint};
 }
 function renderHome(){
-  const plan=tourPlan(),region=profile.selectedRegion,circuit=CIRCUITS[region],best=profile.tour[region].best;
+  const plan=tourPlan();
   const c=CARS.find(c=>c.id===profile.selected)!;
   page='home';
   controls.enabled=false;
@@ -79,26 +79,13 @@ function renderHome(){
           </div>
         </div>
       </section>
-      <section class="pit-board">
-        <button class="grid-course" data-action="race-menu" aria-label="코스와 경기 선택" style="--poster:url('${courseArt(region)}')">
-          <span class="grid-kicker">QUICK RACE ${icon('arrow')}</span>
-          <strong>${circuit.name}</strong>
-          <span>${circuit.character} · 3 LAPS</span>
-        </button>
-        <article class="machine-card">
-          <div class="card-heading"><span>${icon('tune')} ${c.name}</span><button class="text-button" data-action="tuning">튜닝 ${icon('arrow')}</button></div>
-          <div class="quick-stats">${stats(c.id)}</div>
-        </article>
-        <article class="record-card">
-          <p class="eyebrow">BEST LAP · ${circuit.name}</p>
-          <strong>${best?time(best):'--:--.--'}</strong>
-          <div><span>${number(profile.races)}<small>RACES</small></span><span>${number(profile.wins)}<small>WINS</small></span>
-          <button class="square" data-action="achievements" aria-label="업적">${icon('cup')}</button></div>
-        </article>
-      </section>
-      ${clubTeaser(profile)}
-      <footer class="home-footer"><span><i class="live-dot"></i> LOCAL SAVE</span><span>A/D 조향 · SPACE 드리프트 · SHIFT 니트로</span><button class="text-button" data-action="help">DRIVER HANDBOOK ${icon('arrow')}</button></footer>
+      <footer class="home-footer">
+        <span>${storageBackend==='unavailable'?'저장 불가':'<i class="live-dot"></i>LOCAL SAVE'}</span>
+        <button data-action="achievements">${icon('cup')}업적</button>
+        <button data-action="help">${icon('map')}운전 가이드</button>
+      </footer>
     </main>`;
+  window.scrollTo(0,0);
 }
 function renderGarage(id=profile.selected,tuning=false){sound.garage();page=tuning?'tuning':'garage';garageSelection=id;const c=CARS.find(c=>c.id===id)!,owned=profile.owned.includes(id),u=profile.upgrades[id]??emptyUpgrades(),cosmetics=profile.cosmetics[id]??[],style=appearance(profile,id).pack;ui.className='menu';ui.innerHTML=`${header('garage')}<main class="garage-main"><div class="page-heading"><div><p class="eyebrow">${profile.owned.length} / ${CARS.length} CARS</p><h1>${tuning?'PERFORMANCE LAB':'YOUR GARAGE'}<span>${tuning?'부품 · 도색 · 외형':'차량 선택 · 구매'}</span></h1></div><button class="secondary" data-action="${tuning?'garage':'home'}">${icon('back')} 돌아가기</button></div><div class="garage-layout"><div class="collection"><section class="car-stage" style="--car-color:${c.color}"><div class="stage-ring"></div><div class="stage-lines"></div><p class="eyebrow">${c.tag}</p><h2>${c.name}</h2><img class="showcase-car" src="${carImage(id)}" alt="${c.name}"/><span class="car-number">${String(CARS.indexOf(c)+1).padStart(2,'0')}</span><div class="stage-bottom"><span>${profile.selected===id?'현재 선택한 차량':owned?'보유 차량':'COLLECTION VEHICLE'}</span><span>${c.tag}</span></div></section><div class="car-roster">${CARS.map((item,i)=>`<button class="car-tile ${item.id===id?'selected':''}" aria-pressed="${item.id===id}" data-action="view-car" data-car="${item.id}"><span class="tile-number">0${i+1}</span><img src="${carImage(item.id)}" alt=""><span><strong>${item.name}</strong><small>${profile.owned.includes(item.id)?'OWNED':number(item.price)+' CR'}</small></span>${profile.owned.includes(item.id)?'':icon('lock')}</button>`).join('')}</div></div><section class="car-details"><p class="eyebrow">${tuning?'UPGRADE YOUR EDGE':'VEHICLE INTELLIGENCE'}</p><h2>${tuning?'부품 업그레이드':c.name}</h2><p class="muted">${c.description}</p>${id===CIRCUITS[0].boss.car&&!tuning?`<p class="tour-hint">${number(c.price)} CR · ${CIRCUITS[0].boss.name} 첫 우승 ${profile.tour[0].boss?'보상 획득 완료':owned?'시 전용 도색 · 장갑 · 범퍼':'시 차량 획득'}</p>`:''}${tuning&&owned?`<div class="upgrade-list">${PARTS.map(p=>`<div class="upgrade-row"><span>${PART_LABELS[p]}<small>LEVEL ${u[p]} / 10</small></span><div class="level-ticks">${Array.from({length:10},(_,i)=>`<i class="${i<u[p]?'filled':''}"></i>`).join('')}</div><button data-action="upgrade" data-part="${p}" ${u[p]===10||profile.credits<upgradeCost(u[p])?'disabled':''}>${u[p]===10?'MAX':number(upgradeCost(u[p]))+' CR'}</button></div>`).join('')}</div><div class="appearance">${style?`<div class="style-equipped-banner"><span>테마 장착 · ${style.label}<small>테마 해제 시 기존 도색과 부품을 복원합니다.</small></span><button class="secondary" data-action="style-clear" data-car="${id}">해제</button></div>`:''}<button class="secondary garage-club-link" data-action="club-styles">스타일 테마 상점 →</button><span class="eyebrow">PAINT / 300 CR · 보스 보상 무료</span><div class="swatches">${['original','#ffffff','#ffc994','#8ffff2','#b8b1ff',...CIRCUITS.filter((c,i)=>profile.tour[i].boss&&c.boss.car===id).map(c=>c.boss.color)].map(color=>`<button class="swatch" style="--swatch:${color==='original'?c.color:color}" data-action="paint" data-color="${color}" aria-label="${color==='original'?'기본':color} 도색" title="${color==='original'?'기본 도색':CIRCUITS.some(circuit=>circuit.boss.car===id&&circuit.boss.color===color)?'보스 전용 도색 · 무료':'도색 구매 300 CR'}"></button>`).join('')}</div><div class="cosmetic-list">${[['glow','언더글로우'],['stripe','스트라이프'],['wing','윙'],['decal','데칼'],['armor','측면 장갑'],['wheels','휠'],['exhaust','배기구'],['bumper','범퍼']].map(([key,label])=>`<button class="chip-button ${cosmetics.includes(key)?'selected':''}" data-action="cosmetic" data-cosmetic="${key}" ${style?.parts.some(part=>part===key)&&!cosmetics.includes(key)?'disabled':''}>${cosmetics.includes(key)?icon('check'):''}${label} <small>${cosmetics.includes(key)?'장착됨':style?.parts.some(part=>part===key)?'테마 포함':'500'}</small></button>`).join('')}</div></div>`:`<div class="detailed-stats">${stats(id)}</div><div class="purchase-panel">${owned&&style?`<span class="owned-label">테마 · ${style.label}</span>`:''}${owned?`<span class="owned-label">${icon('check')} OWNED</span><button class="primary" data-action="select-car" data-car="${id}">${profile.selected===id?'선택한 차량':'차량 선택'} ${icon('arrow')}</button><button class="secondary" data-action="tuning" data-car="${id}">${icon('tune')} 성능 · 외형 튜닝</button>`:`<div class="price">${number(c.price)} <small>CR</small></div><button class="primary" data-action="buy-car" data-car="${id}" ${profile.credits<c.price?'disabled':''}>차량 구매 ${icon('arrow')}</button><p class="muted">레이스에서 크레딧을 획득하세요.</p>`}</div>`}</section></div></main>`;
   const roster=ui.querySelector<HTMLElement>('.car-roster')!;
@@ -182,7 +169,7 @@ async function restoreBackup(){
   const saved=await commit(next=>Object.assign(next,structuredClone(incoming)));
   if(!saved)return;pendingBackup=undefined;sound.settings(profile.settings);if(scene){scene.profile=profile;scene.resize();}renderHome();toast('백업 진행 데이터를 복원했습니다.');
 }
-function achievements(){const a=[['FIRST FINISH','첫 레이스 완주',profile.races,1],['PODIUM HUNTER','우승 10회',profile.wins,10],['SIDEWAYS','누적 드리프트 1 km',profile.drift/10,1000],['DEMOLITION','상대 차량 25대 파괴',profile.kills,25],['COLLECTOR','차량 8종 수집',profile.owned.length,8],['IRON WILL','JACK IRON에게 승리',Number(profile.bossWon),1]];modal(`<p class="eyebrow">DRIVER LEGACY</p><h2>ACHIEVEMENTS</h2><div class="achievement-list">${a.map(([name,desc,value,max])=>`<article>${icon(Number(value)>=Number(max)?'cup':'lock')}<span><strong>${name}</strong><small>${desc}</small><i><b style="width:${Math.min(100,Number(value)/Number(max)*100)}%"></b></i></span><em>${Math.min(Number(max),Math.floor(Number(value)))} / ${max}</em></article>`).join('')}</div>`);}
+function achievements(){const a=[['FIRST FINISH','첫 레이스 완주',profile.races,1],['PODIUM HUNTER','우승 10회',profile.wins,10],['SIDEWAYS','누적 드리프트 1 km',profile.drift/10,1000],['DEMOLITION','상대 차량 25대 파괴',profile.kills,25],['COLLECTOR','차량 8종 수집',profile.owned.length,8],['IRON WILL','JACK IRON에게 승리',Number(profile.bossWon),1]];modal(`<p class="eyebrow">DRIVER LEGACY</p><h2>ACHIEVEMENTS</h2><p class="muted">완주 ${number(profile.races)}회 · 우승 ${number(profile.wins)}회</p><div class="achievement-list">${a.map(([name,desc,value,max])=>`<article>${icon(Number(value)>=Number(max)?'cup':'lock')}<span><strong>${name}</strong><small>${desc}</small><i><b style="width:${Math.min(100,Number(value)/Number(max)*100)}%"></b></i></span><em>${Math.min(Number(max),Math.floor(Number(value)))} / ${max}</em></article>`).join('')}</div>`);}
 let tourKey:ReturnType<typeof mountTour>|undefined;
 function championship(){
   sound.garage();
