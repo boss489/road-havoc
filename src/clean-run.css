@@ -12,7 +12,7 @@
 .sector-dialog .modal-close {right:10px;top:10px;background:#0c1b29db}
 .sector-banner {
   padding:20px;background:linear-gradient(95deg,#0d202f 5%,#112536b5 48%,#1329390a),
-    url('/assets/tour/rain-city.webp') center 60% / cover;
+    var(--poster) center 60% / cover;
   border-bottom:1px solid #58e7d9aa;
 }
 .sector-banner p,.sector-result>.eyebrow {margin:0;color:#8affe2;font-size:13px;letter-spacing:2px;font-weight:bold}
@@ -51,16 +51,25 @@
   .sector-dialog .modal {width:min(810px,100%);max-height:calc(100dvh - 12px);display:grid;grid-template-columns:27% 1fr}
   .sector-banner {padding:12px;background-position:center}
   .sector-banner p {font-size:11px}
+  .sector-banner span {display:block;font-size:12px;word-break:keep-all}
   .sector-banner h2 {font-size:32px}
   .sector-body {padding:8px}
-  .sector-list {margin-right:52px}
-  .sector-list button {padding:5px 0;gap:2px;font-size:13px}
-  .sector-route {margin:5px 0}
+  .sector-list {margin-right:48px;gap:4px}
+  .sector-list button {padding:3px 0;gap:1px;font-size:13px}
+  .sector-route {margin:3px 0}
   .sector-route svg {width:60px}
   .sector-route p,.sector-rules {font-size:12px}
   .sector-targets {padding:5px 0}
-  .sector-rules {margin:5px 0}
+  .sector-rules {margin:3px 0}
   .sector-result {padding:12px}
+}
+@media(max-height:620px) and (orientation:portrait){
+  .sector-dialog {padding:6px}
+  .sector-dialog .modal {max-height:calc(100dvh - 12px)}
+  .sector-body,.sector-banner {padding:10px}
+  .sector-list button {padding:6px 1px;gap:3px}
+  .sector-route,.sector-rules {margin:8px 0}
+  .sector-targets {padding:6px 0}
 }
 .sector-ui :is(#section-name,.race-footer,.health-meter,#drift-meter) {display:none}
 .sector-ui .position strong {font-size:clamp(22px,5vw,38px)}

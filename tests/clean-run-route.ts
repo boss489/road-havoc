@@ -2,5 +2,8 @@
 export const routes={
   market:{30:'brake',65:'boost'},
   rail:{21:'right',25:'release',30:'right',35:'release',39:'right',43:'release'},
-  canal:{8:'right',11:'release',17:'brake',49:'boost',53:'right',56:'release'}
+  canal:{8:'right',11:'release',17:'brake',49:'boost',53:'right',56:'release'},
+  ice:{22:'brake',44:'boost'},
+  shuttle:{15:'left',19:'release',25:'left',29:'release',34:'left',37:'release',42:'left',47:'release'},
+  gravel:{19:'right',33:'boost'}
 } as const;

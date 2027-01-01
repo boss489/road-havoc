@@ -1,20 +1,30 @@
+import { STEP } from './data.ts';
 import { crossingClearance } from './traffic.ts';
 import type { Race } from './race.ts';
 import type { Profile } from './storage.ts';
 
 export const RAIN_CITY=6;
-// Distances along the v4 centreline. The clock offsets replay the existing
-// Rain City timetable from different starting positions.
+const FROSTLINE=5,DUST_RUN=2;
+// Distances along the v4 centrelines. Offsets use each city's live timetable.
 export const sectors=[
-  {id:'market',name:'MARKET STREET',title:'시장 사거리',start:0,split:1780,end:2220,
+  {id:'market',region:RAIN_CITY,name:'MARKET STREET',title:'시장 사거리',start:0,split:1780,end:2220,
     offset:0,gold:8.8,silver:10,limit:12,reward:300,
     hint:'왼쪽에서 오는 버스를 먼저 보내세요. 물웅덩이를 지날 때부터 감속하면 여유가 있어요.'},
-  {id:'rail',name:'RAIL YARD',title:'차고지 추월',start:5200,split:5590,end:7060,
+  {id:'rail',region:RAIN_CITY,name:'RAIL YARD',title:'차고지 추월',start:5200,split:5590,end:7060,
     offset:11.7,gold:5.3,silver:6.5,limit:10,reward:450,
     hint:'직진해서 버스 왼쪽의 파란 선을 지나세요. 오른쪽을 짧게 여러 번 눌러 커브를 도세요.'},
-  {id:'canal',name:'CANAL WAREHOUSES',title:'운하 횡단보도',start:8180,split:9020,end:9610,
+  {id:'canal',region:RAIN_CITY,name:'CANAL WAREHOUSES',title:'운하 횡단보도',start:8180,split:9020,end:9610,
     offset:6.6,gold:7.2,silver:8.5,limit:11,reward:600,
-    hint:'오른쪽으로 살짝 돌고 노란 선 앞에서 멈추세요. 보행자가 다 건너고 초록불이 켜지면 출발하세요.'}
+    hint:'오른쪽으로 살짝 돌고 노란 선 앞에서 멈추세요. 보행자가 다 건너고 초록불이 켜지면 출발하세요.'},
+  {id:'ice',region:FROSTLINE,name:'ICE LAKE ROAD',title:'빙판 정차',start:9610,split:10100,zoneEnd:10460,halfWidth:.46,hold:.7,end:11170,
+    offset:0,gold:6.6,silver:8,limit:12,reward:450,
+    hint:'노란 칸 안에 차를 세우고 0.7초 동안 BRAKE를 누르세요. 초록색으로 바뀌면 다시 출발하세요.'},
+  {id:'shuttle',region:FROSTLINE,name:'PINE SWITCHBACK',title:'눈길 셔틀',start:1450,split:2640,end:3390,
+    offset:.6,gold:5.5,silver:6.6,limit:10,reward:650,
+    hint:'파란 선까지 셔틀을 완전히 앞질러야 해요. 왼쪽을 짧게 여러 번 눌러 커브 안쪽으로 파고드세요.'},
+  {id:'gravel',region:DUST_RUN,name:'QUARRY DESCENT',title:'자갈길 가속',start:5000,split:6400,minSpeed:280,end:7270,
+    offset:3.3,gold:5.3,silver:5.9,limit:8,reward:500,
+    hint:'오른쪽 커브를 빠져나오며 NITRO를 켜세요. 파란 선부터 결승선까지 시속 280km 이상을 유지하세요.'}
 ] as const;
 export type Sector=typeof sectors[number];
 export type SectorRecords=Partial<Record<Sector['id'],{time:number;split:number}>>;
@@ -32,10 +42,16 @@ export const medal=(s:Sector,t:number)=>t<=s.gold?'GOLD':t<=s.silver?'SILVER':'B
 export const faults={
   yield:'버스가 지나가기 전에 정지선을 넘었어요.',lane:'왼쪽의 파란 선을 놓쳤어요.',
   bus:'버스와 접촉했어요.',wall:'가드레일에 닿았어요.',signal:'보행 신호가 끝나기 전에 정지선을 넘었어요.',
+  overshoot:'노란 칸을 지나쳤어요. 빙판에서는 조금 일찍 제동하세요.',
+  outside:'차의 중심이 노란 칸 밖에 있어요.',
+  behind:'셔틀을 앞지를 시간이 지났어요.',
+  speed:'목표 속도 미달',
   timeout:'제한 시간이 지났어요.',reset:'트랙에 복귀하면 기록이 남지 않아요.',route:'주행 구간을 벗어났어요.'
 };
 export class CleanRun {
   sector:Sector;
+  stopped=0;
+  slowest=Infinity;
   split=0;
   time=0;
   fault?:keyof typeof faults;
@@ -54,21 +70,41 @@ export class CleanRun {
     const bus=r.traffic!.cars[0];
     return bus.pass>0?0:Math.max(0,bus.seconds+crossingClearance(bus)/Math.abs(bus.speed));
   }
-  update(r:Race){
+  // Seconds until the shuttle's nose and the player's tail would overlap
+  // at the gate. Both the coach and the result use the live lane schedule.
+  passWindow(r:Race){
+    const bus=r.traffic!.lanes.find(c=>c.route.kind==='shuttle')!;
+    if(!bus.active||bus.pass!==0)return -1;
+    return (this.sector.split-bus.s-(bus.length+r.player.body.spec.length)/2)/bus.speed;
+  }
+  update(r:Race,dt=STEP){
     if(this.done)return;
     const {player:p,time}=r,{start,split,end,limit}=this.sector;
     if(time>limit+1e-6)return this.fail('timeout');
     if(p.progress<start-90||Math.abs(p.progress-p.s)>80)return this.fail('route');
     const line=this.stopLine(r);
     if(line!==undefined&&p.s>=line&&this.wait(r)>0)return this.fail(r.patrol?'signal':'yield');
-    // Use validated forward progress and require the intermediate gate.
-    if(!this.split&&p.progress>=split&&p.progress<split+100){
-      if(this.sector.id==='rail'){
+    const s=this.sector;
+    if(s.id==='shuttle'&&!this.split&&this.passWindow(r)<0)return this.fail('behind');
+    if(s.id==='ice'&&!this.split){
+      if(p.progress>s.zoneEnd)return this.fail('overshoot');
+      // Count a continuous stationary hold. Sliding sideways or lifting the
+      // brake resets it, even if the car is still between the bars.
+      const stopped=p.progress>=split&&(p.input.brake||p.input.drift)&&Math.hypot(p.body.vx,p.body.vy)<1;
+      if(stopped&&p.nearestDistance>r.track.at(p.s).width*s.halfWidth)return this.fail('outside');
+      this.stopped=stopped?this.stopped+dt:0;
+      if(this.stopped+1e-6>=s.hold)this.split=Math.round(time*100)/100;
+    }else if(!this.split&&p.progress>=split&&p.progress<split+100){
+      if(s.id==='rail'){
         const point=r.track.at(split);
         const lateral=(p.body.y-point.y)*Math.cos(point.heading)-(p.body.x-point.x)*Math.sin(point.heading);
         if(lateral>0)return this.fail('lane');
       }
       this.split=Math.round(time*100)/100;
+    }
+    if(s.id==='gravel'&&this.split){
+      this.slowest=Math.min(this.slowest,speedKmh(r));
+      if(this.slowest<s.minSpeed)return this.fail('speed');
     }
     if(p.progress>=end){
       if(!this.split||p.progress>=end+100)return this.fail('route');
@@ -76,6 +112,7 @@ export class CleanRun {
     }
   }
 }
+export const speedKmh=(r:Race)=>Math.round(Math.hypot(r.player.body.vx,r.player.body.vy)*.48);
 // The first record is also the reward receipt. Save both in one transaction.
 export function recordSector(profile:Profile,run:CleanRun){
   const {sector,time,split}=run,previous=profile.sectors[sector.id];

@@ -1,7 +1,7 @@
 import './style.css';
 import './menu.css';
 import './clean-run.css';
-import { RAIN_CITY, sectors, recordSector } from './clean-run.ts';
+import { speedKmh, sectors, recordSector } from './clean-run.ts';
 import { sectorMenu, sectorHUD, sectorResult } from './clean-run-view.ts';
 import { mountCourses, raceCourses, tourView } from './tour.ts';
 import {surfaces,slopeAt,surfaceList,elevation} from './terrain.ts';
@@ -84,7 +84,7 @@ function renderHome(){
       </section>
       <footer class="home-footer">
         <span>${storageBackend==='unavailable'?'저장 불가':'<i class="live-dot"></i>LOCAL SAVE'}</span>
-        <button data-action="sectors">빗길 도전 <b>${Object.keys(profile.sectors).length}/${sectors.length}</b></button>
+        <button data-action="sectors">구간 도전 <b>${Object.keys(profile.sectors).length}/${sectors.length}</b></button>
         <button data-action="achievements">${icon('cup')}업적</button>
         <button data-action="help">${icon('map')}운전 가이드</button>
       </footer>
@@ -118,7 +118,7 @@ function stageProfile(region:number){
   return `<svg width="100%" height="25" viewBox="0 0 240 28" preserveAspectRatio="none" aria-label="출발선부터 한 바퀴의 고도와 노면">${bars.join('')}</svg>`;
 }
 function showSectors(selected=sectors.find(s=>!profile.sectors[s.id])??sectors[0]){
-  const dialog=modal(sectorMenu(previews[RAIN_CITY],profile.sectors,selected),'sector-dialog');
+  const dialog=modal(sectorMenu(previews[selected.region],profile.sectors,selected),'sector-dialog');
   dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 function raceMenu(){
@@ -336,8 +336,11 @@ function frame(r:Race,fps:number,full=true){
     }else if(patrol?.message)el.style.setProperty('--until',String(patrol.heat));
   }
   sound.danger(dangerKey,dangerPan);
-  // A sector split and its clock must be painted from the same simulation step.
-  if(full||r.cleanRun)document.querySelector('#timer')!.textContent=time(r.time);
+  // Timed gates, split deltas and the speedometer must agree on the same step.
+  if(full||r.cleanRun){
+    document.querySelector('#timer')!.textContent=time(r.time);
+    document.querySelector('#speed')!.textContent=String(speedKmh(r)).padStart(3,'0');
+  }
   if(r.cleanRun)sectorHUD(r,profile.sectors);
   if(!full)return;
   const guide=document.querySelector<HTMLElement>('#guide')!;
@@ -346,13 +349,12 @@ function frame(r:Race,fps:number,full=true){
   guide.classList.toggle('ready',!!message&&(r.practice&&r.player.body.driftCharge>.4||!!r.sunset?.achieved));
   guide.classList.toggle('danger',!!r.sunset?.charge&&r.sunset.charge.phase!=='recovery');
   if(r.practice&&(r.player.s>=harborExit||r.time>5)){void endLesson();return;}
-  const speed=Math.round(Math.hypot(b.vx,b.vy)*.48),rank=r.standings.indexOf(r.player)+1;
   if(!r.cleanRun){
+    const rank=r.standings.indexOf(r.player)+1;
     document.querySelector('#position')!.innerHTML=`${String(rank).padStart(2,'0')}<em>/ ${r.racers.length}</em>`;document.querySelector('#lap')!.textContent=String(r.player.lap);
     const reversing=b.reverseTime>=.4||b.forwardSpeed< -5;document.querySelector('#drive-direction')!.textContent=reversing?'R · KM/H':'KM/H';document.querySelector('.drift-button')!.classList.toggle('reversing',reversing);document.querySelector('#drift-action')!.textContent=reversing?'REVERSE':r.player.input.brake?'BRAKE':'DRIFT';
     document.querySelector('#best-lap')!.textContent='BEST '+(r.player.laps.length?time(Math.min(...r.player.laps)):'--:--.--');
   }
-  document.querySelector('#speed')!.textContent=String(speed).padStart(3,'0');
   (document.querySelector('#health-fill') as HTMLElement).style.width=`${b.hp/b.maxHp*100}%`;document.querySelector('#health-fill')!.classList.toggle('critical',b.hp/b.maxHp<.25);const grade=slopeAt(r.track.region,b.x,b.y,b.heading);document.querySelector('#section-name')!.textContent=r.countdown>0?CIRCUITS[r.track.region].name+' / START GRID':r.track.section(r.player.s)+(r.track.region?' · '+surfaces[r.track.material(r.player.s)].label+(Math.abs(grade)>.045?(grade>0?' ▲':' ▼')+Math.round(Math.abs(grade)*100)+'%':''):'');const itemStatus=document.querySelector<HTMLElement>('.item-status')!,item=r.player.item;
   if(itemStatus.dataset.item!==(item??'')){itemStatus.dataset.item=item??'';itemStatus.innerHTML=`${item?itemIcon(item):icon('target')}<span id="item-name">${item?ITEM_LABELS[item]:'EMPTY'}</span><small>ITEM · E</small>`;itemStatus.style.setProperty('--item-color',item?itemColor(item):'#8caa9a');itemStatus.setAttribute('aria-label',item?'보유 아이템: '+ITEM_LABELS[item]+' · ITEM 버튼 또는 E로 사용':'보유 아이템 없음');}
   document.querySelector('.item-button')?.classList.toggle('loaded',!!item&&r.player.itemCooldown<=0);

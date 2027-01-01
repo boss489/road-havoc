@@ -1,4 +1,4 @@
-import { CleanRun, RAIN_CITY, type Sector } from './clean-run.ts';
+import { CleanRun, type Sector } from './clean-run.ts';
 import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
@@ -53,7 +53,7 @@ export class Race {
   }
   get player(){return this.racers[this.localId];}
   static sector(sector:Sector){
-    const race=new Race('viper',emptyUpgrades(),'classic',1,1,RAIN_CITY);
+    const race=new Race('viper',emptyUpgrades(),'classic',1,1,sector.region);
     race.cleanRun=new CleanRun(sector);
     race.countdown=2;race.pickups=[];race.hazards=[];
     race.traffic!.sync(sector.offset);
@@ -245,7 +245,7 @@ export class Race {
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     this.traffic?.update(this,dt);
     this.patrol?.update(this,dt);
-    if(this.cleanRun){this.cleanRun.update(this);return;}
+    if(this.cleanRun){this.cleanRun.update(this,dt);return;}
     this.rockfall?.update(this);
     // Measure actual post-contact motion, not the pre-wall throttle target.
     // AI can back away when a solid bus/rail blocks it; human steering is unchanged.

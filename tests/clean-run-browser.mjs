@@ -78,14 +78,15 @@ try{
     for(const t of [...new Set([...Object.keys(actions).map(Number),...frames])].sort((a,b)=>a-b)){
       await step(t-prev);prev=t;
       if(frames.includes(t)){
-        row.frames.push(await p.evaluate(()=>['#timer','#position','#guide','#best-lap','.nitro-state'].map(id=>document.querySelector(id)?.textContent)));
-        const [timer,,,best]=row.frames.at(-1);
+        row.frames.push(await p.evaluate(()=>['#timer','#position','#guide','#best-lap','.nitro-state','#speed'].map(id=>document.querySelector(id)?.textContent)));
+        const [timer,,guide,best,,speed]=row.frames.at(-1);
+        if(guide?.startsWith('속도 유지'))assert(guide.includes(speed+' / '));
         if(best?.startsWith('SPLIT'))assert(Number(timer.split(':')[1])>=Number(best.split(' ')[1]));
         await shot(name+'-'+t);
       }
       if(actions[t])await input(actions[t]);
     }
-    await step(115-prev);
+    await step(121-prev);
     await p.waitForSelector('.sector-result');
     row.result=await p.locator('.sector-result').innerText();
     await shot(name+'-result');console.log(name,row.result);
@@ -139,22 +140,51 @@ try{
   await p.evaluate(()=>window.restoreStores());await action('retry-sector-save');
   await p.locator('[data-action=retry-sector-save]').waitFor({state:'detached'});
   await shot('canal-recovered');
+  const rain=await profile();
+  assert.deepEqual(rain,{...before,credits:3850,sectors:rain.sectors});
+  await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
+  assert.deepEqual(await profile(),rain);
+  await p.setViewportSize({width:390,height:844});
+  await enter('ice');
+  assert.match(await drive('overshoot',{},[21]),/노란 칸을 지나쳤어요/);
+  assert.deepEqual(await profile(),rain);
+  await action('restart');
+  assert.match(await drive('ice',routes.ice,[21,31,39,44,56]),/GOLD/);
+  const frozen=await profile();assert.equal(frozen.credits,4300);
+  await action('restart');
+  assert.match(await drive('ice-retry',{22:'brake',53:'release'},[61]),/BRONZE/);
+  assert.deepEqual(await profile(),frozen);
+  await tap('[data-action=sectors][data-sector=shuttle]');
+  await p.waitForSelector('[data-action=sector-start][data-sector=shuttle]');
+  await p.setViewportSize({width:844,height:390});await shot('shuttle-menu');await action('sector-start');
+  assert.match(await drive('late-shuttle',{0:'brake',63:'release'},[49]),/앞지를 시간이/);
+  assert.deepEqual(await profile(),frozen);
+  await action('restart');
+  assert.match(await drive('shuttle',routes.shuttle,[18,28,39,47]),/GOLD/);
+  assert.equal((await profile()).credits,4950);
+  await tap('[data-action=sectors][data-sector=gravel]');
+  await p.waitForSelector('[data-action=sector-start][data-sector=gravel]');
+  await p.setViewportSize({width:320,height:568});await shot('gravel-menu');await action('sector-start');
+  assert.match(await drive('slow-gate',{19:'right',33:'release'},[39]),/목표 속도 미달 · 최저 247 km/);
+  assert.equal((await profile()).credits,4950);
+  await action('restart');
+  assert.match(await drive('gravel',routes.gravel,[16,24,35,44,49]),/GOLD[^]*최저 379 km/);
   const after=await profile();
-  assert.deepEqual(after,{...before,credits:3850,sectors:after.sectors});
+  assert.deepEqual(after,{...before,credits:5450,sectors:after.sectors});
   for(const s of sectors){
     const record=after.sectors[s.id];assert(record.split>0&&record.split<record.time&&record.time<=s.gold);
   }
   report.records=after.sectors;
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),after);await action('sectors');
-  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),3);
+  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),6);
   await shot('all-clear');await action('close-modal');await action('continue');
   await p.waitForSelector('.race-ui.lesson');await action('skip');await p.waitForSelector('.race-ui:not(.lesson)');
   await step(46);assert.equal(await p.locator('[data-control=drift]').count(),1);
   assert.equal(await p.locator('[data-control=item]').count(),1);
   assert.equal((await profile()).harbor.intro,true);
   await shot('campaign');await checkTouches();
-  for(const name of ['market','rail','canal']){
+  for(const {id:name} of sectors){
     const row=report.runs.find(run=>run.name===name);
     assert(row.frames.some(frame=>frame[3].includes('SPLIT '+report.records[name].split.toFixed(2))));
   }
