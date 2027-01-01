@@ -344,7 +344,7 @@
 .race-dialog .mode-card small,.race-dialog .tour-hint {font-size:12px;color:#c7d8e6;line-height:1.45;word-break:keep-all}
 .race-dialog .tour-hint {margin:8px 0}
 .race-dialog .race-ready {flex:none;padding:10px 16px;background:#1c3040;gap:12px;border-top:1px solid var(--rim)}
-.race-ready img {height:48px;transform:rotate(32deg)}
+.race-ready img {height:48px;transform:rotate(32deg);margin-right:12px}
 .race-ready .primary {margin-left:auto}
 @media(orientation:portrait),(max-width:560px){
   .race-dialog .modal {min-height:min(100dvh - 20px,480px + 25dvh)}
