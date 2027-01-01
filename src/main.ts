@@ -24,7 +24,7 @@ import { defaults, loadProfile, saveProfile, loadGhost, saveGhost, storageWarnin
 import { Track } from './track.ts';
 import { hasCrosswalk } from './patrol.ts';
 import { crossingNow,hasRoadJunctions,hasTraffic,junctions,vehicleName } from './traffic.ts';
-import { ROCK_WARNING } from './rockfall.ts';
+import { ROCK_WARNING, rockAdvice } from './rockfall.ts';
 import { CIRCUITS, DIFFICULTY_LABELS, MAGMA_RIFT, TOUR_COUNT } from './circuits.ts';
 import { goals, harborEntry, harborExit } from './sunset.ts';
 import { sound } from './audio.ts';
@@ -376,9 +376,12 @@ function frame(r:Race,fps:number,full=true){
   if(r.rockfall){
     const active=!finished&&destroyed<=0&&!r.matchOver?r.rockfall.alert(r.player.s,b.forwardSpeed):undefined;
     const el=document.querySelector<HTMLElement>('#guide')!;
-    const text=active?`⚠ ${active.lane>0?'오른쪽':'왼쪽'} 낙석  ${(Math.ceil(active.remaining/12)/10).toFixed(1)}초`:'';
+    const advice=active?rockAdvice(r.track,active,b,r.player.s):undefined;
+    const text=advice?.text??'';
     if(el.textContent!==text)el.textContent=text;
     el.classList.toggle('rock-alert',!!active);
+    el.classList.toggle('rock-safe',!!advice?.clear);
+    el.classList.toggle('rock-urgent',!!advice?.urgent);
     if(active){el.style.setProperty('--until',String(active.remaining/ROCK_WARNING));dangerKey='rock-'+active.s;dangerPan=active.lane>0?.68:-.68;}
   }
   if(r.traffic){
@@ -518,7 +521,7 @@ async function startRace(prepared?:Race,practice=false,car=profile.selected){
   result=undefined;resultSaved=false;page='loading';
   sound.pauseRace();sound.settings(profile.settings);sound.unlock();ui.className='loading-ui';ui.innerHTML=`<div class="loading-screen"><span class="brand-stripes">///</span><h1>ROAD HAVOC</h1><p>PREPARING ${CIRCUITS[prepared?.track.region??profile.selectedRegion].name}</p><div class="load-bar"><b></b></div><small>노면을 읽고, 코너를 지배하세요.</small></div>`;
   document.body.classList.add('racing');
-  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&(race.cleanRun?.sector.id==='jump'||race.traffic?.ahead(race.player.s)))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
+  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&(race.cleanRun?.sector.id==='jump'||race.traffic?.ahead(race.player.s)))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.toggle('rock-safe-notice',e.text==='화산암 회피 성공'||e.text==='보호막으로 낙석 방어');el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
   scene!.ghost=!prepared&&mode==='time'?await loadGhost(profile.selectedRegion):undefined;
   const next=prepared??(practice?Race.lesson():new Race(car,profile.upgrades[car]??emptyUpgrades(),mode,Date.now(),profile.settings.racers,profile.selectedRegion));
   await prepareCars(next.racers.map(driver=>driver.body.spec));

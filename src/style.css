@@ -271,3 +271,9 @@
 #section-name[data-tone=air] .road-surface{color:#d7ceff}
 @media(max-width:720px) and (orientation:portrait){#section-name{max-width:min(104px,27vw)}#section-name .road-surface{font-size:10px}#section-name .road-detail{font-size:8px}}
 @media(max-height:420px){#section-name .road-title{font-size:8px}#section-name .road-surface{font-size:10px}#section-name .road-detail{font-size:8px}}
+
+/* Road-relative escape cue; the amber countdown still means a strike is due,
+   even when the other lane is currently clear. No flashing animation. */
+#guide.rock-alert.rock-safe:not(:empty){border-color:#8bf0dc;background:#10292bf5;color:#d6fff2}
+#guide.rock-alert.rock-urgent:not(.rock-safe){border-color:#ff8a72;color:#ffe9d6}
+#race-notice.rock-safe-notice{color:#b0ffe9;text-shadow:0 3px 12px #0a2930,0 0 20px #257b6a}
