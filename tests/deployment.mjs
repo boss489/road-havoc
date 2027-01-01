@@ -1,3 +1,4 @@
+import {prepareOffline} from './prepare-offline.mjs';
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -20,6 +21,7 @@ try {
   await page.screenshot({ path: 'artifacts/screenshots/19-live-mobile-home.png' });
   report.checks.push('Public HTTPS home, mobile layout and production build');
 
+  await prepareOffline(page);
   await page.getByRole('button', { name: 'GARAGE', exact: true }).tap();
   assert.equal(await page.locator('.car-tile').count(), 8);
   await page.waitForFunction(() => { const image = document.querySelector('.showcase-car'); return image?.complete && image.naturalWidth === 256 && image.naturalHeight === 512; });

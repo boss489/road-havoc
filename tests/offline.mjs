@@ -1,3 +1,4 @@
+import {prepareOffline} from './prepare-offline.mjs';
 import {selectCourse} from './race-course.mjs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -10,7 +11,7 @@ const server=createServer(async(req,res)=>{try{const url=new URL(req.url,'http:/
 await new Promise(resolve=>server.listen(4179,'127.0.0.1',resolve));const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
   await page.goto('http://127.0.0.1:4179/road-havoc/');await page.getByRole('button',{name:'빠른 경기'}).waitFor();
-  await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await prepareOffline(page);
   const cachesBefore=await page.evaluate(async()=>{const keys=await caches.keys();return Promise.all(keys.map(async key=>({key,files:(await (await caches.open(key)).keys()).length})));});
   const cachedArt=await page.evaluate(async()=>{const cache=await caches.open((await caches.keys())[0]);return Promise.all(['environment.png','environment-details.webp',...['viper','bulldog','phantom','drift','rhino','volt','raptor','nightfall'].map(id=>`cars/${id}.png`)].map(file=>cache.match(`./assets/${file}`).then(Boolean)));});assert(cachedArt.every(Boolean),'All painted art is available offline');
   // Read the installed cache before visiting Tour, so on-demand loads cannot hide a missing poster.

@@ -402,3 +402,27 @@
   .course-poster:after {background:linear-gradient(transparent 25%,#061321ed)}
   .grid-hero:has([data-action=classic]) .grid-machine {height:140px}
 }
+
+/* Offline play stays in the home footer, away from race and settings controls. */
+.home-footer [data-action=offline] {padding-inline:6px;color:#b8d3e9}
+.home-footer [data-action=offline][data-state=update] {color:#ffb279}
+.home-footer [data-action=offline][data-state=ready] .icon {color:#8affe2}
+.offline-dialog .modal {width:min(460px,100%);background:#102030;border-radius:12px;border-top:3px solid #8affe2;padding:22px}
+.offline-dialog .modal h2 {font-size:24px;margin:10px 0 16px}
+.offline-dialog p {font-size:14px;line-height:1.5;margin:10px 0;color:#c6d5e4;word-break:keep-all}
+.offline-dialog #network {color:#8affe2;font-size:13px;letter-spacing:2px;margin:0}
+.offline-dialog #download-status {color:#fff;font-weight:700}
+.offline-dialog #download-notice {color:#ffcb91}
+.offline-dialog #themes {border-block:1px solid #385367;padding:16px 0;margin:14px 0}
+.offline-dialog [data-offline] {width:100%;justify-content:center;min-height:44px;font-size:14px}
+.offline-dialog [hidden] {display:none}
+@media(max-width:560px){
+  .menu .home-footer>span:has(.live-dot) {display:none}
+  .home-footer [data-action=offline] {margin-right:auto}
+  .offline-dialog {padding:10px}
+  .offline-dialog .modal {padding:16px;max-height:calc(100dvh - 20px)}
+}
+@media(max-width:365px){
+  .menu .home-footer button {min-width:44px;font-size:12px;padding-inline:4px}
+  .home-footer button .icon {display:none}
+}

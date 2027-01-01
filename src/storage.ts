@@ -66,7 +66,7 @@ function readLocal(key=BACKUP_KEY):LocalSave|undefined{
   }catch{}
 }
 function writeLocal(profile:Profile,pending:boolean,revision:number,baseRevision:number|null,key=BACKUP_KEY){localStorage.setItem(key,JSON.stringify({format:'road-havoc-local',pending,revision,baseRevision,profile} satisfies LocalSave));}
-function mirror(profile:Profile,revision:number){if(preservePendingLocal)return;try{writeLocal(profile,false,revision,revision);}catch{/* Primary IDB transaction already committed. */}}
+function mirror(profile:Profile,revision:number){if(preservePendingLocal||(readLocal()?.revision??0)>lastRevision)return;try{writeLocal(profile,false,revision,revision);}catch{/* Primary IDB transaction already committed. */}}
 function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{
   let settled=false;const req=indexedDB.open('road-havoc',1),timer=setTimeout(()=>fail(Error('storage timeout')),3000);
   function fail(e:unknown){if(settled)return;settled=true;clearTimeout(timer);reject(e);}
@@ -78,8 +78,22 @@ function readPrimary():Promise<{raw:unknown;revision:number}>{return new Promise
   const tx=db!.transaction('save'),store=tx.objectStore('save'),p=store.get('profile'),r=store.get('profile-revision');
   tx.oncomplete=()=>resolve({raw:p.result,revision:Number.isSafeInteger(r.result)&&r.result>=0?r.result:0});tx.onabort=()=>reject(tx.error??Error('read aborted'));tx.onerror=()=>reject(tx.error??Error('read failed'));
 });}
+// Another tab can finish a race while this one still shows the old garage.
+// Compare inside the same write transaction so stale snapshots never win.
+class SaveConflict extends Error {}
 function writePrimary(profile:Profile,revision:number):Promise<void>{return new Promise((resolve,reject)=>{
-  if(!db){reject(Error('storage closed'));return;}const tx=db.transaction('save','readwrite'),store=tx.objectStore('save');store.put(profile,'profile');store.put(revision,'profile-revision');tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??Error('save aborted'));tx.onerror=()=>reject(tx.error??Error('save failed'));
+  if(!db){reject(Error('storage closed'));return;}
+  const tx=db.transaction('save','readwrite'),store=tx.objectStore('save'),current=store.get('profile-revision');
+  let conflict=false;
+  current.onsuccess=()=>{
+    const actual=Number.isSafeInteger(current.result)&&current.result>=0?current.result:0;
+    if(actual!==primaryRevision){conflict=true;tx.abort();return;}
+    try{store.put(profile,'profile');store.put(revision,'profile-revision');}
+    catch{try{tx.abort();}catch{/* already aborted */}}
+  };
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(conflict?new SaveConflict():tx.error??Error('save aborted'));
+  tx.onerror=()=>reject(tx.error??Error('save failed'));
 });}
 export async function loadProfile():Promise<Profile>{
   const local=readLocal();preservePendingLocal=false;recoveryProfile=readLocal(RECOVERY_KEY)?.profile;lastRevision=local?.revision??0;primaryRevision=local?.baseRevision??null;
@@ -88,7 +102,18 @@ export async function loadProfile():Promise<Profile>{
     // A pending secondary save is only newer if it descends from the current primary revision.
     // An unknown/stale base (another tab or inaccessible old data) never silently overwrites it.
     const recover=!!local&&(raw==null||local.pending&&local.baseRevision!==null&&local.baseRevision>=revision&&local.revision>revision),profile=recover?local!.profile:validateProfile(raw);
-    if(recover){const next=Math.max(Date.now(),lastRevision+1);lastRevision=next;try{await writePrimary(profile,next);primaryRevision=next;}catch{storageBackend='local';storageWarning='보조 저장소에서 진행을 복구했습니다. 저장 데이터 백업을 권장합니다.';return profile;}}
+    if(recover){
+      // Opening a second tab with an untouched revision-zero mirror is not a save.
+      const next=local!.pending?Math.max(Date.now(),lastRevision+1):lastRevision;
+      try{await writePrimary(profile,next);lastRevision=primaryRevision=next;}
+      catch(error){
+        if(error instanceof SaveConflict){
+          const latest=await readPrimary();lastRevision=primaryRevision=latest.revision;
+          storageBackend='indexeddb';return validateProfile(latest.raw);
+        }
+        storageBackend='local';storageWarning='보조 저장소에서 진행을 복구했습니다. 저장 데이터 백업을 권장합니다.';return profile;
+      }
+    }
     else if(local?.pending&&local.revision!==revision){recoveryProfile=local.profile;try{writeLocal(local.profile,true,local.revision,local.baseRevision,RECOVERY_KEY);}catch{preservePendingLocal=true;}storageWarning='별도 복구 백업을 보관했습니다. 설정에서 내보낼 수 있습니다.';}
     else storageWarning='';
     storageBackend='indexeddb';mirror(profile,primaryRevision);return profile;
@@ -98,9 +123,20 @@ let queue=Promise.resolve();
 export function saveProfile(profile:Profile):Promise<void>{
   const copy=structuredClone(profile);
   queue=queue.catch(()=>{}).then(async()=>{
-    const revision=Math.max(Date.now(),lastRevision+1);lastRevision=revision;
-    if(db)try{await writePrimary(copy,revision);primaryRevision=revision;storageBackend='indexeddb';storageWarning='';mirror(copy,revision);return;}catch{/* Primary transaction aborted; use durable secondary store. */}
-    try{if(preservePendingLocal&&recoveryProfile){writeLocal(recoveryProfile,true,0,null,RECOVERY_KEY);preservePendingLocal=false;}writeLocal(copy,true,revision,primaryRevision);storageBackend='local';storageWarning='보조 저장소에 진행을 저장했습니다. 설정에서 백업할 수 있습니다.';}
+    const conflict=()=>{
+      storageWarning='다른 탭에 더 최근 기록이 있습니다. 새로고침한 뒤 다시 시도하세요.';
+      throw new SaveConflict();
+    };
+    if((readLocal()?.revision??0)>lastRevision)conflict();
+    const revision=Math.max(Date.now(),lastRevision+1);
+    if(db)try{
+      await writePrimary(copy,revision);
+      lastRevision=primaryRevision=revision;storageBackend='indexeddb';storageWarning='';mirror(copy,revision);return;
+    }catch(error){
+      if(error instanceof SaveConflict||(readLocal()?.revision??0)>lastRevision)conflict();
+      // Only a storage failure should fall back to the secondary store.
+    }
+    try{if(preservePendingLocal&&recoveryProfile){writeLocal(recoveryProfile,true,0,null,RECOVERY_KEY);preservePendingLocal=false;}writeLocal(copy,true,revision,primaryRevision);lastRevision=revision;storageBackend='local';storageWarning='보조 저장소에 진행을 저장했습니다. 설정에서 백업할 수 있습니다.';}
     catch(e){storageBackend='unavailable';storageWarning='저장하지 못했습니다. 저장 공간을 확인하고 다시 저장하세요.';throw e;}
   });return queue;
 }
