@@ -1,0 +1,112 @@
+/* Open the same garage from the start line without losing the chosen event. */
+.setup-car {
+  display:flex;align-items:center;text-align:left;gap:8px;min-height:44px;
+  color:#ffceab;font-size:12px;font-weight:700;line-height:1.1;
+}
+.setup-car small {font-size:12px;color:#96ffe4;letter-spacing:0}
+.setup-car .icon {width:16px;color:#96ffe4}
+.setup-car:hover strong {color:#96ffe4}
+
+.menu .garage-main .page-heading .secondary {
+  font-size:14px;width:auto;min-height:44px;gap:6px;padding:5px 12px;
+}
+.menu .compare .car-details {padding:0;overflow:hidden;align-self:start}
+.car-pick {
+  background:#193542;display:flex;width:100%;text-align:left;align-items:center;
+  gap:12px;border-bottom:1px solid #6ae5d5a1;line-height:1.2;
+}
+.car-pick img {width:25%;object-fit:cover;height:80px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.car-pick small {color:#95ffe3;font-size:15px;font-weight:bold}
+.car-pick strong {display:block;font-size:18px;margin-top:3px}
+.car-pick .icon {margin-left:auto;margin-right:12px;color:#95ffe3}
+button.car-pick:hover {background:#235466}
+.readings caption {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.test-bench .primary:disabled {background:#38505e;color:#d8e6ee;opacity:1}
+.readings {border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.readings :is(th,td) {padding:7px 5px;font-size:19px;font-weight:bold}
+.readings thead th,.readings tbody th {color:#d1e2ec;font-size:15px}
+.readings thead {background:#0c1a27}
+.readings small {font-size:13px;color:#bed2de}
+.readings tr>:first-child {text-align:left;padding-left:16px}
+.readings tr>:last-child {padding-right:16px}
+.readings tbody tr {border-bottom:1px solid var(--rim)}
+.readings .reading {color:white}
+.readings .priority {background:#213642;box-shadow:inset 3px 0 #8affe2}
+.readings .gain {color:#8affe2}
+.readings .loss {color:#ffac83}
+.readings .same {color:#adbdcb}
+.test-bench :is(.conditions,.muted,.tour-hint) {
+  color:#c0d1de;font-size:14px;line-height:1.45;word-break:keep-all;
+  margin:10px 16px;
+}
+.test-bench .tour-hint {color:#ffce9b}
+.test-bench .purchase-panel {padding:0;margin:14px 16px;border:0;gap:8px}
+.test-bench .purchase-panel button {font-size:15px;min-height:46px;padding:8px;gap:8px}
+.test-bench .price {font-size:26px;margin-right:0}
+.menu .swatches {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.menu .swatch {width:44px;height:44px;transform:none;border-radius:50%;box-shadow:inset 0 0 0 5px var(--panel)}
+.menu .chip-button {min-height:44px;font-size:13px}
+.menu .chip-button small {font-size:12px}
+
+@media(max-width:1000px),(max-height:550px){
+  .menu .garage-layout {gap:8px;position:relative}
+  .menu .garage-main {position:relative;padding-block:8px}
+  .menu .compare .page-heading {position:absolute;right:calc(var(--gutter) + 6px);top:14px;z-index:1}
+  .compare .page-heading h1 {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .menu .compare .page-heading .secondary {background:#0d1928ed;font-size:13px;padding-inline:8px;border-radius:5px}
+  .menu .compare .car-number {display:none}
+  .menu .car-stage {min-height:clamp(122px,100dvh - 620px,260px);padding:9px}
+  .menu .car-stage h2 {font-size:21px}
+  .menu .car-stage .eyebrow {font-size:11px;letter-spacing:0}
+  .menu .stage-bottom {font-size:12px;padding:4px 0;left:9px;right:9px;letter-spacing:0}
+  .menu .car-roster {display:flex;overflow:auto;scroll-snap-type:x proximity;margin-top:6px}
+  .menu .car-tile {height:82px;flex:0 0 max(84px,26%);scroll-snap-align:center;grid-template-rows:41px auto}
+  .menu .car-tile img {height:45px}
+  .menu .car-tile small,.menu .car-tile>span:not(.tile-number) {font-size:12px;line-height:1.18}
+  .menu .car-tile>.icon {height:13px}
+  .car-pick {gap:6px}
+  .car-pick img {height:58px}
+  .car-pick .icon {width:17px;margin-right:6px}
+  .car-pick small {font-size:13px}
+  .car-pick strong {font-size:15px;margin-top:1px}
+  .readings :is(th,td) {padding:4px 2px;font-size:16px}
+  .readings thead th,.readings tbody th,.readings small {font-size:13px}
+  .readings tr>:first-child {padding-left:9px}
+  .readings tr>:last-child {padding-right:9px}
+  .test-bench :is(.conditions,.muted,.tour-hint) {font-size:13px;margin:7px 9px}
+  .test-bench .conditions {font-size:12px}
+  .test-bench .purchase-panel {margin:8px;gap:5px}
+  .test-bench .purchase-panel button {font-size:13px;min-height:44px;gap:5px;padding:6px}
+  .test-bench .purchase-panel .icon {width:17px}
+}
+@media(orientation:portrait) and (min-width:801px) and (max-width:1000px) {
+  .menu .garage-layout {grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-width:1000px),(orientation:landscape) and (max-height:550px) {
+  .menu .garage-layout {grid-template-columns:minmax(0,1fr) max(290px,51%)}
+  .menu .compare .page-heading {right:calc(max(290px, (100% - var(--gutter) * 2) * .51) + var(--gutter) + 14px)}
+  .menu .car-stage {min-height:clamp(150px,100dvh - 158px,320px)}
+  .menu .compare .showcase-car {height:80%;top:14%}
+}
+@media(max-width:365px),(orientation:landscape) and (max-width:720px),(max-height:355px) {
+  .menu .compare .car-stage .eyebrow {letter-spacing:-.1px;font-size:10px}
+  .menu .compare .page-heading .secondary {font-size:12px;gap:3px;padding-inline:6px}
+  .readings :is(th,td) {padding:1px 2px;font-size:15px}
+  .readings thead th,.readings tbody th,.readings small,.car-pick small {font-size:12px}
+  .readings tr>:first-child {padding-left:6px}
+  .readings tr>:last-child {padding-right:6px}
+  .car-pick img {height:46px;width:22%}
+  .car-pick strong {font-size:14px}
+  .menu .car-tile {height:72px;grid-template-rows:34px auto}
+  .menu .car-tile img {height:38px}
+  .test-bench :is(.conditions,.purchase-panel) {margin:5px}
+  .setup-car {gap:2px}
+  .race-dialog .setup-car strong {letter-spacing:0;font-size:14px}
+}
+@media(orientation:portrait) and (max-height:660px) {
+  .menu .compare .car-stage {min-height:109px}
+  .menu .compare .showcase-car {left:58%;top:13%;height:83%}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu .car-stage:hover .showcase-car {transform:translateX(-50%) rotate(60deg)}
+}

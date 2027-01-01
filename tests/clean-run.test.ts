@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gateCrossing, project, sectorPoint } from '../src/sector-geometry.ts';
 import { Race } from '../src/race.ts';
-import { sectors, medal, recordSector, sectorRecords, type Sector } from '../src/clean-run.ts';
+import { sectorResult } from '../src/clean-run-view.ts';
+import { sectors, medal, medalGoal, nextSector, recordSector, sectorRecords, type Sector } from '../src/clean-run.ts';
 import { defaults, validateProfile, nextTour } from '../src/storage.ts';
 import { exportBackup, parseBackup } from '../src/save-backup.ts';
 import { emptyUpgrades, STEP } from '../src/data.ts';
@@ -265,4 +266,37 @@ test('six-sector saves can replay, improve, restore and resettle without paying 
   assert.equal(again.sectors.jump!.time,gold.time);
   assert.deepEqual(parseBackup(JSON.stringify(old)).profile,p);
   assert.deepEqual(sectorRecords({...again.sectors,jump:{time:8,split:2},slalom:{time:6,split:0}}),p.sectors);
+});
+
+test('unfinished runs, first clears and attainable medals guide the next drive',()=>{
+  const records=defaults().sectors;
+  assert.equal(nextSector(records,'unknown').sector,market);
+  assert.equal(nextSector(records,'jump').sector,jump);
+  records.market={time:market.limit,split:4};
+  assert.equal(nextSector(records).sector,rail);
+  for(const s of sectors)records[s.id]={time:s.gold,split:1};
+  assert(!medalGoal(jump,jump.gold));
+  assert.deepEqual(medalGoal(jump,jump.silver),{name:'GOLD',gap:.5});
+  assert.deepEqual(medalGoal(market,10.02),{name:'SILVER',gap:.02});
+  assert.equal(nextSector(records).sector,market);
+  records.market!.time=10.02;
+  records.ice!.time=6.63;
+  assert.equal(nextSector(records).sector,market);
+  records.market!.time=9.99;
+  assert.equal(nextSector(records).sector,ice);
+  assert(nextSector(records,'slalom').retry);
+});
+
+test('miss feedback measures actual lateral error, first brake and landing distance',()=>{
+  const miss=drive(slalom,{}).cleanRun!;
+  assert(miss.gateCorrection!<0);
+  const again=drive(slalom,{15:'left',17:'release',22:'right',25:'release'}).cleanRun!;
+  assert(again.gateCorrection!>0);
+  assert.equal(drive(ice,{}).cleanRun!.brakeAt,undefined);
+  assert(drive(ice).cleanRun!.brakeAt!>0);
+  const text=(run:typeof miss)=>sectorResult(run,{},0,true);
+  assert.match(text(miss),/왼쪽으로 [\d.]+ m/);
+  assert.match(text(again),/오른쪽으로 [\d.]+ m/);
+  assert.match(text(drive(ice,{}).cleanRun!),/브레이크를 누르지/);
+  assert.match(text(drive(jump,{}).cleanRun!),/m 부족/);
 });

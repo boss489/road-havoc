@@ -203,7 +203,7 @@
 .home-footer {display:flex;align-items:center;gap:12px;margin-top:12px}
 .home-footer span {margin-right:auto;padding-left:6px;color:#a0b6c7;font-size:12px;letter-spacing:1px}
 .home-footer button {
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  min-width:44px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
   padding:0 12px;color:#cfdae7;font-size:14px;font-weight:700;border-radius:6px;
 }
 .home-footer button:hover {background:var(--panel);color:white}
@@ -245,14 +245,15 @@
   .grid-plan h1 {margin:5px 0}
   .grid-plan .hero-cta,.grid-options {margin-top:6px}
 }
-@media(max-height:740px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
+@media(max-width:900px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
   .grid-options button[data-action=classic] {width:auto}
-  .grid-options:has([data-action=classic]) {gap:4px}
-  .grid-options:has([data-action=classic]) button {font-size:clamp(11px,3vw,12px);padding:5px}
+  .grid-options:has([data-action=classic]) {gap:4px;flex-wrap:nowrap}
+  .grid-options:has([data-action=classic]) button {font-size:12px;padding:4px;flex-shrink:1;word-break:keep-all}
   .grid-options:has([data-action=classic]) .icon {display:none}
 }
-@media(max-height:740px) and (orientation:portrait){
-  .grid-hero:has([data-action=classic]) h1 {font-size:min(10vw,52px)}
+@media(max-width:900px) and (orientation:portrait){
+  .grid-hero:has([data-action=classic]) h1,.grid-plan h1.long-name {font-size:min(10vw,52px)}
+  .grid-hero:has([data-action=classic]) .grid-plan {padding-block:6px 10px}
 }
 
 /* Vehicle selection */
@@ -309,7 +310,7 @@
 .course-ticks i {flex:1;height:4px;background:#384b5d;transform:skewX(-25deg)}
 .course-ticks .active {background:var(--accent)}
 .course-number {font-size:18px;font-variant-numeric:tabular-nums}
-.race-scroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:4px 16px 14px;scrollbar-width:thin}
+.race-scroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:4px 16px 14px;scrollbar-width:thin}
 .race-dialog .track-preview {min-width:0;display:block;border:0;background:none;padding:0;margin:0}
 .race-course {
   position:relative;height:clamp(156px,31dvh,268px);border-radius:9px;overflow:clip;
@@ -333,6 +334,7 @@
 .race-dialog .chips {margin:4px 0}
 .race-dialog .chips span {font-size:11px;color:#d1dde5}
 .mode-card {border-radius:7px}
+.mode-card em {font-style:normal;font-size:12px;font-weight:500;color:#90ffe0}
 .race-dialog .mode-card {background:#192b3c;color:white;padding:12px;gap:10px}
 .race-dialog .mode-card.selected {background:#402b24;border-color:var(--orange)}
 .race-dialog .mode-card small,.race-dialog .tour-hint {font-size:12px;color:#c7d8e6;line-height:1.45;word-break:keep-all}
@@ -358,7 +360,7 @@
   .race-dialog .mode-options {grid-template-columns:1fr 1fr;gap:6px}
   .race-dialog .mode-card {display:block;position:relative;padding:8px}
   .race-dialog .mode-card strong {font-size:14px;letter-spacing:0}
-  .race-dialog .mode-card small {font-size:11px}
+  .race-dialog .mode-card small {font-size:12px}
   .race-dialog .mode-card>.icon {display:none}
   .race-dialog .mode-card.selected>.icon:last-child {display:block;position:absolute;top:5px;right:5px;width:14px}
 }
@@ -366,13 +368,13 @@
   .menu .race-dialog {padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .race-dialog .modal {min-height:100dvh;max-height:100dvh}
   .race-heading {min-height:54px;padding-left:10px}
-  .race-course {height:clamp(118px,36dvh,195px)}
+  .race-course {height:clamp(118px,34dvh,195px)}
   .race-dialog .modal-close {top:5px}
   .race-scroll {gap:10px;padding:0 10px 10px}
   .race-dialog .race-ready {padding:5px 10px}
   .race-dialog .mode-card {padding:7px;min-height:48px}
   .race-dialog .mode-card strong {font-size:14px}
-  .race-dialog .mode-card small {font-size:11px;margin:0}
+  .race-dialog .mode-card small {font-size:12px;margin:0}
   .race-dialog .race-details p {font-size:12px}
 }
 
@@ -384,7 +386,7 @@
   .race-dialog .mode-card {min-height:44px;padding:4px}
   .race-dialog .mode-card strong {font-size:13px}
 }
-@media(max-height:360px) and (orientation:landscape),(max-height:620px) and (orientation:portrait){
+@media(max-height:440px) and (orientation:landscape),(max-height:620px) and (orientation:portrait){
   .race-dialog .race-details p {line-height:1.3;margin:3px 0}
   .race-dialog .race-details>svg {display:block;height:18px}
   .race-dialog .tour-hint {margin:5px 0}
@@ -425,4 +427,14 @@
 @media(max-width:365px){
   .menu .home-footer button {min-width:44px;font-size:12px;padding-inline:4px}
   .home-footer button .icon {display:none}
+}
+
+/* Keep resume and the route back to the garage within thumb reach. */
+.pause-options button {min-height:44px}
+@media(max-height:500px) and (orientation:landscape){
+  .race-ui .pause-dialog .modal {width:min(490px,100%);padding:15px}
+  .race-ui .pause-dialog .modal>h2 {font-size:26px;margin-bottom:6px}
+  .race-ui .pause-dialog .modal-close {width:44px;height:44px;right:6px;top:6px}
+  .race-ui .pause-dialog .pause-options {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .race-ui .pause-dialog .pause-options button {padding:8px;gap:6px}
 }

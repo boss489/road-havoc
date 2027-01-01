@@ -1,34 +1,83 @@
-.home-footer [data-action=sectors] {
+/* Course art doubles as the route back to the last unfinished drive. */
+.sector-shortcut {display:flex;gap:4px}
+.home-footer .sector-shortcut button {
   color:#90ffe0;background:#102e34;border:1px solid #61ffdc52;
   border-radius:6px;font-weight:700;white-space:nowrap;
 }
-.home-footer [data-action=sectors] b {color:white}
-@media(max-width:430px){
-  .home-footer span {padding-left:0;letter-spacing:0;font-size:10px}
+.home-footer .sector-shortcut [data-action=sectors] {
+  text-align:left;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;
+  gap:0 9px;padding:0 12px 0 0;overflow:hidden;align-items:end;
+}
+.sector-shortcut img {width:76px;height:52px;object-fit:cover;grid-row:span 2}
+.sector-shortcut strong {grid-row:2;grid-column:2;color:white;align-self:start}
+.sector-shortcut small {display:none}
+.home-footer .sector-shortcut [data-action=retry-drive] {background:#8affe2;color:#0c202a}
+.home-footer .sector-shortcut button:hover {border-color:#8affe2}
+@media(max-width:900px){
+  .home-footer>span:has(.live-dot) {display:none}
+  .home-footer {justify-content:space-between;gap:4px}
   .home-footer button {gap:4px;padding-inline:5px;white-space:nowrap}
 }
-@media(max-width:365px){.home-footer span:has(.live-dot) {font-size:0}}
+@media(orientation:portrait) and (max-width:900px){
+  .home-footer {flex-wrap:wrap}
+  .menu .home-footer [data-action=offline] {margin-right:0}
+  .sector-shortcut {order:-1;width:100%}
+  .home-footer .sector-shortcut [data-action=sectors] {flex:1;font-size:14px;grid-template-columns:auto 1fr auto}
+  .sector-shortcut img {width:24vw;max-width:130px;height:58px}
+  .sector-shortcut small {display:block;grid-column:3;grid-row:1/3;align-self:center;font-size:13px;font-weight:500}
+  .sector-shortcut:has([data-action=retry-drive]) small {display:none}
+  .menu .sector-shortcut [data-action=retry-drive] {padding-inline:14px;font-size:14px}
+  .grid-machine {height:clamp(118px,100dvh - 493px,min(76vw,48dvh))}
+}
+@media(orientation:portrait) and (max-height:620px){
+  .menu .home-main {padding-block:5px}
+  .grid-machine {height:clamp(120px,100dvh - 438px,168px)}
+  .grid-machine button {bottom:2px;right:3px}
+  .grid-plan {padding-block:5px 8px}
+  .grid-plan h1 {font-size:32px;margin:4px 0}
+  .grid-plan .hero-cta,.grid-options,.home-footer {margin-top:5px}
+  .home-footer .sector-shortcut [data-action=sectors] {font-size:13px}
+  .sector-shortcut img {height:46px}
+  .sector-shortcut small {font-size:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .sector-shortcut img {height:44px}
+  .home-footer .sector-shortcut [data-action=sectors] {font-size:13px;line-height:1.3;min-height:44px}
+  .menu .home-footer [data-action=offline] {margin-right:0}
+  .home-footer>span:has(.live-dot) {display:none}
+  .home-footer {justify-content:space-between}
+  .menu .home-main {padding-bottom:4px}
+}
+@media(orientation:landscape) and (max-width:680px){
+  .home-footer button {font-size:12px;padding-inline:4px}
+  .home-footer button .icon {display:none}
+  .sector-shortcut img {width:45px}
+}
+.sector-content {display:contents}
 .sector-dialog .modal {width:min(540px,100%);padding:0;background:#102030;border-radius:12px}
 .sector-dialog .modal-close {right:10px;top:10px;background:#0c1b29db}
 .sector-banner {
-  padding:20px;background:linear-gradient(95deg,#0d202f 5%,#112536b5 48%,#1329390a),
+  padding:20px 55px 20px 20px;background:linear-gradient(95deg,#0d202f 5%,#112536b5 48%,#1329390a),
     var(--poster) center 60% / cover;
   border-bottom:1px solid #58e7d9aa;
 }
 .sector-banner p,.sector-result>.eyebrow {margin:0;color:#8affe2;font-size:13px;letter-spacing:2px;font-weight:bold}
-.sector-banner h2 {margin:2px 0;font-size:clamp(32px,8vw,46px);line-height:1;font-style:italic}
+.sector-banner h2 {margin:2px 0;font-size:clamp(25px,7vw,36px);line-height:1.25}
 .sector-banner span {font-size:13px}
 .sector-body {padding:16px}
 .sector-targets {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.sector-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.sector-list i {font-style:normal}
+.sector-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .sector-list button {
-  display:grid;gap:5px;min-height:44px;padding:10px 1px;background:#1b3144;border:1px solid #466079;
-  border-radius:5px;color:#dbe5f1;text-align:center;font-size:14px;
+  display:grid;grid-template-columns:30% 1fr;grid-template-rows:1fr 1fr;
+  column-gap:7px;min-height:44px;padding:0;background:#1b3144;border:1px solid #466079;
+  border-radius:6px;color:#f3f7ff;text-align:left;overflow:hidden;white-space:nowrap;
 }
-.sector-list button[aria-pressed=true] {color:#fff;background:#144149;border-color:#82fadd;box-shadow:inset 0 -3px #82fadd}
-.sector-list small {font-size:12px;font-weight:700;color:#8affe2;letter-spacing:.5px}
-.sector-list span {font-size:12px}
+.sector-list img {width:100%;height:54px;grid-row:span 2;object-fit:cover}
+.sector-list strong {align-self:end;font-size:14px}
+.sector-list i {color:#b8ccdc;font-style:normal;font-size:12px}
+.sector-list small {font-size:13px;color:#afe1ee}
+.sector-list button[aria-pressed=true] {background:#124747;border-color:#82fadd;box-shadow:inset 0 -3px #82fadd}
+.sector-list [aria-pressed=true] small,.sector-route b {color:#8affe2}
 .sector-route {display:flex;gap:12px;align-items:center;margin:12px 0}
 .sector-route svg {width:24%;max-width:100px;flex:none}
 .sector-route b {font-size:17px;letter-spacing:1px}
@@ -44,21 +93,27 @@
 .sector-result>.primary {margin-top:12px}
 @media(max-width:430px){
   .sector-body,.sector-banner,.sector-result {padding:12px}
-  .sector-list button,.sector-result button,.sector-targets {font-size:12px}
-  .sector-list span {font-size:11px}
+  .sector-result button,.sector-targets {font-size:12px}
+  .sector-banner p {font-size:12px;letter-spacing:1px}
+  .sector-list button {grid-template-columns:26% 1fr;column-gap:5px}
+  .sector-list strong {font-size:13px}
+  .sector-list small {font-size:12px}
+  .sector-list i {display:none}
   .sector-route p,.sector-rules {font-size:13px}
 }
 @media(max-height:500px) and (orientation:landscape){
   .sector-dialog {padding:6px}
   .sector-dialog .modal {width:min(810px,100%);max-height:calc(100dvh - 12px);display:grid;grid-template-columns:27% 1fr}
   .sector-banner {padding:12px;background-position:center}
-  .sector-banner p {font-size:11px}
+  .sector-banner p {font-size:12px;letter-spacing:0}
   .sector-banner span {display:block;font-size:12px;word-break:keep-all}
-  .sector-banner h2 {font-size:32px}
+  .sector-banner h2 {font-size:clamp(22px,3.9vw,30px);word-break:keep-all}
   .sector-body {padding:8px}
-  .sector-list {margin-right:48px;gap:4px}
-  .sector-list button {padding:3px 0;gap:1px;font-size:12px}
-  .sector-list i {display:none}
+  .sector-list {grid-template-columns:repeat(4,minmax(0,1fr));margin-right:48px;gap:4px}
+  .sector-list button {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;text-align:center}
+  .sector-list strong {font-size:13px;align-self:center}
+  .sector-list small {font-size:12px}
+  .sector-list i,.sector-list img {display:none}
   .sector-route b {font-size:15px}
   .sector-result .result-actions {margin-top:10px}
   .sector-route {margin:3px 0}
@@ -72,7 +127,7 @@
   .sector-dialog {padding:6px}
   .sector-dialog .modal {max-height:calc(100dvh - 12px)}
   .sector-body,.sector-banner {padding:10px}
-  .sector-list button {padding:4px 0;gap:2px}
+  .sector-list img {height:44px}
   .sector-route,.sector-rules {margin:6px 0}
   .sector-route b {font-size:15px}
   .sector-targets {padding:6px 0}
@@ -98,21 +153,7 @@
   .sector-ui #minimap {position:absolute;right:52px;top:0;width:64px;height:64px}
   .sector-ui #guide:not(:empty) {font-size:12px}
 }
-.sector-ui .pause-options button {min-height:44px}
-@media(max-height:500px) and (orientation:landscape){
-  .sector-ui .pause-dialog .modal {width:min(490px,100%);padding:15px}
-  .sector-ui .pause-dialog .modal>h2 {font-size:26px;margin-bottom:6px}
-  .sector-ui .pause-dialog .modal-close {width:44px;height:44px;right:6px;top:6px}
-  .sector-ui .pause-options {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-  .sector-ui .pause-options button {padding:8px;gap:6px}
-}
-
 .sector-stats {margin:8px 0;color:#8affe2;font-size:14px;font-weight:bold}
-@media(max-width:470px) {
-  .sector-list {grid-template-columns:repeat(6,minmax(0,1fr))}
-  .sector-list button {grid-column:span 2}
-  .sector-list button:nth-last-child(-n+2) {grid-column:span 3}
-}
 @media(max-width:385px) and (orientation:portrait) {
   .sector-ui .coach:has(.aim) {margin-top:38px}
 }

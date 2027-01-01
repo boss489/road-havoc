@@ -41,6 +41,27 @@ export function sectorRecords(value:unknown){
   return records;
 }
 export const medal=(s:Sector,t:number)=>t<=s.gold?'GOLD':t<=s.silver?'SILVER':'BRONZE';
+export function medalGoal(s:Sector,time:number){
+  if(time<=s.gold)return;
+  const silver=time>s.silver;
+  return {name:silver?'SILVER':'GOLD',gap:Math.ceil((time-(silver?s.silver:s.gold))*100-1e-8)/100};
+}
+
+// A failed or interrupted attempt can be retried without changing progression.
+// Otherwise prefer an unclaimed reward, then the smallest gap to a new medal.
+export function nextSector(records:SectorRecords,retry?:string){
+  const pending=sectors.find(s=>s.id===retry);
+  if(pending)return {sector:pending,retry:true};
+  const fresh=sectors.find(s=>!records[s.id]);
+  if(fresh)return {sector:fresh,retry:false};
+  let closest:Sector=sectors[0],gap=Infinity;
+  for(const s of sectors){
+    const goal=medalGoal(s,records[s.id]!.time);
+    if(goal&&goal.gap<gap){gap=goal.gap;closest=s;}
+  }
+  return {sector:closest,retry:false};
+}
+
 export const faults={
   yield:'버스가 지나가기 전에 정지선을 넘었어요.',lane:'왼쪽의 파란 선을 놓쳤어요.',
   bus:'버스와 접촉했어요.',wall:'가드레일에 닿았어요.',signal:'보행 신호가 끝나기 전에 정지선을 넘었어요.',
@@ -60,6 +81,8 @@ export class CleanRun {
   takeoff?:number;
   touchdown?:{distance:number;air:number};
   gatesPassed=0;
+  gateCorrection?:number;
+  brakeAt?:number;
   stopped=0;
   slowest=Infinity;
   split=0;
@@ -115,7 +138,10 @@ export class CleanRun {
         return;
       }
       const side=crossing*gate.side;
-      if(side<slalom.inner||side>slalom.outer)return this.fail('gate');
+      if(side<slalom.inner||side>slalom.outer){
+        this.gateCorrection=gate.side*(side<slalom.inner?slalom.inner:slalom.outer)-crossing;
+        return this.fail('gate');
+      }
       this.gatesPassed++;
       if(gate.s===slalom.split)this.split=Math.round(r.time*100)/100;
     }else{
@@ -134,6 +160,9 @@ export class CleanRun {
     if(p.progress<start-90||Math.abs(p.progress-p.s)>80)return this.fail('route');
     if(this.sector.id==='slalom')return this.updateSlalom(r);
     const line=this.stopLine(r);
+    const stop=line??(this.sector.id==='ice'?split:undefined);
+    if(stop!==undefined&&this.brakeAt===undefined&&(p.input.brake||p.input.drift))
+      this.brakeAt=stop-p.s;
     if(line!==undefined&&p.s>=line&&this.wait(r)>0)return this.fail(r.patrol?'signal':'yield');
     const s=this.sector;
     if(s.id==='shuttle'&&!this.split&&this.passWindow(r)<0)return this.fail('behind');

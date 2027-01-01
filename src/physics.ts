@@ -16,7 +16,7 @@ export function createBody(spec:CarSpec,upgrades:Upgrades,x:number,y:number,head
   return {x,y,px:x,py:y,vx:0,vy:0,heading,previousHeading:heading,angularVelocity:0,forwardSpeed:0,lateralSpeed:0,acceleration:0,steeringAngle:0,driftAngle:0,reverseTime:0,traction:1,nitro:spec.nitro*.65,hp:spec.hp,maxHp:spec.hp,spec,upgrades,drifting:false,driftCharge:0,driftDistance:0,driftDirection:0,driftTime:0,boostTime:0,boosting:false,nitroExhausted:false,miniBoost:0,gripRecovery:1,wallCooldown:0,groundHeight:0,suspension:0,suspensionVelocity:0,roadSlope:0,z:0,vz:0,jumpCooldown:0,oilTime:0,empTime:0,shieldTime:0,armorTime:0,ramTime:0,invincible:3,disrupted:0};
 }
 export function refillNitro(b:Body,amount:number){b.nitro=Math.min(b.spec.nitro,b.nitro+amount*(1+b.upgrades.nitro*.025));}
-export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:number,road?:Track,s?:number) {
+export function stepBody(b:Body,input:Input,dt:number,surface:number,curvature:number,road?:Pick<Track,'region'|'heightAt'|'surfaceAt'>,s?:number) {
   const terrain=road?.surfaceAt(b.x,b.y,s),tyre=terrain?.road??surfaces.asphalt;
   const offroad=surface<.8;
   surface*=terrain?.grip??1;

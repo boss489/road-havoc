@@ -1,7 +1,7 @@
 import { CIRCUITS } from './circuits.ts';
 import { project, sectorPoint } from './sector-geometry.ts';
 import { courseArt } from './tour.ts';
-import { faults, speedKmh, medal, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
+import { faults, speedKmh, medal, medalGoal, nextSector, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
 import type { Race } from './race.ts';
 import type { Track } from './track.ts';
 
@@ -16,21 +16,47 @@ function route(track:Track,s:Sector){
       return `<circle cx="${x}" cy="${y}" r="5" fill="${['#ff874b',s.id==='ice'||s.id==='jump'?'#ffce41':'#36cdff','#fff'][i]}" stroke="#0b1a22" stroke-width="2"/>`;}).join('')}
     </svg>`;
 }
+const skill:Record<Sector['id'],string>={
+  market:'버스에 양보하기',rail:'추월 후 우회전',canal:'신호에 맞춰 정차',ice:'노란 칸에 멈추기',
+  shuttle:'셔틀보다 먼저 통과',gravel:'시속 280km 유지',jump:'점프 후 정밀 착지',slalom:'파란 문 3개 통과'
+};
+function goalText(s:Sector,records:SectorRecords){
+  const best=records[s.id];
+  if(!best)return '첫 완주 +'+s.reward+' CR';
+  const target=medalGoal(s,best.time);
+  return target?target.name+'까지 '+seconds(target.gap):'최고 '+seconds(best.time);
+}
+
+export function sectorShortcut(records:SectorRecords,retry?:string){
+  const plan=nextSector(records,retry),s=plan.sector;
+  return `<div class="sector-shortcut">
+    <button data-action="sectors" aria-haspopup="dialog">
+      <img src="${courseArt(s.region)}" alt="">
+      <b>구간 도전 ${Object.keys(records).length}/${sectors.length}</b>
+      <strong>${s.title}</strong>
+      <small>${goalText(s,records)}</small>
+    </button>
+    ${plan.retry?`<button data-action="retry-drive" data-sector="${s.id}" aria-label="${s.title} 처음부터 재도전">재도전</button>`:''}
+  </div>`;
+}
+
 export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
   const s=selected,best=records[s.id];
   return `<div class="sector-banner" style="--poster:url('${new URL(courseArt(s.region),document.baseURI).href}')">
-      <p>${CIRCUITS[s.region].name} / ${Object.keys(records).length} OF ${sectors.length}</p><h2>CLEAN RUN</h2>
+      <p>${CIRCUITS[s.region].name} · ${Object.keys(records).length}/${sectors.length} 완주</p><h2>${s.title}</h2>
       <span>기본 VIPER GT · 무료 도전</span>
     </div>
     <div class="sector-body">
-      <div class="sector-list">${sectors.map((entry,i)=>{
+      <div class="sector-list" role="group" aria-label="구간 선택">${sectors.map((entry,i)=>{
         const record=records[entry.id];
         return `<button data-action="sector-select" data-sector="${entry.id}" aria-pressed="${entry===s}">
-          <small>0${i+1} / ${record?medal(entry,record.time):entry.limit+'초'}</small>
-          <strong>${entry.title}</strong><span>${record?seconds(record.time):'<i>첫 완주 </i>+'+entry.reward+' CR'}</span></button>`;
+          <img src="${courseArt(entry.region)}" alt="">
+          <strong><i>0${i+1}</i> ${entry.title}</strong>
+          <small>${record?medal(entry,record.time)+' · '+seconds(record.time):entry.limit+'초 · +'+entry.reward+' CR'}</small>
+        </button>`;
       }).join('')}</div>
-      <div class="sector-route">${route(track,s)}
-        <div><b>${s.name}</b><p>${s.hint}</p></div>
+      <div class="sector-route" aria-live="polite">${route(track,s)}
+        <div><b>${best?goalText(s,records):skill[s.id]}</b><p>${s.hint}</p></div>
       </div>
       <div class="sector-targets"><span>GOLD <b>${s.gold}초</b></span><span>SILVER <b>${s.silver}초</b></span><span>제한 <b>${s.limit}초</b></span></div>
       <p class="sector-rules">차량·가드레일 접촉 시 실패 · BRAKE 또는 S로 정지</p>
@@ -129,6 +155,11 @@ function retryAdvice(run:CleanRun){
   const {sector:s,fault,gatesPassed,boostAt}=run;
   if(s.id==='slalom'&&fault==='gate'){
     const side=s.gates[gatesPassed].side<0?'왼쪽':'오른쪽';
+    if(run.gateCorrection!==undefined){
+      const correction=run.gateCorrection;
+      const distance=Math.ceil(Math.abs(correction))/10;
+      return (gatesPassed+1)+'번 문은 '+side+'에 있어요. 통과 지점에서 '+(correction<0?'왼쪽':'오른쪽')+'으로 '+distance.toFixed(1)+' m 더 움직이세요.';
+    }
     return (gatesPassed+1)+'번 문은 '+side+'에 있어요. 차의 중심을 파란 선에 맞추세요.';
   }
   if(s.id==='jump'){
@@ -141,23 +172,29 @@ function retryAdvice(run:CleanRun){
 }
 export function sectorResult(run:CleanRun,records:SectorRecords,previous:number,saved:boolean){
   const {sector:s,fault,split,time}=run,best=records[s.id];
-  const next=sectors[sectors.indexOf(s)+1];
+  const next=nextSector(records).sector;
+  const offerNext=saved&&!fault&&next!==s&&(!records[next.id]||medalGoal(next,records[next.id]!.time));
+  const target=best?medalGoal(s,best.time):undefined;
   const speed=s.id==='gravel'&&Number.isFinite(run.slowest)?' · 최저 '+run.slowest+' km/h':'';
+  const braking=fault==='overshoot'||fault==='yield'||fault==='signal'
+    ?run.brakeAt===undefined?'브레이크를 누르지 않았어요.':run.brakeAt<=0?'정차 지점을 지나 제동했어요.':'첫 제동 · '+(run.brakeAt/10).toFixed(1)+' m 전':'';
   const stats=run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
-    s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':'';
+    s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':braking;
+  const landing=run.touchdown&&s.id==='jump'&&(fault==='short'||fault==='long')
+    ?' · '+(Math.ceil(Math.abs(run.touchdown.distance-(fault==='short'?s.split:s.zoneEnd)))/10).toFixed(1)+' m '+(fault==='short'?'부족':'초과'):'';
   const reward=!saved?'저장 실패 · 기록과 보상을 다시 저장하세요.':
     !previous?'첫 완주 +'+s.reward+' CR':time<previous?'최고 기록 경신 · '+seconds(previous-time)+' 단축':'최고 기록 '+seconds(previous);
   return `<main class="results-card sector-result">
     <p class="eyebrow">${CIRCUITS[s.region].name} / ${s.name}</p>
     <h1>${fault?'다시 도전해 보세요':medal(s,time)+' · '+seconds(time)}</h1>
     <p class="sector-verdict" role="status">${fault?faults[fault]+speed:reward}</p>
-    ${stats?`<p class="sector-stats">${stats}</p>`:''}
-    <p class="sector-advice">${fault?retryAdvice(run):'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--')+speed}</p>
+    ${stats?`<p class="sector-stats">${stats}${landing}</p>`:''}
+    <p class="sector-advice">${fault?retryAdvice(run):'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--')+speed+(target?' · '+target.name+'까지 '+seconds(target.gap):'')}</p>
     ${!saved?`<button class="primary" data-action="retry-sector-save">기록 다시 저장</button>`:''}
     <div class="result-actions">
       <button class="secondary" data-action="sectors">구간 선택</button>
-      <button class="${fault||!next?'primary':'secondary'}" data-action="restart">다시 도전</button>
-      ${!fault&&next?`<button class="primary" data-action="sectors" data-sector="${next.id}">다음 구간</button>`:''}
+      <button class="${offerNext?'secondary':'primary'}" data-action="restart">다시 도전</button>
+      ${offerNext?`<button class="primary" data-action="sectors" data-sector="${next.id}">${records[next.id]?'메달 도전':'다음 구간'}</button>`:''}
     </div>
     <button class="text-button" data-action="home">홈으로</button>
   </main>`;
