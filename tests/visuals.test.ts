@@ -7,6 +7,42 @@ import { track } from '../src/track.ts';
 import { CIRCUITS } from '../src/circuits.ts';
 import { ITEMS } from '../src/data.ts';
 import { createItemModel, createItemEffect } from '../src/item-visuals.ts';
+import { markInstanceUpdates } from '../src/instance-updates.ts';
+
+test('Inactive effects skip GPU updates and packed effects upload only visible slots',()=>{
+  const mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial(),400);
+  mesh.count=0;
+  markInstanceUpdates(mesh);
+  assert.equal(mesh.instanceMatrix.version,0);
+  mesh.setColorAt(0,new THREE.Color('white'));
+  mesh.count=7;
+  markInstanceUpdates(mesh);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:0,count:7*16}]);
+  assert.deepEqual(mesh.instanceColor!.updateRanges,[{start:0,count:7*3}]);
+  for(const attribute of [mesh.instanceMatrix,mesh.instanceColor!]){
+    assert.equal(attribute.version,1);
+    attribute.clearUpdateRanges();
+  }
+  mesh.count=0;
+  markInstanceUpdates(mesh);
+  assert.equal(mesh.instanceMatrix.version,1);
+  assert.equal(mesh.instanceColor!.version,1);
+});
+
+test('Skid updates preserve older marks and include both ends of the ring after wrap',()=>{
+  const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),1200);
+  mesh.setColorAt(0,new THREE.Color('white'));
+  markInstanceUpdates(mesh,2398,6);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:1198*16,count:2*16},{start:0,count:4*16}]);
+  assert.deepEqual(mesh.instanceColor!.updateRanges,[{start:1198*3,count:2*3},{start:0,count:4*3}]);
+  for(const attribute of [mesh.instanceMatrix,mesh.instanceColor!])attribute.clearUpdateRanges();
+  markInstanceUpdates(mesh,2404,0);
+  assert.equal(mesh.instanceMatrix.version,1);
+  assert.equal(mesh.instanceColor!.version,1);
+  markInstanceUpdates(mesh,2404,2);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:4*16,count:2*16}]);
+  assert.deepEqual(mesh.instanceColor!.updateRanges,[{start:4*3,count:2*3}]);
+});
 
 test('The eight coastal landmark frames retain detail and transparent padding',async()=>{
   const {data,info}=await sharp('public/assets/environment-details.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true});

@@ -1,5 +1,6 @@
 import {appearance} from './club.ts';
 import {AutoQuality,renderBudget,type QualityLevel} from './auto-quality.ts';
+import {markInstanceUpdates} from './instance-updates.ts';
 import { sectorMarkers } from './sector-markers.ts';
 import { patrolView } from './patrol-view.ts';
 import { hasDistrict } from './traffic.ts';
@@ -164,7 +165,10 @@ export class RoadScene {
     if(!race.playerAutopilot&&!race.player.finished&&this.accumulator+dt>=STEP)race.player.input=this.controls.read(this.profile.settings);
     this.accumulator+=dt*(race.practice&&race.countdown<=0?.48:race.result&&!race.networked?.3:1);let steps=0;while(this.accumulator>=STEP&&steps<12){race.advance?race.advance(STEP):race.update(STEP);this.accumulator-=STEP;steps++;}if(steps===12)this.accumulator=Math.min(this.accumulator,STEP);
     const t=race.remote?1:clamp(this.accumulator/STEP,0,1);this.updateCamera(dt,t);
-    for(const r of race.racers)this.drawCar(r,dt,t);this.drawTrackObjects();this.drawGhost();
+    const firstSkid=this.skidCount;
+    for(const r of race.racers)this.drawCar(r,dt,t);
+    markInstanceUpdates(this.skidMesh,firstSkid,this.skidCount-firstSkid);
+    this.drawTrackObjects();this.drawGhost();
     const impact=race.events.some(e=>e.type==='rock'||(race.traffic&&e.type==='collision'&&e.racer===race.localId));
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
     const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.countdown(count);}if(!race.player.finished&&!race.result){const player=race.player;const road=race.track.material(player.s);const offroad=player.nearestDistance>race.track.at(player.s).width*.5;sound.drive(player.body,offroad&&road==='asphalt'?'gravel':road,player.input.throttle);}
@@ -257,9 +261,11 @@ export class RoadScene {
             this.matrix.position.set((ax+px)/2,.055+(a+b)/2,(az+pz)/2);
             this.matrix.scale.set(loose?.16:.11,.012,Math.hypot(length,b-a)+.02);
             this.matrix.rotation.set(Math.atan2(b-a,length),-Math.atan2(pz-az,px-ax)-Math.PI/2,0,'YXZ');
-            this.matrix.updateMatrix();const index=this.skidCount%1200;
+            this.matrix.updateMatrix();const capacity=this.skidMesh.instanceMatrix.count,index=this.skidCount%capacity;
             this.skidMesh.setColorAt(index,new THREE.Color(kind==='snow'?'#7890aa':loose?'#583626':'#142025'));
-            this.skidMesh.instanceColor!.needsUpdate=true;this.skidMesh.setMatrixAt(index,this.matrix.matrix);this.skidCount++;this.skidMesh.count=Math.min(1200,this.skidCount);this.skidMesh.instanceMatrix.needsUpdate=true;}
+            this.skidMesh.setMatrixAt(index,this.matrix.matrix);
+            this.skidMesh.count=Math.min(capacity,++this.skidCount);
+          }
         }
         if(kind==='asphalt')this.emitParticles(px,ground+.15,pz,'#d2d3bb',puffs,true,.18);
         if(b.driftCharge>.25)this.emitParticles(px,ground+.12,pz,b.driftCharge>2.4?'#cd87ff':b.driftCharge>1.25?'#ffbd67':'#80e9ff',puffs,false,.08);
@@ -415,6 +421,9 @@ export class RoadScene {
         this.matrix.updateMatrix();this.chips.setMatrixAt(this.chips.count,this.matrix.matrix);this.chips.setColorAt(this.chips.count++,p.color);return;
       }
       const i=this.particleMesh.count++;
-      this.matrix.quaternion.copy(this.camera.quaternion);this.matrix.scale.set(s*(p.smoke?5:.7),s*(p.smoke?5:2),1);this.matrix.updateMatrix();this.particleMesh.setMatrixAt(i,this.matrix.matrix);this.particleMesh.setColorAt(i,p.color);});this.chips.instanceMatrix.needsUpdate=true;if(this.chips.instanceColor)this.chips.instanceColor.needsUpdate=true;this.particleMesh.instanceMatrix.needsUpdate=true;if(this.particleMesh.instanceColor)this.particleMesh.instanceColor.needsUpdate=true;
+      this.matrix.quaternion.copy(this.camera.quaternion);this.matrix.scale.set(s*(p.smoke?5:.7),s*(p.smoke?5:2),1);this.matrix.updateMatrix();this.particleMesh.setMatrixAt(i,this.matrix.matrix);this.particleMesh.setColorAt(i,p.color);
+    });
+    markInstanceUpdates(this.chips);
+    markInstanceUpdates(this.particleMesh);
   }
 }
