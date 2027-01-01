@@ -97,9 +97,18 @@ try{
     await page.waitForFunction(action=>document.querySelector(`[data-control="${action}"]`)?.classList.contains('pressed'),action,{timeout:1000});
     for(const name of ['drift','boost','brake'])assert.equal(await pressed(name),Number(name===action),`${action}/${name}`);
   }
-  await touch('touchMove',[a,slideBoost]);assert.equal(await pressed('boost'),1);
+  await touch('touchMove',[a,slideBoost]);
+  await page.locator('[data-control="boost"].pressed').waitFor({timeout:1000});
+  assert.equal(await pressed('boost'),1);
   const d=await page.locator('[data-control="drift"]').boundingBox(),b=await page.locator('[data-control="boost"]').boundingBox();
-  await touch('touchMove',[a,{...slideBoost,x:(d.x+d.width+b.x)/2}]);assert.equal(await pressed('boost'),0);
+  const gap={...slideBoost,x:(d.x+d.width+b.x)/2};
+  assert.equal(await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('[data-control]'),gap),false);
+  await touch('touchMove',[a,gap]);
+  // Software WebGL can deliver the coalesced move after the 60 ms touch helper returns.
+  await page.locator('[data-control="boost"].pressed').waitFor({state:'detached',timeout:1000});
+  assert.equal(await pressed('boost'),0);
+  assert.equal(await pressed('drift'),0);
+  assert.equal(await pressed('steer'),1);
   await touch('touchEnd',[]);await neutral();
   report.checks.push('Two-thumb sliding switches drift/nitro, never triggers a secondary action, releases in the gap and leaves no stuck buttons');
 

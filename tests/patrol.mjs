@@ -1,5 +1,6 @@
 // Replay trusted browser inputs in a production build. The seed and frame
 // clock are fixed, with no reads or writes to race internals.
+import {patrolRoute} from './patrol-route.ts';
 import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -13,17 +14,8 @@ const report={base,seed:17,frameMs:100,runs:[],errors:[]};
 
 async function run(scenario,width,height){
  const region=6,touch=width<1000,label=scenario+'-'+width,viewport={width,height};
- const safe=scenario==='avoid',caught=scenario==='catch',fast=scenario==='escape';
- const controls=new Map();
- function pulse(times,side){times.forEach((t,i)=>controls.set(t,i%2?0:side));}
- pulse([-30,2,9,10,17,18,22,23,27,28,32,33,36,37],1);
- if(safe){
-   pulse([42,43,44,47,48,51,52,58,59,61,63,64,66,68],1);
-   pulse([70,90],-1);
- }else{
-   pulse([40,43,45,47,48,50,51,57,58,60,62,63,66,67],1);
-   pulse([68,69,70,74,75,77,80,81,85,86,88,89,93,94,98,99,101,103,104,105,107,108],-1);
- }
+ const caught=scenario==='catch',fast=scenario==='escape';
+ const route=patrolRoute(scenario),{controls,end}=route;
  chromiumGame=await chromium.launch({args:['--single-process','--in-process-gpu']});
  report.browser=chromiumGame.version();
  const ctx=await chromiumGame.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1,serviceWorkers:'block'});
@@ -75,10 +67,18 @@ async function run(scenario,width,height){
    await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
  };
  let side=0;
- const end=caught?134:fast?111:scenario==='reset'?83:84;
+ const brake=async on=>{
+   if(!touch)return p.keyboard[on?'down':'up']('s');
+   const b=await p.locator('.drift-button').boundingBox();
+   const point={x:b.x+b.width/2,y:b.y+b.height/2,id:2};
+   // Double tap and hold is the normal touch brake.
+   if(on)await p.touchscreen.tap(point.x,point.y);
+   await cdp.send('Input.dispatchTouchEvent',{type:on?'touchStart':'touchEnd',touchPoints:on?[point]:[]});
+   if(on)assert(await p.locator('.drift-button.secondary-pressed').count());
+ };
  for(let t=-30;t<=end;t++){
    await p.evaluate(()=>window.advance(1));
-   if(t===64||t===78&&fast){
+   if(t===200||t===230&&fast){
      const issues=await p.evaluate(()=>{
        const a=['#guide','.boost-button','.item-button','.drift-button'].map(q=>[q,document.querySelector(q).getBoundingClientRect()]);
        return a.flatMap(([name,r])=>{
@@ -88,21 +88,18 @@ async function run(scenario,width,height){
      });
      assert.deepEqual(issues,[]);
    }
-   if(t===59||t===64||t>=66&&t%2===0){
+   if(t===59||t>=194){
      const sample=row.samples[t]=await hud();
-     if(t===64||t===68||t===84||t===100&&caught||t===102&&caught||t===104&&caught||t===90&&fast||[94,110,128].includes(t)&&caught||fast&&t===78)await shot('-'+t);
-     if(t===64||t%10===0)console.log(label,t,sample.time,sample.guide,sample.health,sample.item,sample.state);
+     if([200,218,224].includes(t)||caught&&[244,264,280].includes(t)||fast&&[230,246].includes(t))await shot('-'+t);
+     if(t===59||t%10===0||t===218)console.log(label,t,sample.time,sample.guide,sample.health,sample.item,sample.state);
    }
+   if(route.brake.has(t))await brake(route.brake.get(t));
    if(controls.has(t)){
      if(side)await input(side,false);
      side=controls.get(t);if(side)await input(side,true);
    }
-   if(caught&&t===69)await p.keyboard.down('s');
-   if(caught&&t===80)await p.keyboard.up('s');
-   if(fast){
-     if(t===68||t===85)await tap('.boost-button');
-     if(t===72)await tap('.item-button');
-   }
+   if(route.boost.includes(t))await tap('.boost-button');
+   if(t===route.item)await tap('.item-button');
  }
  row.after=await hud();
  if(scenario==='reset'){
@@ -122,18 +119,19 @@ try{
  for(const r of report.runs){
    const s=r.samples;
    assert(r.inputs.length>10&&r.inputs.every(a=>a[2]));
-   assert.match(s[59].guide,/보행자/);
+   assert.match(s[59].guide,/버스/);
+   assert.match(s[200].guide,/보행자/);
    if(r.label.startsWith('avoid')){
      assert(Object.values(s).every(a=>!a.guide.includes('위험')));
-     assert.equal(s[70].health,100);assert.equal(s[70].guide,'');
+     assert.equal(s[224].health,100);assert.equal(s[224].guide,'');
    }
-   else assert.match(s[68].guide,/경찰 출동/);
+   else assert.match(s[218].guide,/경찰 출동/);
    if(r.label.startsWith('catch')){
-     assert.match(s[94].guide,/위험 2/);assert.match(s[110].guide,/검거 · 감속/);assert.match(s[128].guide,/해제/);
+     assert.match(s[244].guide,/위험 2/);assert.match(s[264].guide,/검거 · 감속/);assert.match(s[280].guide,/해제/);
    }
    if(r.label.startsWith('escape')){
-     assert.equal(s[72].state,'ON');assert.equal(s[86].state,'OFF');assert(s[72].fuel<s[68].fuel);
-     assert.notEqual(s[72].item,'EMPTY');assert.equal(s[76].item,'EMPTY');
+     assert.equal(s[223].state,'ON');assert.equal(s[246].state,'OFF');assert(s[223].fuel<s[218].fuel);
+     assert.notEqual(s[223].item,'EMPTY');assert.equal(s[228].item,'EMPTY');
      assert(Object.values(s).some(a=>a.guide.includes('해제')));
    }
    if(r.restarted){

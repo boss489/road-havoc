@@ -15,7 +15,8 @@
 | `src/world.ts` | 독자적인 도로·연석·해안·노면 텍스처와 기존 2D 환경 그림의 배치 |
 | `src/item-visuals.ts` | 독자 3D 아이템 모형·전기·수리·방어·폭발 효과와 부드러운 발광 텍스처 |
 | `src/track.ts`, `src/circuits.ts`, `src/world.ts` | 독자적인 10개 스플라인 코스, 절차적 노면·굴곡·추가 지역 소품. 외부 게임 모델·텍스처 없음 |
-| `src/audio.ts` | 독자적인 Web Audio 엔진·효과음 합성 소스 |
+| `src/audio.ts`, `src/audio-mix.ts`, `src/audio-voice.ts`, `src/samples.ts` | Web Audio로 엔진음과 효과음을 합성하고 주행 상황에 맞춰 재생하는 코드 |
+| `public/sound/rev.mp3`, `roadbed.mp3`, `drive.mp3` | 2026년 12월 31일 OpenAI Sound로 ROAD HAVOC용 엔진음과 타이어 소리, 충돌·니트로 효과음을 생성한 뒤 구간을 편집해 모노 MP3로 저장했습니다. |
 | `public/assets/night-drive.wav`, `scripts/music.mjs` | 직접 만든 144 BPM 26.67초 신스웨이브 루프와 생성 소스 |
 | `public/icon.svg`, `icon-*.png`, `src/main.ts`의 SVG | 직접 작성한 앱 마크·UI 아이콘 |
 

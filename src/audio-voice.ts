@@ -9,6 +9,20 @@ export function createNoise(c:AudioCtx){const buffer=c.createBuffer(1,c.sampleRa
 export class Voice{private sources=new Set<AudioScheduledSourceNode>();private gate:GainNode;private at:number;private closed=false;private released=false;private panner?:StereoPannerNode;
  constructor(private c:AudioCtx,bus:AudioNode,private noise:AudioBuffer,private offset:number,readonly priority:number,gain:number,pan:number,private done:()=>void){this.at=c.currentTime;this.gate=c.createGain();this.gate.gain.value=gain;const p=this.panner=c.createStereoPanner?.();if(p){p.pan.value=pan;this.gate.connect(p).connect(bus);}else this.gate.connect(bus);}
  private schedule(src:AudioScheduledSourceNode,node:AudioNode,start:number,duration:number,level:number,attack=.004){const c=this.c,t=this.at+start,end=t+duration,g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(Math.max(.0002,level),t+Math.min(attack,duration*.25));g.gain.exponentialRampToValueAtTime(.0001,end);node.connect(g).connect(this.gate);this.sources.add(src);src.onended=()=>{this.sources.delete(src);src.disconnect();node.disconnect();g.disconnect();if(!this.sources.size)this.close();};if(src instanceof AudioBufferSourceNode)src.start(t,this.offset);else src.start(t);src.stop(end);}
+ sample(buffer:AudioBuffer,cut:readonly [number,number],level:number,rate=1){
+  const src=this.c.createBufferSource(),gain=this.c.createGain();
+  src.buffer=buffer;src.playbackRate.value=rate;
+  // Fade the edges of the cut, adjusting wall-clock duration for pitch.
+  const end=this.at+cut[1]/rate;
+  gain.gain.setValueAtTime(0,this.at);
+  gain.gain.linearRampToValueAtTime(level,this.at+.002);
+  gain.gain.setValueAtTime(level,end-.008);
+  gain.gain.linearRampToValueAtTime(0,end);
+  src.connect(gain).connect(this.gate);
+  this.sources.add(src);
+  src.onended=()=>{this.sources.delete(src);src.disconnect();gain.disconnect();if(!this.sources.size)this.close();};
+  src.start(this.at,cut[0],cut[1]);
+ }
  tone(start:number,duration:number,from:number,to:number,level:number,type:OscillatorType='sine',attack=.004){const o=this.c.createOscillator(),t=this.at+start;o.type=type;o.frequency.setValueAtTime(Math.max(16,from),t);o.frequency.exponentialRampToValueAtTime(Math.max(16,to),t+duration*.87);this.schedule(o,o,start,duration,level,attack);}
  grit(start:number,duration:number,from:number,to:number,level:number,q=.85,attack=.003){const n=this.c.createBufferSource(),f=this.c.createBiquadFilter(),t=this.at+start;n.buffer=this.noise;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(Math.max(30,from),t);f.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+duration*.8);n.connect(f);this.schedule(n,f,start,duration,level,attack);}
  stop(){const t=this.c.currentTime;this.gate.gain.setTargetAtTime(0,t,.003);this.release();for(const s of this.sources){try{s.stop(t+.012);}catch{}}if(this.c.state!=='running'||!this.sources.size)this.close();}

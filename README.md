@@ -237,7 +237,7 @@ scripts/         2D 아틀라스 내보내기, 음악 생성, 오프라인 캐�
 tests/           코어·시뮬레이션·브라우저 검증
 ```
 
-`node scripts/assets.mjs`로 보관한 원본에서 차량·환경 아틀라스와 차고 표지를 다시 내보냅니다. `npm run audio:music`으로 오리지널 4곡을 강제 재생성합니다. `npm run dev`와 `npm run build`에서도 원본이나 의존성이 바뀌면 자동으로 생성됩니다. 자세한 설계는 [AUDIO-DESIGN.md](AUDIO-DESIGN.md)를 참고하세요.
+`node scripts/assets.mjs`로 보관한 원본에서 차량·환경 아틀라스와 차고 표지를 다시 내보냅니다. `npm run audio:music`으로 기본 4곡과 코스별 11곡을 다시 생성합니다. `npm run dev`와 `npm run build`에서도 원본이나 의존성이 바뀌면 자동으로 생성됩니다. 엔진·노면·충돌·니트로 효과음은 `public/sound/`에 따로 보관합니다. [오디오 설계와 검증 방법](AUDIO-DESIGN.md)을 참고하세요.
 
 렌더링 API: [Three.js 공식 문서](https://threejs.org/docs/). 에셋 출처는 [ASSET-LICENSES.md](./ASSET-LICENSES.md)를 참조하세요. Circuit Superstars는 카메라와 미니어처 분위기의 시각 참고이며 해당 게임의 모델·텍스처를 사용하지 않았습니다.
 

@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {emptyUpgrades,STEP,type Mode} from '../src/data.ts';
 import {Race} from '../src/race.ts';
 import {networkRace} from '../src/net-state.ts';
+import {patrolRoute} from './patrol-route.ts';
 import {barrierContact} from '../src/physics.ts';
 
 const single=(i=6,mode:Mode='classic')=>new Race('viper',emptyUpgrades(),mode,17,1,i);
@@ -138,4 +139,39 @@ test('Recovery, new race, wreck and finish clear every active patrol indicator',
     assert(!w.pursuing&&!w.signal&&!w.message&&!w.heat&&!w.unit.opacity);
   }
   assert.equal(single().patrol!.phase,'idle');
+});
+
+test('Rain City replay reaches the crosswalk after the bus and separates yielding, capture and escape',()=>{
+  for(const scenario of ['avoid','catch','escape']){
+    const route=patrolRoute(scenario);
+    const r=new Race('viper',emptyUpgrades(),scenario==='escape'?'combat':'classic',17,8,6);
+    const w=r.patrol!,input=r.player.input;
+    const phases=new Set<string>();
+    input.throttle=1;
+    for(let t=-30;t<=route.end;t++){
+      // RoadScene uses 16.67 ms on the first frame, then the replay advances 100 ms.
+      for(let frame=0;frame<(t===-30?2:12);frame++)r.update();
+      phases.add(w.phase);
+      if(t===59){
+        assert(r.traffic!.ahead(r.player.s)?.bus);
+        assert(!w.approaching(r.player.s));
+      }
+      if(t===200)assert(w.approaching(r.player.s));
+      if(t===218){
+        assert.equal(w.phase,scenario==='avoid'?'idle':'dispatch');
+        assert.equal(r.player.body.hp,r.player.body.maxHp);
+      }
+      if(route.controls.has(t))input.steer=route.controls.get(t)!;
+      if(route.brake.has(t)){
+        input.brake=route.brake.get(t)!;
+        input.throttle=input.brake?-1:1;
+      }
+      if(route.boost.includes(t))input.boost=!input.boost;
+      input.item=t===route.item;
+    }
+    assert(r.player.s>w.site.s);
+    assert.equal(phases.has('chase'),scenario!=='avoid');
+    assert.equal(phases.has('caught'),scenario==='catch');
+    assert.equal(phases.has('clear'),scenario!=='avoid');
+  }
 });

@@ -37,8 +37,18 @@
 
 이벤트는 로컬 플레이어와 주변 차량의 거리 및 방향을 구분하며, 충돌·폭발·아이템·랩·결승·낙석·교통 위험·경찰·보상 등 서로 다른 효과음을 제공합니다. 우선순위가 낮은 발음은 동시 발음 한도에서 생략하고 경고는 음악을 잠시 낮춥니다. 제한된 모바일 CPU 사용을 위해 동시에 활성화되는 효과음과 디코딩하는 음악 수를 제한합니다.
 
+## 주행 효과음
+
+첫 입력을 받으면 `sound/`에서 MP3 세 개를 따로 불러옵니다. 파일 하나가 늦게 도착하거나 디코딩에 실패해도 해당 소리는 기존 합성음으로 재생합니다. 세 파일은 모두 오프라인 캐시에 포함됩니다. 코스 음악의 선택과 저장 방식은 그대로입니다.
+
+- `rev.mp3`는 엔진 회전수와 부하에 따라 재생 속도와 음색이 달라집니다. 전기차 VOLT는 기존 모터음을 사용합니다.
+- `roadbed.mp3`는 노면과 속도에 따라 타이어 소리가 달라지고, 차가 공중에 뜨면 잦아듭니다.
+- `drive.mp3`에서 충돌, 니트로, 금속 접촉 소리를 구간별로 재생합니다. 버스에 세게 부딪히면 낮은 충격음을 덧붙입니다. 니트로 아이템을 쓴 직후 부스트가 시작돼도 효과음은 한 번만 납니다. 재생 간격은 운전자 360ms, 주변 차량 전체 850ms로 따로 관리합니다.
+
 ## 검증
 
 `npm test`와 `npm run build`를 실행한 다음 Chromium에서 실제 터치 주행과 오디오를 확인합니다. 측정된 피크, 음원 루프 연결점, 오디오 중단 및 재개, HTTP 실패 시 주행 유지를 확인합니다. 실제 휴대폰 스피커나 헤드폰에서의 청취는 별도 검증이 필요합니다.
+
+빌드 후 `node tests/driving-audio.mjs`를 실행하면 새 프로필로 첫 레이스에 진입해 엔진·노면·니트로 소리의 출력, 음소거 저장, 일시정지와 복귀, 오디오 컨텍스트 재생성, 세 파일이 모두 누락됐을 때의 대체 재생을 확인합니다. 개발 서버를 실행한 뒤 `node tests/audio-browser.mjs`로 15곡의 반복 구간, 충돌 강도별 효과음, 니트로 중복 재생 방지와 동시 재생 한도를 검사합니다.
 
 디자인 참고: [Chrome Web Audio autoplay](https://developer.chrome.com/blog/web-audio-autoplay), [Wwise 인터랙티브 음악](https://www.audiokinetic.com/download/documents/Wwise_Fundamental_Approach_en.pdf#page=21), [Web Audio 컴프레서](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createDynamicsCompressor).
