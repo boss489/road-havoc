@@ -30,7 +30,10 @@ export const sectors=[
   jump,slalom,
   {id:'magma',region:10,name:'BASALT ESCAPE',title:'화산암 회피',start:0,split:1668,end:2540,
     offset:0,impactTick:549,safeInner:46,safeOuter:128,finishHalf:95,gold:6.6,silver:7.5,limit:10,reward:550,
-    hint:'첫 화산암이 떨어질 때 왼쪽 안전 차선에 있어야 해요. 낙석을 피한 뒤 중앙의 초록 결승선을 통과하세요.'}
+    hint:'첫 화산암이 떨어질 때 왼쪽 안전 차선에 있어야 해요. 낙석을 피한 뒤 중앙의 초록 결승선을 통과하세요.'},
+  {id:'convoy',region:4,name:'PINE VILLAGE CONVOY',title:'산길 추월',start:450,split:2200,end:2820,
+    offset:0,inner:16,outer:116,gold:6.2,silver:6.8,limit:9,reward:600,
+    hint:'파란 선 전에 왼쪽 차선으로 작업차 두 대를 앞지르세요. 2/2가 뜨면 오른쪽 초록 칸으로 들어가세요.'}
 ] as const;
 export type Sector=typeof sectors[number];
 export type SectorRecords=Partial<Record<Sector['id'],{time:number;split:number}>>;
@@ -72,6 +75,8 @@ export const faults={
   overshoot:'노란 칸을 지나쳤어요. 빙판에서는 조금 일찍 제동하세요.',
   outside:'차의 중심이 노란 칸 밖에 있어요.',
   behind:'셔틀을 앞지를 시간이 지났어요.',
+  truck:'작업차와 접촉했어요.',passLane:'추월할 때 왼쪽 파란 차선을 벗어났어요.',
+  convoyLate:'파란 선까지 두 대를 모두 앞지르지 못했어요.',merge:'오른쪽 초록 결승선을 놓쳤어요.',
   speed:'목표 속도 미달',
   ramp:'점프대를 벗어났거나 속도가 부족했어요.',
   short:'노란 칸에 못 미쳤어요.',long:'노란 칸을 넘어갔어요.',
@@ -86,6 +91,8 @@ export class CleanRun {
   takeoff?:number;
   touchdown?:{distance:number;air:number};
   gatesPassed=0;
+  trucksPassed=0;
+  private alongside=false;
   gateCorrection?:number;
   brakeAt?:number;
   stopped=0;
@@ -108,12 +115,43 @@ export class CleanRun {
     const bus=r.traffic!.cars[0];
     return bus.pass>0?0:Math.max(0,bus.seconds+crossingClearance(bus)/Math.abs(bus.speed));
   }
-  // Seconds until the shuttle's nose and the player's tail would overlap
-  // at the gate. Both the coach and the result use the live lane schedule.
+  // Time left to clear the lead vehicle at the blue line, bumper to bumper.
   passWindow(r:Race){
-    const bus=r.traffic!.lanes.find(c=>c.route.kind==='shuttle')!;
-    if(!bus.active||bus.pass!==0)return -1;
-    return (this.sector.split-bus.s-(bus.length+r.player.body.spec.length)/2)/bus.speed;
+    const lanes=r.traffic!.lanes;
+    const lead=this.sector.id==='convoy'?lanes[1]:lanes.find(c=>c.route.kind==='shuttle');
+    if(!lead?.active||lead.pass!==0)return -1;
+    return (this.sector.split-lead.s-(lead.length+r.player.body.spec.length)/2)/lead.speed;
+  }
+  private updateConvoy(r:Race){
+    const s=this.sector;if(s.id!=='convoy')return;
+    const {body}=r.player,truck=r.traffic!.lanes[this.trucksPassed];
+    if(!this.split){
+      if(this.passWindow(r)<0)return this.fail('convoyLate');
+      if(this.trucksPassed<2){
+        if(!truck?.active||truck.pass!==0)return this.fail('convoyLate');
+        // Require actual overlap from behind, then full tail clearance.
+        // Road samples alone can skip a bumper at nitro speed.
+        const {along}=project(r.track.at(truck.s),body);
+        const reach=(truck.length+body.spec.length)/2;
+        if(Math.abs(along)<=reach){
+          const {side}=project(r.track.at(r.player.s),body);
+          if(side> -s.inner||side< -s.outer||body.z>1)return this.fail('passLane');
+          if(along<0)this.alongside=true;
+        }else if(along>reach){
+          if(!this.alongside)return this.fail('convoyLate');
+          this.trucksPassed++;this.alongside=false;
+        }else this.alongside=false;
+      }
+      if(gateCrossing(r.track.at(s.split),body)!==undefined){
+        if(this.trucksPassed!==2)return this.fail('convoyLate');
+        this.split=Math.round(r.time*100)/100;
+      }
+    }
+    const finish=gateCrossing(r.track.at(s.end),body);
+    if(finish===undefined)return;
+    if(!this.split)return this.fail('convoyLate');
+    if(finish<s.inner||finish>s.outer)return this.fail('merge');
+    this.time=Math.round(r.time*100)/100;
   }
   private updateJump(r:Race){
     const {body}=r.player,ramp=r.track.shortcut[14];
@@ -184,6 +222,7 @@ export class CleanRun {
     if(p.progress<start-90||Math.abs(p.progress-p.s)>80)return this.fail('route');
     if(this.sector.id==='slalom')return this.updateSlalom(r);
     if(this.sector.id==='magma')return this.updateMagma(r);
+    if(this.sector.id==='convoy')return this.updateConvoy(r);
     const line=this.stopLine(r);
     const stop=line??(this.sector.id==='ice'?split:undefined);
     if(stop!==undefined&&this.brakeAt===undefined&&(p.input.brake||p.input.drift))

@@ -70,6 +70,12 @@ function laneCar(route:Route){
 }
 export type LaneCar=ReturnType<typeof laneCar>;
 
+// Two orange work trucks already rolling at GO on the closed village climb.
+// The existing lane clock puts each 200 units past its start at t=0.
+export const villageConvoy=()=>[800,1300].map(start=>laneCar({
+  kind:'utility',start,end:start+1600,speed:100,first:6,bus:false
+}));
+
 function place(track:Track,c:LaneCar,t:number){
   const {start,first}=c.route,period=c.duration+2.4;
   const elapsed=t-first+c.duration*.5;
@@ -157,7 +163,7 @@ export class Traffic{
       const hit=resolveTrafficContact(b,hull);
       if(!hit){if(Math.hypot(b.x-c.x,b.y-c.y)>(c.length+b.spec.length)/2+65){last.delete(r.id);c.hit&=~bit;}continue;}
       if('route' in c&&race.humanIds.has(r.id))this.passFor(c,r.id).contact(c.pass);
-      race.cleanRun?.fail('bus');
+      race.cleanRun?.fail(race.cleanRun.sector.id==='convoy'?'truck':'bus');
       // Fade-in/fade-out remains solid when visible; no surprise damage when
       // an encounter spawns alongside a racer. A shield blocks damage only.
       if(!armed||hit.speed<28||last.has(r.id))continue;

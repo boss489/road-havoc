@@ -226,20 +226,31 @@ try{
   assert.match(await drive('slalom',routes.slalom,[18,24,30,39,47,53,60]),/GOLD[^]*첫 완주 [+]650 CR[^]*3 \/ 3 통과/);
   const gates=report.runs.at(-1).frames.map(f=>f[2]).join(' ');
   assert.match(gates,/1\/3 .*왼쪽.*2\/3 .*오른쪽.*3\/3 .*왼쪽.*3\/3 통과/);
-  const after=await profile();
-  assert.deepEqual(after,{...before,credits:6500,sectors:after.sectors});
+  const eight=await profile();
+  assert.deepEqual(eight,{...before,credits:6500,sectors:eight.sectors});
   await action('home');await p.setViewportSize({width:390,height:844});
   await enter('slalom');
   assert.match(await drive('slalom-retry',{...routes.slalom,56:'release'},[22,34,39,50,57]),/SILVER[^]*최고 기록/);
   assert.deepEqual(await p.locator('.pace-delta').allTextContents(),['±0.00초','+0.17초','+0.17초']);
-  assert.deepEqual(await profile(),after);
+  assert.deepEqual(await profile(),eight);
+  await action('home');await enter('magma');
+  assert.match(await drive('magma',routes.magma,[32,43,51,59]),/GOLD[^]*첫 완주 [+]550 CR/);
+  const nine=await profile();
+  assert.deepEqual(nine,{...eight,credits:7050,sectors:{...eight.sectors,magma:nine.sectors.magma}});
+  await action('home');await enter('convoy');
+  assert.match(await drive('miss-merge',{...routes.convoy,48:'release'},[32,38,52]),/초록 결승선을 놓쳤어요[^]*2 \/ 2 추월/);
+  assert.deepEqual(await profile(),nine);
+  await action('restart');
+  assert.match(await drive('convoy',routes.convoy,[18,31,37,45,53,57]),/GOLD[^]*첫 완주 [+]600 CR[^]*2 \/ 2 추월/);
+  const after=await profile();
+  assert.deepEqual(after,{...nine,credits:7650,sectors:{...nine.sectors,convoy:after.sectors.convoy}});
   for(const s of sectors){
     const record=after.sectors[s.id];assert(record.split>0&&record.split<record.time&&record.time<=s.gold);
   }
   report.records=after.sectors;
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),after);await action('sectors');
-  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),8);
+  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),sectors.length);
   await shot('all-clear');await action('sector-pace');
   assert.equal(await pace.getAttribute('aria-checked'),'false');
   await action('close-modal');await action('continue');

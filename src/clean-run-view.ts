@@ -19,7 +19,8 @@ function route(track:Track,s:Sector){
 }
 const skill:Record<Sector['id'],string>={
   market:'버스에 양보하기',rail:'추월 후 우회전',canal:'신호에 맞춰 정차',ice:'노란 칸에 멈추기',
-  shuttle:'셔틀보다 먼저 통과',gravel:'시속 280km 유지',jump:'점프 후 정밀 착지',slalom:'파란 문 3개 통과',magma:'낙석을 피하고 중앙 복귀'
+  shuttle:'셔틀보다 먼저 통과',gravel:'시속 280km 유지',jump:'점프 후 정밀 착지',slalom:'파란 문 3개 통과',magma:'낙석을 피하고 중앙 복귀',
+  convoy:'오르막 연속 추월'
 };
 function goalText(s:Sector,records:SectorRecords){
   const best=records[s.id];
@@ -54,7 +55,7 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector,pac
         const record=records[entry.id];
         return `<button data-action="sector-select" data-sector="${entry.id}" aria-pressed="${entry===s}">
           <img src="${courseArt(entry.region)}" alt="">
-          <strong><i>0${i+1}</i> ${entry.title}</strong>
+          <strong><i>${String(i+1).padStart(2,'0')}</i> ${entry.title}</strong>
           <small>${record?medal(entry,record.time)+' · '+seconds(record.time):entry.limit+'초 · +'+entry.reward+' CR'}</small>
         </button>`;
       }).join('')}</div>
@@ -79,6 +80,14 @@ export function aim(guide:HTMLElement,value:number,min:number,max:number,from:nu
 }
 function sectorGuide(r:Race,wait:number,guide:HTMLElement){
   const run=r.cleanRun!,{sector:s}=run,{body,s:distance,input}=r.player;
+  if(s.id==='convoy'){
+    const road=r.track.at(distance),{side}=project(road,body),merge=run.trucksPassed===2;
+    const min=merge?s.inner:-s.outer,max=merge?s.outer:-s.inner;
+    aim(guide,side,-road.width/2,road.width/2,min,max,merge?'#71ffc8':'#37d9ff');
+    if(merge)return '2/2 추월 · '+(side<min?'오른쪽 복귀 →':side>max?'← 안쪽으로':'초록 칸 유지');
+    const cue=side>max?'← 왼쪽으로':side<min?'차선 복귀 →':'차선 유지';
+    return run.trucksPassed+'/2 · '+cue+' · '+Math.max(0,run.passWindow(r)).toFixed(1)+'초';
+  }
   if(s.id==='magma'){
     if(run.split){
       const side=project(r.track.at(distance),body).side;
@@ -168,7 +177,7 @@ export function sectorHUD(r:Race,records:SectorRecords,pace:boolean){
   const message=sectorGuide(r,wait,guide);
   if(guide.textContent!==message)guide.textContent=message;
   const hold=wait>0||s.id==='ice'&&!run.split||s.id==='jump'&&run.takeoff!==undefined&&!run.touchdown;
-  const passed=s.id==='slalom'?run.gatesPassed===s.gates.length:!!run.split;
+  const passed=s.id==='slalom'?run.gatesPassed===s.gates.length:s.id==='convoy'?run.trucksPassed===2:!!run.split;
   guide.classList.toggle('hold',hold);
   guide.classList.toggle('go',!hold&&(passed||s.id==='market'||s.id==='canal'));
   const clock=document.querySelector<HTMLElement>('#best-lap')!;
@@ -185,6 +194,11 @@ export function sectorHUD(r:Race,records:SectorRecords,pace:boolean){
 }
 function retryAdvice(run:CleanRun){
   const {sector:s,fault,gatesPassed,boostAt}=run;
+  if(s.id==='convoy'){
+    if(fault==='merge')return '두 대를 모두 앞질렀어요. 2/2가 뜨면 오른쪽을 짧게 눌러 흰 표시를 초록 칸에 맞추세요.';
+    if(fault==='convoyLate')return '작업차가 파란 선에 닿기 전에 추월을 마치세요. 왼쪽 차선에서 NITRO를 써 보세요.';
+    if(fault==='passLane'||fault==='truck')return '작업차와 나란히 달릴 때는 흰 표시를 왼쪽 파란 칸에 유지하세요.';
+  }
   if(s.id==='slalom'&&fault==='gate'){
     const side=s.gates[gatesPassed].side<0?'왼쪽':'오른쪽';
     if(run.gateCorrection!==undefined){
@@ -211,7 +225,8 @@ const paceTips:Record<Sector['id'],[string,string]>={
   gravel:['커브를 빠져나오며 니트로를 켜세요.','파란 선을 지나서도 가속하세요.'],
   jump:['파란 화살표에서 니트로를 켜세요.','착지 후 핸들을 곧게 유지하세요.'],
   slalom:['두 번째 문을 향해 미리 방향을 바꾸세요.','세 번째 문을 지나 니트로를 켜세요.'],
-  magma:['낙하 전에 왼쪽 안전 차선으로 이동하세요.','낙석 직후 중앙 결승선으로 복귀하세요.']
+  magma:['낙하 전에 왼쪽 안전 차선으로 이동하세요.','낙석 직후 중앙 결승선으로 복귀하세요.'],
+  convoy:['왼쪽 차선에 들어서면 니트로를 켜세요.','두 번째 작업차를 지나면 바로 오른쪽으로 돌아오세요.']
 };
 type SectorBest=SectorRecords[Sector['id']];
 function paceSummary({sector,split,time}:CleanRun,previous:SectorBest){
@@ -240,7 +255,7 @@ export function sectorResult(run:CleanRun,records:SectorRecords,previous:SectorB
   const speed=s.id==='gravel'&&Number.isFinite(run.slowest)?'최저 '+run.slowest+' km/h':'';
   const braking=fault==='overshoot'||fault==='yield'||fault==='signal'
     ?run.brakeAt===undefined?'브레이크를 누르지 않았어요.':run.brakeAt<=0?'정차 지점을 지나 제동했어요.':'첫 제동 · '+(run.brakeAt/10).toFixed(1)+' m 전':'';
-  const stats=run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
+  const stats=s.id==='convoy'?'작업차 '+run.trucksPassed+' / 2 추월':run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
     s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':s.id==='magma'?(run.split?'낙석 회피 성공 · '+seconds(run.split):'낙석 미회피 · 기록 제외'):braking;
   const landing=run.touchdown&&s.id==='jump'&&(fault==='short'||fault==='long')
     ?' · '+(Math.ceil(Math.abs(run.touchdown.distance-(fault==='short'?s.split:s.zoneEnd)))/10).toFixed(1)+' m '+(fault==='short'?'부족':'초과'):'';

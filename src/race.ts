@@ -7,7 +7,7 @@ import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, cl
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
 import { Patrol, hasCrosswalk } from './patrol.ts';
-import { Traffic, hasRoadJunctions, hasTraffic } from './traffic.ts';
+import { Traffic, hasRoadJunctions, hasTraffic, villageConvoy } from './traffic.ts';
 import { Rockfall } from './rockfall.ts';
 import { CIRCUITS, MAGMA_RIFT } from './circuits.ts';
 import { Sunset, harborEntry } from './sunset.ts';
@@ -63,6 +63,10 @@ export class Race {
     race.pickups=sector.id==='jump'?race.pickups.filter(p=>p.kind==='jump'):[];
     // Close the uphill slalom to the oncoming pace car, including on slow runs.
     if(sector.id==='slalom')race.traffic!.lanes=[];
+    if(sector.id==='convoy'){
+      race.traffic!.cars=[];
+      race.traffic!.lanes=villageConvoy();
+    }
     race.traffic?.sync(sector.offset);
     if(sector.id==='magma'){
       // Keep the normal course and markers; alter only this solo lesson's timing.

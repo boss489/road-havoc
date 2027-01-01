@@ -53,7 +53,7 @@ try{
   await action('backup-confirm');await p.waitForSelector('[data-action=backup-confirm]',{state:'detached'});await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),validateProfile(legacy));report.checks.push('legacy save restored');
   const select=async()=>{
-    await action('sectors');assert.equal(await p.locator('.sector-list button').count(),9);
+    await action('sectors');assert.equal(await p.locator('.sector-list button').count(),10);
     await tap('[data-action=sector-select][data-sector=magma]');
     assert.match(await p.locator('.sector-banner').innerText(),/화산암 회피/);
     assert.match(await p.locator('.sector-options').innerText(),/무료 도전/);

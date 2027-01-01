@@ -49,6 +49,12 @@ export function sectorMarkers(r:Race){
         else mark(paint,d,side,color,12,80);
       }
     }
+  }else if(run.sector.id==='convoy'){
+    const {inner,outer}=run.sector;
+    for(let d=start+300;d<split-50;d+=110)chevron(d,-(inner+outer)/2/point(d).width,'#37d9ff');
+    stripe(paint,split,'#37d9ff',14);
+    for(let d=split+135;d<end-50;d+=105)chevron(d,(inner+outer)/2/point(d).width,'#71ffc8');
+    mark(paint,end,(inner+outer)/2/point(end).width,'#71ffc8',30,outer-inner);
   }else if(run.sector.id==='magma'){
     const {safeInner,safeOuter,finishHalf}=run.sector;
     for(let d=split-620;d<split+180;d+=100)chevron(d,-(safeInner+safeOuter)/2/point(d).width,'#71ffc8');
@@ -100,7 +106,7 @@ export function sectorMarkers(r:Race){
       for(const lane of [-.3,.3])chevron(s,lane,'#abffdf');
     }
   }
-  if(id!=='magma'){
+  if(id!=='magma'&&id!=='convoy'){
     stripe(paint,end-18,'#78ffba',7);
     stripe(paint,end,'#ffffff',20,false,true);
     stripe(paint,end+18,'#78ffba',7);

@@ -9,7 +9,7 @@ import { exportBackup, parseBackup } from '../src/save-backup.ts';
 import { emptyUpgrades, STEP } from '../src/data.ts';
 import { routes } from './clean-run-route.ts';
 
-const [market,rail,canal,ice,shuttle,gravel,jump,slalom,magma]=sectors;
+const [market,rail,canal,ice,shuttle,gravel,jump,slalom,magma,convoy]=sectors;
 function drive(s:Sector,changes:Record<number,string>=routes[s.id]){
   const r=Race.sector(s),p=r.player,run=r.cleanRun!;
   p.input.throttle=1;
@@ -37,7 +37,7 @@ for(const s of sectors)test(s.name+' • an untuned free car earns gold with rea
   const r=drive(s),run=r.cleanRun!,p=r.player;
   assert.equal(run.fault,undefined);assert.equal(medal(s,run.time),'GOLD');
   assert(run.split>0&&run.split<run.time);
-  if(s===jump||s===slalom||s===magma)assert(project(sectorPoint(r.track,s,s.end),p.body).along>=0);
+  if(s===jump||s===slalom||s===magma||s===convoy)assert(project(sectorPoint(r.track,s,s.end),p.body).along>=0);
   else assert(p.progress>=s.end);
   assert.equal(p.hits+p.respawns,0);assert.equal(r.racers.length,1);
   assert.equal(r.track.region,s.region);assert.equal(!!r.traffic,s!==magma);assert.deepEqual(r.pickups.map(p=>p.kind),s===jump?['jump']:[]);
@@ -104,7 +104,7 @@ test('legacy mid-Tour backup, free records and repeated settlement preserve unre
   }
   const saved=parseBackup(JSON.stringify(exportBackup(p))).profile;
   assert.deepEqual(saved,p);
-  assert.deepEqual(saved,{...legacy,credits:4550,sectors:p.sectors});
+  assert.deepEqual(saved,{...legacy,credits:5150,sectors:p.sectors});
   assert.deepEqual(validateProfile(saved),saved);
 });
 
@@ -349,4 +349,47 @@ test('Magma dodge requires actual proximity, correct lane at impact, and a centr
   recordSector(p,clear.cleanRun!);recordSector(p,clear.cleanRun!);
   assert.equal(p.credits,before.credits+magma.reward);
   assert.deepEqual(parseBackup(JSON.stringify(exportBackup(p))).profile,p);
+});
+
+test('Pine Village counts two live passes before the merge, only on the closed climb',()=>{
+  const r=drive(convoy),run=r.cleanRun!,road=r.track;
+  const a=road.at(convoy.start),b=road.at(convoy.end);
+  assert(road.heightAt(b.x,b.y)-road.heightAt(a.x,a.y)>260);
+  assert.equal(r.traffic!.cars.length,0);
+  assert.deepEqual(r.traffic!.lanes.map(c=>[c.route.kind,c.active,c.pass]),[['utility',true,0],['utility',true,0]]);
+  assert.equal(run.trucksPassed,2);
+  const normal=new Race('viper',emptyUpgrades(),'classic',1,8,convoy.region);
+  assert.equal(normal.traffic!.cars.length,1);
+  assert(normal.traffic!.lanes[0].bus&&normal.traffic!.lanes[1].speed<0);
+
+  const profile=defaults();
+  for(const s of sectors.slice(0,9))recordSector(profile,drive(s).cleanRun!);
+  const prior=structuredClone(profile);
+  assert.equal(nextSector(profile.sectors).sector,convoy);
+  recordSector(profile,run);
+  const faster=drive(convoy,{...routes.convoy,29:'boost',40:'right',43:'release',48:'release'}).cleanRun!;
+  assert(faster.time>0&&faster.time<run.time&&faster.split<run.split);
+  recordSector(profile,faster);recordSector(profile,run);
+  assert.deepEqual(parseBackup(JSON.stringify(exportBackup(profile))).profile,{
+    ...prior,credits:prior.credits+600,sectors:{...prior.sectors,convoy:{time:faster.time,split:faster.split}}
+  });
+});
+
+test('a late, partial, colliding or unobserved pass and a missed merge cannot pay',()=>{
+  const profile=defaults(),before=structuredClone(profile);
+  for(const [changes,fault,count] of [
+    [{},'passLane',0],[{0:'brake'},'convoyLate',0],
+    [{20:'right',22:'release',27:'left',29:'release'},'truck',0],
+    [{...routes.convoy,35:'right',37:'release'},'passLane',1],
+    [{...routes.convoy,48:'release'},'merge',2]
+  ] as const){
+    const run=drive(convoy,changes).cleanRun!;
+    assert.equal(run.fault,fault);assert.equal(run.trucksPassed,count);
+    assert.equal(run.split>0,fault==='merge');recordSector(profile,run);
+  }
+  const r=Race.sector(convoy),run=r.cleanRun!;
+  const skip=r.track.at(convoy.split);
+  Object.assign(r.player.body,{x:skip.x,y:skip.y});
+  run.update(r);assert.equal(run.fault,'convoyLate');recordSector(profile,run);
+  assert.deepEqual(profile,before);
 });
