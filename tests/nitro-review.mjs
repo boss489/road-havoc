@@ -222,6 +222,7 @@ async function layouts(){
   for(const [width,height] of [[390,844],[320,568],[568,320],[667,375],[844,390]]){
     await page.setViewportSize({width,height});
     await page.waitForFunction(()=>document.querySelector('#game canvas').getBoundingClientRect().width===innerWidth);
+    if(await page.locator('.pause-dialog').count())await action('resume');
     const conflicts=await page.evaluate(()=>{
       const nodes=[...document.querySelectorAll('.touch-controls button,[data-action=pause],#minimap,.speedometer,#guide')];
       const issues=[];

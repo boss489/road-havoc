@@ -56,7 +56,7 @@ try{
     await action('sectors');assert.equal(await p.locator('.sector-list button').count(),10);
     await tap('[data-action=sector-select][data-sector=magma]');
     assert.match(await p.locator('.sector-banner').innerText(),/화산암 회피/);
-    assert.match(await p.locator('.sector-options').innerText(),/무료 도전/);
+    assert.match(await p.locator('.sector-banner p').innerText(),/기본 VIPER GT · 무료/);
     await shot('sector-menu-'+p.viewportSize().width);
     await action('sector-start');await p.waitForSelector('.sector-ui');
   };
@@ -80,7 +80,7 @@ try{
   // Stock auto throttle, intentionally no steering: the real falling rock hits.
   await p.waitForSelector('.sector-result');assert.match(await p.locator('.sector-result').innerText(),/화산암에 맞았어요/);
   await shot('magma-fail');assert.deepEqual(await profile(),validateProfile(legacy));
-  await action('restart');await p.waitForSelector('.sector-ui');await p.setViewportSize({width:844,height:390});
+  await action('restart');await p.waitForSelector('.sector-ui');await p.setViewportSize({width:844,height:390});await action('resume');
   const remaining=sec=>p.waitForFunction(sec=>{const m=document.querySelector('#guide')?.textContent.match(/(\d+\.\d+)초/);return m&&Number(m[1])<=sec;},sec);
   for(const [dir,start,end] of [['left',1.8,1.6],['right',1.1,.9]]){
     await remaining(start);const v=p.viewportSize();

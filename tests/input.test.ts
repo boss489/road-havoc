@@ -7,7 +7,10 @@ function setup(t:any){
   const previous={window:globalThis.window,document:globalThis.document},listeners=new Map<string,Function[]>();
   const listen=(name:string,fn:Function)=>listeners.set(name,[...(listeners.get(name)||[]),fn]);
   const buttons=new Map(['left','right','drift','boost','throttle','steer','item'].map(action=>{
-    const classes=new Set<string>();const button={dataset:{control:action},classes,clientWidth:100,closest:()=>button,setPointerCapture(){},querySelector:()=>null,setAttribute(){},classList:{toggle:(name:string,on:boolean)=>on?classes.add(name):classes.delete(name),remove:(...names:string[])=>names.forEach(name=>classes.delete(name))}};
+    const classes=new Set<string>(),captured=new Set<number>();
+    const button={dataset:{control:action},classes,clientWidth:100,closest:()=>button,
+      setPointerCapture:(id:number)=>captured.add(id),hasPointerCapture:(id:number)=>captured.has(id),releasePointerCapture:(id:number)=>captured.delete(id),
+      querySelector:()=>null,setAttribute(){},classList:{toggle:(name:string,on:boolean)=>on?classes.add(name):classes.delete(name),remove:(...names:string[])=>names.forEach(name=>classes.delete(name))}};
     return [action,button];
   }));let hit:any;
   Object.assign(globalThis,{window:{addEventListener:listen},document:{addEventListener:listen,querySelectorAll:()=>[...buttons.values()],querySelector:()=>null,elementFromPoint:()=>hit}});
@@ -101,6 +104,24 @@ test('Cancellation, interruption and exhaustion require a new press',t=>{
     send('pointermove','boost',2);assert(!read().boost,reset);
     send('pointerup','boost',3);assert(!read().boost);
   }
+});
+test('interruption releases the original capture owners and ignores late moves and releases',t=>{
+  const {send,read,buttons}=setup(t);
+  send('pointerdown','steer',0);
+  send('pointermove','steer',10,{clientX:70});
+  send('pointerdown','drift',20,{pointerId:2});
+  send('pointermove','boost',30,{pointerId:2});
+  assert.equal(read().steer,1);assert(read().boost);
+  assert(buttons.get('steer')!.hasPointerCapture(1));
+  assert(buttons.get('drift')!.hasPointerCapture(2));
+  send('blur','',40);
+  for(const [id,action] of [[1,'steer'],[2,'drift']] as const){
+    assert(!buttons.get(action)!.hasPointerCapture(id));
+    send('pointermove','boost',50,{pointerId:id});
+    send('pointerup',action,60,{pointerId:id});
+  }
+  assert.equal(read().steer,0);assert(!read().boost);
+  send('pointerdown','boost',70);assert(read().boost);
 });
 test('blur, resize and explicit clear remove pending taps and held brakes',t=>{
   const {send,read,controls,buttons}=setup(t);

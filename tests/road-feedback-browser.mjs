@@ -55,12 +55,13 @@ try{
   await action('race-menu');await tap('[data-mode=time]');await action('start');await p.waitForSelector('.race-ui');
   await p.waitForFunction(()=>document.querySelector('#section-name')?.dataset.tone==='slippery');
   const wet=await cue('wet-portrait');assert.match(wet.text,/젖은 도로|얕은 물/);
-  await p.setViewportSize({width:844,height:390});await cue('wet-landscape');
+  await p.setViewportSize({width:844,height:390});await action('resume');
+  await p.waitForSelector('#section-name[data-tone=slippery]');await cue('wet-landscape');
   await action('pause');await action('quit');await action('home');await p.waitForSelector('.hero-cta');
   await p.setViewportSize({width:390,height:844});
   await enter('ice');await p.waitForFunction(()=>document.querySelector('#section-name')?.dataset.tone==='slippery');const ice=await cue('ice-coach',false);assert.match(ice.text,/빙판/);assert.equal(ice.tone,'slippery');assert(Number(ice.grip)<=65);
   await p.waitForSelector('.sector-result');assert.match(await p.locator('.sector-result').innerText(),/다시 도전/);await shot('failed-stop');
-  await action('restart');await p.waitForSelector('.sector-ui');await p.setViewportSize({width:844,height:390});await p.waitForFunction(()=>document.querySelector('#section-name')?.dataset.tone==='slippery');await cue('ice-landscape-coach',false);
+  await action('restart');await p.waitForSelector('.sector-ui');await p.setViewportSize({width:844,height:390});await action('resume');await p.waitForFunction(()=>document.querySelector('#section-name')?.dataset.tone==='slippery');await cue('ice-landscape-coach',false);
   // The ice trial has a fair no-brake failure; the retry exercises the enabled
   // controls, then the next trial verifies a successful native touch finish.
   await waitTime(2.2);

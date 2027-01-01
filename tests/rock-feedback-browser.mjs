@@ -57,7 +57,7 @@ try{
   const danger=await read('warning-portrait');assert.match(danger.guide,/오른쪽 낙석 .*← 회피/);assert(!danger.safe);assert.deepEqual(danger.conflicts,[]);await shot('warning-portrait');
   await p.waitForFunction(()=>document.querySelector('#race-notice')?.textContent.includes('화산암 피격'));
   const hit=await read('hit');assert(Math.abs(hit.hp-89/115*100)<.01);assert(!hit.success);await shot('hit');
-  await action('pause');await action('restart');await p.waitForSelector('.race-ui');await p.setViewportSize({width:844,height:390});
+  await action('pause');await action('restart');await p.waitForSelector('.race-ui');await p.setViewportSize({width:844,height:390});await action('resume');
   await p.waitForSelector('#guide.rock-alert');
   // Read the hazard countdown (updated every frame), not the slower
   // lap timer, so native controls remain reliable on software rendering.

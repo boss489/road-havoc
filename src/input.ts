@@ -115,7 +115,16 @@ export class Controls {
       for(const [id,action] of this.pointers)if(action==='boost')this.nitroTouches.add(id);
     }else this.showNitro(this.boostRequested,using);
   }
-  clear(){this.keys.clear();this.pointers.clear();this.nitroTouches.clear();this.stopNitro();this.onClear();this.tapStarts.clear();this.lastTap=undefined;this.drag=0;this.dragPointer=-1;this.itemPressed=false;this.showSteer();document.querySelectorAll('.race-ui [data-control]').forEach(el=>el.classList.remove('pressed','secondary-pressed'));}
+  clear(){
+    // A thumb can slide to a different action while the original button owns capture.
+    document.querySelectorAll('.race-ui [data-control]').forEach(el=>{
+      for(const id of this.pointers.keys())if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+      el.classList.remove('pressed','secondary-pressed');
+    });
+    this.keys.clear();this.pointers.clear();this.nitroTouches.clear();this.stopNitro();
+    this.tapStarts.clear();this.lastTap=undefined;this.drag=0;this.dragPointer=-1;
+    this.itemPressed=false;this.showSteer();this.onClear();
+  }
   read(settings:Settings):Input {
     if(!this.enabled)return neutralInput();const values=[...this.pointers.values()],has=(key:string)=>values.includes(key);
     const left=this.keys.has('KeyA')||this.keys.has('ArrowLeft')||has('left'),right=this.keys.has('KeyD')||this.keys.has('ArrowRight')||has('right');

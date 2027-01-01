@@ -16,6 +16,7 @@ import {roadCue} from './road-feedback.ts';
 import { CARS, ITEMS, ITEM_LABELS, PARTS, PART_LABELS, clamp, emptyUpgrades, upgradeCost, type Mode, type Part } from './data.ts';
 import { OnlineRoom } from './multiplayer.ts';
 import { Controls } from './input.ts';
+import { neutralInput } from './physics.ts';
 import { Race, type Result } from './race.ts';
 import { rivalHUD, rivalSummary } from './rival-view.ts';
 import { RoadScene } from './scene.ts';
@@ -367,7 +368,11 @@ function releaseNitro(r:Race){
   if(body.boostTime<=0&&body.miniBoost<=0)body.boosting=false;
   document.querySelector('.speed-lines')?.classList.toggle('boosting',body.boosting);
 }
-controls.onClear=()=>{if(race)releaseNitro(race);};
+controls.onClear=()=>{
+  if(!race)return;
+  race.player.input=neutralInput();
+  releaseNitro(race);
+};
 function frame(r:Race,fps:number,full=true){
   if(page!=='race')return;
   const {body:b,input,finished,destroyed}=r.player;
@@ -533,6 +538,8 @@ async function startRace(prepared?:Race,practice=false,car=profile.selected){
   race=next;
   if(next.cleanRun)rememberAttempt(next.cleanRun.sector.id);
   sound.beginRace(next.mode,next.track.region);scene!.startRace(race,profile);page='race';hud();controls.clear();controls.enabled=true;
+  // Visibility may have changed while the cars or ghost were loading.
+  if(document.hidden)interruptRace();
 }
 function pause(){if(!race||page!=='race')return;if(room){controls.clear();controls.enabled=false;modal(`<p class="eyebrow">ONLINE RACE</p><h2>경기는 계속됩니다.</h2><p class="muted">다른 참가자를 위해 경기를 멈추지 않습니다.</p><div class="pause-options"><button class="primary" data-action="resume">계속 달리기</button><button class="secondary" data-action="online-leave">방 나가기</button></div>`);return;}race.paused=true;controls.clear();controls.enabled=false;sound.pauseRace();modal(`<p class="eyebrow">TAKE A BREATHER</p><h2>RACE PAUSED</h2><p class="muted">${CIRCUITS[race.track.region].name} · ${race.sprint?.sector.title??'LAP '+race.player.lap+' / 3'}</p><div class="pause-options"><button class="primary" data-action="resume">계속 달리기 ${icon('play')}</button><button class="secondary" data-action="settings">${icon('gear')} 설정</button><button class="secondary" data-action="restart">${icon('flag')} 다시 시작</button>${race.rally?'<button class="text-button" data-action="cup">랠리 컵으로</button>':race.cleanRun?'<button class="text-button" data-action="sectors">구간 선택</button>':'<button class="text-button" data-action="quit">차고로 돌아가기</button>'}</div>`,'pause-dialog');}
 function resume(){if(!race)return;document.querySelector('.modal-backdrop')?.remove();if(!room){race.paused=false;scene!.lastTime=0;}controls.clear();controls.enabled=true;sound.resumeRace();hud();}
@@ -744,9 +751,24 @@ ui.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&page!=='race'&&!event.repeat)ui.querySelector<HTMLButtonElement>('.modal-close')?.click();
   if(event.key==='Tab'){const modal=document.querySelector('.modal');if(modal){const elements=Array.from(modal.querySelectorAll<HTMLElement>('button:not(:disabled),input,select')).filter(el=>el.getClientRects().length&&!el.closest('[inert]'));const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}if((event.key==='Enter'||event.key===' ')&&(event.target as HTMLElement).getAttribute('role')==='button'){event.preventDefault();(event.target as HTMLElement).click();}});
 controls.onPause=()=>{if(page==='race')(room?document.querySelector('.modal-backdrop'):race?.paused)?resume():pause();};controls.onReset=()=>resetPlayer();
-document.addEventListener('visibilitychange',()=>{sound.setHidden(document.hidden);if(room){room.hold(document.hidden);if(document.hidden)controls.clear();}else if(document.hidden&&page==='race'&&!race?.paused)pause();});
-window.addEventListener('blur',()=>{if(!room&&page==='race'&&!race?.paused)pause();});
-window.addEventListener('pagehide',()=>{sound.setHidden(true);controls.clear();room?.close();});
+function interruptRace(){
+  if(room)controls.clear();
+  else if(page==='race'&&race&&!race.paused)pause();
+}
+document.addEventListener('visibilitychange',()=>{
+  sound.setHidden(document.hidden);
+  room?.hold(document.hidden);
+  if(document.hidden)interruptRace();
+});
+window.addEventListener('blur',interruptRace);
+// A mobile browser can resize for its toolbar. Only a device turn warrants a pause.
+if('onorientationchange' in window)window.addEventListener('orientationchange',interruptRace);
+else screen.orientation?.addEventListener('change',interruptRace);
+window.addEventListener('pagehide',event=>{
+  sound.setHidden(true);
+  if(event.persisted)interruptRace();
+  controls.clear();room?.close();
+});
 window.addEventListener('pageshow',()=>sound.setHidden(document.hidden));
 window.addEventListener('contextmenu',e=>{if(page==='race')e.preventDefault();});
 ui.innerHTML='<div class="loading-screen"><h1>ROAD HAVOC</h1><p>IGNITION ON</p></div>';

@@ -34,9 +34,16 @@ const doubleHold=async(action,held=[],id=2)=>{
   await page.waitForSelector('[data-control=drift].secondary-pressed');
   return p;
 };
-const resize=async(width,height)=>{
+const resize=async(width,height,stayPaused=false)=>{
+  const previous=page.viewportSize();
+  const rotated=(width>height)!==(previous.width>previous.height);
   await page.setViewportSize({width,height});
   await page.waitForFunction(()=>{const b=document.querySelector('#game canvas').getBoundingClientRect();return Math.abs(b.width-innerWidth)<2&&Math.abs(b.height-innerHeight)<2;});
+  if(rotated){
+    await page.waitForSelector('.pause-dialog');
+    if(!stayPaused)await page.locator('[data-action=resume]').tap();
+  }
+  assert.equal(await page.locator('.pause-dialog').count(),Number(stayPaused));
 };
 const neutral=async()=>{
   assert.equal(await page.locator('[data-control].pressed').count(),0);
@@ -149,9 +156,22 @@ try{
   a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+30}]);
   await page.locator('[data-action="pause"]').tap();await neutral();await touch('touchEnd',[]);
   await page.locator('[data-action="resume"]').tap();await neutral();
-  a=await point('steer');await touch('touchStart',[a]);await touch('touchMove',[{...a,x:a.x+30}]);
-  await resize(844,390);await neutral();await touch('touchEnd',[]);
-  report.checks.push('Pause/resume and orientation resize clear input, thumb position and accessible slider value');
+  await page.waitForFunction(()=>document.querySelector('#timer').textContent!=='00:00.00');
+  a=await point('steer');const nitroHold=await point('boost',2);
+  await touch('touchStart',[a,nitroHold]);await touch('touchMove',[{...a,x:a.x+30},nitroHold]);
+  await expectSteer(.5,1);
+  const nitroState=()=>page.locator('.boost-button').getAttribute('aria-pressed');
+  assert.equal(await nitroState(),'true');
+  await resize(844,390,true);await neutral();assert.equal(await nitroState(),'false');
+  const frozen=await page.locator('#timer').textContent();
+  await touch('touchEnd',[]);
+  await page.screenshot({path:output+'/rotated-pause.png'});
+  await resize(390,844,true);await page.waitForTimeout(500);
+  assert.equal(await page.locator('#timer').textContent(),frozen);
+  await page.locator('[data-action=resume]').tap();
+  await page.waitForFunction(time=>document.querySelector('#timer').textContent>time,frozen);
+  await neutral();assert.equal(await nitroState(),'false');
+  report.checks.push('Two rotations freeze the timer until resume and release joystick and nitro');
 
   const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[667,375],[844,390],[600,960],[640,960],[800,1280],[1280,800],[1600,1000]];
   for(const mode of ['joystick','drag','buttons']){
@@ -184,7 +204,8 @@ try{
       }
       await touch('touchStart',[left]);await page.locator('[data-action="pause"]').tap();await neutral();
       await touch('touchEnd',[]);await page.locator('[data-action="resume"]').tap();await neutral();
-      await touch('touchStart',[await point('right')]);await resize(844,390);await neutral();await touch('touchCancel',[]);
+      await touch('touchStart',[await point('right')]);await resize(844,390,true);await neutral();await touch('touchCancel',[]);
+      await page.locator('[data-action=resume]').tap();await neutral();
       report.checks.push('Screen edges steer; center releases; foreground actions do not steer; pause/orientation clear edge highlights and input');
     }
     for(const [width,height] of sizes){

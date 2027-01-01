@@ -17,6 +17,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#countdown')?.textContent==='');await page.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[800,1280],[1280,800],[600,960],[1600,1000],[390,844],[844,390]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(200);
+    await page.locator('[data-action="resume"]').tap();
     for(const scale of [.75,1,1.3]){
       const size=await page.locator('.race-ui').evaluate((el,scale)=>{
         el.style.setProperty('--button-scale',String(scale));
@@ -42,6 +43,7 @@ try{
   const dev=await page.evaluate(()=>!!window.__havoc);
   if(dev)for(const [width,height] of [[800,1280],[1280,800]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(200);
+    if(await page.locator('.pause-dialog').count())await page.locator('[data-action="resume"]').tap();
     await page.evaluate(async()=>{
       const h=window.__havoc,{createBody}=await import('/src/physics.ts');h.race.paused=true;h.race.countdown=0;h.race.time=4;h.goto(.29);h.profile.settings.autoThrottle=true;
       const b=h.race.player.body,s=h.scene;Object.assign(b,createBody(b.spec,b.upgrades,b.x,b.y,b.heading));b.vx=Math.cos(b.heading)*350;b.vy=Math.sin(b.heading)*350;b.forwardSpeed=350;

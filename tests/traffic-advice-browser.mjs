@@ -55,7 +55,7 @@ try{
   await action('race-menu');await tap('[data-mode=classic]');await action('start');await p.waitForSelector('.race-ui');
   await p.waitForFunction(()=>document.querySelector('#guide')?.textContent.includes('버스')&&document.querySelector('#guide')?.textContent.includes('감속'));
   const danger=await read('crossing-warning-portrait');assert.match(danger.guide,/버스 .*초 · 감속/);assert(!danger.safe);assert.deepEqual(danger.conflicts,[]);await shot('crossing-warning-portrait');
-  await p.setViewportSize({width:844,height:390});
+  await p.setViewportSize({width:844,height:390});await action('resume');
   await p.waitForFunction(()=>document.querySelector('#guide')?.textContent.includes('버스'));
   const wide=await read('crossing-warning-landscape');assert.deepEqual(wide.conflicts,[]);await shot('crossing-warning-landscape');
   // No braking on this first run: the opening bus is solid.
