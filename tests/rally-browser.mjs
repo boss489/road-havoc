@@ -88,6 +88,9 @@ try{
   assert.equal(first.cup.current.length,1);assert(!first.cup.current[0].double);
   assert.deepEqual(first,{...original,cup:first.cup});
   await reload();assert.deepEqual(await profile(),first);
+  const shortcut=await p.locator('[data-action=cup]').innerText();
+  assert.match(shortcut,/랠리 컵 2\/3/);
+  assert(shortcut.includes('누적 '+total(first.cup.current).points+'점'));
   await action('cup');await shot('resume');
   assert.match(await p.locator('.cup-plan').innerText(),/2차전 · IRON HARBOR/);
   await action('close-modal');await action('settings');

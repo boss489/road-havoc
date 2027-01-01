@@ -1,14 +1,15 @@
 .home-footer [data-action=cup] {
   color:#ffd089;background:#33291e;border:1px solid #ffb15c80;white-space:nowrap;
+  flex-direction:column;gap:1px;line-height:1.3;flex-shrink:0;
+}
+.home-footer [data-action=cup] b {display:flex;align-items:center;gap:4px}
+.home-footer [data-action=cup] small {font-size:12px;font-weight:500;color:#fff}
+@media(max-width:410px){
+  .home-footer [data-action=cup] {font-size:13px;padding-inline:6px}
 }
 @media(max-width:620px){
   .home-footer>button .icon {display:none}
   .menu .home-footer>button {padding-inline:4px;font-size:12px}
-}
-@media(max-width:600px) and (orientation:landscape){
-  .menu .home-footer .sector-shortcut img {display:none}
-  .menu .home-footer .sector-shortcut [data-action=sectors] {padding:0 6px;display:flex;flex-direction:column;gap:0;align-items:center}
-  .menu .home-footer .sector-shortcut button {font-size:12px}
 }
 .cup-dialog,.cup-results {padding:8px}
 .cup-dialog .modal,.cup-results .cup-card {

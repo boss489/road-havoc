@@ -92,6 +92,7 @@ try{
       assert.equal(await p.locator('[data-action=sector-start]').getAttribute('data-sector'),s.id);
       await layout('.sector-list button,.sector-dialog button');
     }
+    assert.equal(await p.locator('.sector-list button:has(em)').getAttribute('data-sector'),'market');
     await shot(width+'-slalom');await action('close-modal');
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),'sectors');
     await action('race-menu');await tap('[data-mode=time]');
@@ -199,10 +200,13 @@ try{
   medals.sectors.slalom.time=6.41;
   medals.sectors.ice.time=7.11;
   await restore(medals);
+  assert.match(await p.locator('.sector-shortcut').innerText(),/GOLD 8[^]*언덕 슬라럼[^]*GOLD까지 0.06초/);
   await shot('medals-home');
   await action('sectors');
   assert.equal(await p.locator('[aria-pressed=true][data-sector]').getAttribute('data-sector'),'slalom');
   assert.match(await p.locator('.sector-route').innerText(),/GOLD까지 0.06초/);
+  assert.equal(await p.locator('.sector-progress .GOLD').count(),8);
+  assert.equal(await p.locator('.sector-list button:has(em)').getAttribute('data-sector'),'slalom');
   await shot('medals');await action('close-modal');await action('race-menu');
   assert.match(await p.locator('.race-choices .tour-hint').first().innerText(),/투어 2\/3 · 타임 어택 완주/);
   assert.deepEqual(await p.locator('.mode-card em').allTextContents(),['최고 2위','최고 4위']);

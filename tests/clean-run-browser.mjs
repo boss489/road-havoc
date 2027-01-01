@@ -249,7 +249,11 @@ try{
   }
   report.records=after.sectors;
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
-  assert.deepEqual(await profile(),after);await action('sectors');
+  assert.deepEqual(await profile(),after);
+  assert.match(await p.locator('.sector-shortcut').innerText(),/전 구간 GOLD/);
+  await action('sectors');
+  assert.equal(await p.locator('.sector-list em').count(),0);
+  assert.equal(await p.locator('.sector-progress .GOLD').count(),sectors.length);
   assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),sectors.length);
   await shot('all-clear');await action('sector-pace');
   assert.equal(await pace.getAttribute('aria-checked'),'false');

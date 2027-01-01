@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gateCrossing, project, sectorPoint } from '../src/sector-geometry.ts';
 import { Race } from '../src/race.ts';
 import { sectorResult } from '../src/clean-run-view.ts';
-import { sectors, medal, medalGoal, nextSector, recordSector, sectorRecords, type Sector } from '../src/clean-run.ts';
+import { sectors, medal, medalGoal, nextSector, sectorProgress, recordSector, sectorRecords, type Sector } from '../src/clean-run.ts';
 import { defaults, validateProfile, nextTour } from '../src/storage.ts';
 import { exportBackup, parseBackup } from '../src/save-backup.ts';
 import { emptyUpgrades, STEP } from '../src/data.ts';
@@ -266,6 +266,22 @@ test('six-sector saves can replay, improve, restore and resettle without paying 
   assert.equal(again.sectors.jump!.time,gold.time);
   assert.deepEqual(parseBackup(JSON.stringify(old)).profile,p);
   assert.deepEqual(sectorRecords({...again.sectors,jump:{time:8,split:2},slalom:{time:6,split:0}}),p.sectors);
+});
+
+test('the progress strip follows course order and counts only the best medal per sector',()=>{
+  const records=defaults().sectors;
+  assert.equal(sectorProgress(records).cleared,0);
+  records.canal={time:canal.silver,split:3};
+  records.market={time:market.limit,split:5};
+  records.ice={time:ice.gold,split:3};
+  const progress=sectorProgress(records);
+  assert.equal(progress.cleared,3);
+  assert.equal(progress.gold,1);
+  assert.deepEqual(progress.medals.slice(0,4),['BRONZE',undefined,'SILVER','GOLD']);
+  for(const s of sectors)records[s.id]={time:s.silver,split:1};
+  assert.equal(sectorProgress(records).allGold,false);
+  for(const s of sectors)records[s.id]={time:s.gold,split:1};
+  assert.equal(sectorProgress(records).allGold,true);
 });
 
 test('unfinished runs, first clears and attainable medals guide the next drive',()=>{

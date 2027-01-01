@@ -2,7 +2,7 @@ import { CIRCUITS } from './circuits.ts';
 import { project, sectorPoint } from './sector-geometry.ts';
 import { rockAdvice, ROCK_WARNING } from './rockfall.ts';
 import { courseArt } from './tour.ts';
-import { faults, speedKmh, medal, medalGoal, nextSector, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
+import { faults, speedKmh, medal, medalGoal, nextSector, sectorProgress, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
 import type { Race } from './race.ts';
 import type { Track } from './track.ts';
 
@@ -31,12 +31,14 @@ function goalText(s:Sector,records:SectorRecords){
 
 export function sectorShortcut(records:SectorRecords,retry?:string){
   const plan=nextSector(records,retry),s=plan.sector;
+  const {cleared,gold,allGold}=sectorProgress(records);
+  const finished=allGold&&!plan.retry;
   return `<div class="sector-shortcut">
     <button data-action="sectors" aria-haspopup="dialog">
       <img src="${courseArt(s.region)}" alt="">
-      <b>구간 도전 ${Object.keys(records).length}/${sectors.length}</b>
-      <strong>${s.title}</strong>
-      <small>${goalText(s,records)}</small>
+      <b>구간 도전 ${cleared}/${sectors.length}${gold&&!finished?' · GOLD '+gold:''}</b>
+      <strong>${finished?'전 구간 GOLD':s.title}</strong>
+      ${finished||plan.retry?'':'<small>'+goalText(s,records)+'</small>'}
     </button>
     ${plan.retry?`<button data-action="retry-drive" data-sector="${s.id}" aria-label="${s.title} 처음부터 재도전">재도전</button>`:''}
   </div>`;
@@ -44,9 +46,16 @@ export function sectorShortcut(records:SectorRecords,retry?:string){
 
 export function sectorMenu(track:Track,records:SectorRecords,selected:Sector,pace:boolean){
   const s=selected,best=records[s.id];
+  const {medals,cleared,gold,allGold}=sectorProgress(records);
+  // Keep the progression target visible while browsing or retrying another drive.
+  const recommended=allGold?undefined:nextSector(records).sector;
   return `<div class="sector-banner" style="--poster:url('${new URL(courseArt(s.region),document.baseURI).href}')">
-      <p>${CIRCUITS[s.region].name} · ${Object.keys(records).length}/${sectors.length} 완주</p><h2>${s.title}</h2>
-      <div class="sector-options"><span>기본 VIPER GT · 무료 도전</span>
+      <p>${CIRCUITS[s.region].name}<span>기본 VIPER GT · 무료</span></p><h2>${s.title}</h2>
+      <div class="sector-options">
+        <div class="sector-progress">
+          완주 ${cleared}/${sectors.length} · <b>GOLD ${gold}</b>
+          <div aria-hidden="true">${medals.map(m=>`<i class="${m??''}"></i>`).join('')}</div>
+        </div>
         <button data-action="sector-pace" role="switch" aria-checked="${pace}" aria-label="최고 기록 비교">최고 기록 비교</button>
       </div>
     </div>
@@ -55,8 +64,9 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector,pac
         const record=records[entry.id];
         return `<button data-action="sector-select" data-sector="${entry.id}" aria-pressed="${entry===s}">
           <img src="${courseArt(entry.region)}" alt="">
+          ${entry===recommended?'<em>추천</em>':''}
           <strong><i>${String(i+1).padStart(2,'0')}</i> ${entry.title}</strong>
-          <small>${record?medal(entry,record.time)+' · '+seconds(record.time):entry.limit+'초 · +'+entry.reward+' CR'}</small>
+          <small>${record?medals[i]+' · '+seconds(record.time):entry.limit+'초 · +'+entry.reward+' CR'}</small>
         </button>`;
       }).join('')}</div>
       <div class="sector-route" aria-live="polite">${route(track,s)}

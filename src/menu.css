@@ -191,7 +191,10 @@
 .grid-machine button .icon {width:17px}
 .grid-plan {width:50%;padding:clamp(20px,4vw,65px)}
 .grid-kicker {font-weight:bold;letter-spacing:2px;font-size:15px;display:flex;align-items:center;gap:10px}
-.grid-kicker span {color:white}
+.grid-kicker span {color:white;letter-spacing:0}
+.grid-options [data-action=race-menu] {padding-block:2px}
+.grid-options small {display:block;color:#b4cedf;font-size:12px;font-weight:500;line-height:1.25}
+.home-challenges {display:flex;gap:6px}
 .grid-plan h1 {font-size:clamp(59px,6.4vw,100px);font-style:italic;letter-spacing:-.035em;line-height:.89;margin:18px 0}
 .grid-plan .hero-description {margin:0;min-height:0;max-width:none;font-size:15px;line-height:1.5;color:#cfdae7;text-wrap:pretty}
 .grid-plan .hero-cta {margin-top:26px;width:100%;max-width:390px;display:flex;justify-content:space-between;font-size:17px;min-height:54px}
@@ -233,6 +236,7 @@
   .home-footer {margin-top:4px}
   .grid-hero {min-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
   .grid-plan {padding:12px 16px;width:54%}
+  .grid-kicker {font-size:12px;gap:7px}
   .grid-plan h1 {font-size:clamp(31px,6vw,55px);margin:10px 0}
   .grid-plan .hero-description {font-size:12px}
   .grid-plan .hero-cta {margin-top:12px;font-size:14px;min-height:44px}

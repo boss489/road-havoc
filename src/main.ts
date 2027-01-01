@@ -4,7 +4,7 @@ import './clean-run.css';
 import './garage.css';
 import './rally.css';
 import { cupCard, rallyHUD } from './rally-view.ts';
-import { stages, nextDouble, recordLeg } from './rally.ts';
+import { stages, nextDouble, recordLeg, total } from './rally.ts';
 import { collection, comparisonView } from './garage-view.ts';
 import {offlineDialog, offlineAction, setupOffline, showOfflineStatus} from './offline.ts';
 import { speedKmh, sectors, recordSector, nextSector } from './clean-run.ts';
@@ -66,7 +66,7 @@ function tourPlan(){
   return {...plan,title,hint};
 }
 function renderHome(){
-  const plan=tourPlan();
+  const plan=tourPlan(),legs=profile.cup.current;
   const c=CARS.find(c=>c.id===profile.selected)!;
   page='home';
   returnToSetup=false;
@@ -82,13 +82,13 @@ function renderHome(){
           <button data-action="garage" aria-label="차량 변경">${icon('garage')}${c.name} ${icon('right')}</button>
         </div>
         <div class="grid-plan hero-copy">
-          <p class="grid-kicker">${icon('flag')} WORLD TOUR <span>/ ${String(plan.region+1).padStart(2,'0')}</span></p>
+          <p class="grid-kicker">${icon('flag')} WORLD TOUR <span>/ ${String(plan.region+1).padStart(2,'0')} · ${plan.complete?'투어 완료':plan.mode==='boss'?'보스전 개방':'3종 완주 → 보스전'}</span></p>
           <h1 class="${CIRCUITS[plan.region].name.length>14?'long-name':''}">${CIRCUITS[plan.region].name}</h1>
           <p class="hero-description">${plan.hint}</p>
           <button class="primary hero-cta" data-action="continue">${plan.title} ${icon('arrow')}</button>
           <div class="grid-options">
             ${plan.mode==='boss'?`<button class="secondary" data-action="classic">일반 경기 · ${profile.settings.racers}대</button>`:''}
-            <button class="secondary" data-action="race-menu">${icon('bolt')}빠른 경기</button>
+            <button class="secondary" data-action="race-menu" aria-label="빠른 경기" aria-description="코스와 종목 선택">${icon('bolt')}<span>빠른 경기<small>코스·종목 선택</small></span></button>
             <button class="secondary" data-action="online-menu">친구 대전 · 2–4인</button>
           </div>
         </div>
@@ -96,8 +96,13 @@ function renderHome(){
       <footer class="home-footer">
         <button data-action="offline" aria-haspopup="dialog">${icon('download')}<b>오프라인</b></button>
         <span>${storageBackend==='unavailable'?'저장 불가':'<i class="live-dot"></i>LOCAL SAVE'}</span>
-        ${sectorShortcut(profile.sectors,retrySector)}
-        <button data-action="cup" aria-haspopup="dialog">${icon('flag')}랠리 컵${profile.cup.current.length?' '+(profile.cup.current.length+1)+'/3':''}</button>
+        <div class="home-challenges">
+          ${sectorShortcut(profile.sectors,retrySector)}
+          <button data-action="cup" aria-haspopup="dialog">
+            <b>${icon('flag')}랠리 컵${legs.length?` ${legs.length+1}/${stages.length}`:''}</b>
+            <small>${legs.length?`누적 ${total(legs).points}점`:`${stages.length}연전 점수 합산`}</small>
+          </button>
+        </div>
         <button data-action="achievements">${icon('cup')}업적</button>
         <button data-action="help">${icon('map')}운전 가이드</button>
       </footer>

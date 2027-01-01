@@ -48,6 +48,14 @@ export function sectorRecords(value:unknown){
   return records;
 }
 export const medal=(s:Sector,t:number)=>t<=s.gold?'GOLD':t<=s.silver?'SILVER':'BRONZE';
+export function sectorProgress(records:SectorRecords){
+  const medals=sectors.map(s=>{
+    const best=records[s.id];
+    return best&&medal(s,best.time);
+  });
+  const gold=medals.filter(m=>m==='GOLD').length;
+  return {medals,cleared:medals.filter(Boolean).length,gold,allGold:gold===sectors.length};
+}
 export function medalGoal(s:Sector,time:number){
   if(time<=s.gold)return;
   const silver=time>s.silver;
