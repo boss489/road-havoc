@@ -1,6 +1,7 @@
 import { STEP, clamp } from './data.ts';
 import { damage } from './physics.ts';
 import { resolveTrafficContact,type TrafficHull } from './traffic-contact.ts';
+import { TrafficPass } from './traffic-pass.ts';
 import type { Track } from './track.ts';
 import type { Race } from './race.ts';
 
@@ -91,6 +92,12 @@ export class Traffic{
   lanes:LaneCar[];
   private track:Track;
   private contactTimes=new WeakMap<object,Map<number,number>>();
+  private passFeedback=new WeakMap<LaneCar,Map<number,TrafficPass>>();
+  private passFor(c:LaneCar,id:number){
+    let racers=this.passFeedback.get(c);if(!racers){racers=new Map();this.passFeedback.set(c,racers);}
+    let state=racers.get(id);if(!state){state=new TrafficPass();racers.set(id,state);}
+    return state;
+  }
   constructor(track:Track){
     this.track=track;
     this.lanes=(routes[track.region]??[]).map(laneCar);
@@ -149,6 +156,7 @@ export class Traffic{
       const b=r.body,bit=1<<r.id;
       const hit=resolveTrafficContact(b,hull);
       if(!hit){if(Math.hypot(b.x-c.x,b.y-c.y)>(c.length+b.spec.length)/2+65){last.delete(r.id);c.hit&=~bit;}continue;}
+      if('route' in c&&race.humanIds.has(r.id))this.passFor(c,r.id).contact(c.pass);
       race.cleanRun?.fail('bus');
       // Fade-in/fade-out remains solid when visible; no surprise damage when
       // an encounter spawns alongside a racer. A shield blocks damage only.
@@ -168,6 +176,17 @@ export class Traffic{
       const p=this.track.at(c.s-c.speed*dt),offset=Math.sign(c.speed)*p.width*.235;
       const px=p.x-Math.sin(p.heading)*offset,py=p.y+Math.cos(p.heading)*offset;
       this.contact(race,c,{...c,px,py,vx:(c.x-px)/dt,vy:(c.y-py)/dt},c.speed<0?'대향차 접촉':`저속 ${vehicleName(c)} 접촉`,c.active);
+      if(!race.cleanRun&&!race.practice){
+        const road=this.track.at(c.s),fx=Math.cos(road.heading),fy=Math.sin(road.heading);
+        for(const r of race.racers){
+          if(!race.humanIds.has(r.id)||r.finished||r.destroyed>0)continue;
+          const b=r.body,dx=c.x-b.x,dy=c.y-b.y,along=dx*fx+dy*fy,side=Math.abs(-dx*fy+dy*fx);
+          const p=this.track.at(r.s),offset=-(b.x-p.x)*Math.sin(p.heading)+(b.y-p.y)*Math.cos(p.heading);
+          const driving=b.z<1&&b.invincible<=0&&b.vx*fx+b.vy*fy>60&&Math.abs(offset)<p.width*.5-b.spec.width*.5&&b.forwardSpeed-c.speed>30;
+          if(this.passFor(c,r.id).sample(c.pass,c.active,along,side,(c.length+b.spec.length)*.5,(c.width+b.spec.width)*.5,driving))
+            race.emit('near',r,1,c.speed<0?'대향차 회피 성공':vehicleName(c)+' 추월 성공',b.x,b.y);
+        }
+      }
     }
     for(const c of this.cars){
       if(!c.visible||Math.abs(c.x-c.point.x)>(c.point.width+c.length)/2+70){this.contactTimes.delete(c);continue;}

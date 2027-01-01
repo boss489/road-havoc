@@ -23,7 +23,8 @@ import { prepareCars } from './models.ts';
 import { defaults, loadProfile, saveProfile, loadGhost, saveGhost, storageWarning, storageBackend, recoveryProfile, awardRace, bossPrize, nextTour, regionUnlocked, bossUnlocked, tourPoints, type Profile } from './storage.ts';
 import { Track } from './track.ts';
 import { hasCrosswalk } from './patrol.ts';
-import { crossingNow,hasRoadJunctions,hasTraffic,junctions,vehicleName } from './traffic.ts';
+import { hasRoadJunctions,hasTraffic,junctions } from './traffic.ts';
+import {laneAdvice,crossingAdvice} from './traffic-advice.ts';
 import { ROCK_WARNING, rockAdvice } from './rockfall.ts';
 import { CIRCUITS, DIFFICULTY_LABELS, MAGMA_RIFT, TOUR_COUNT } from './circuits.ts';
 import { goals, harborEntry, harborExit } from './sunset.ts';
@@ -395,19 +396,17 @@ function frame(r:Race,fps:number,full=true){
     if(walk&&patrol){dangerKey='crosswalk-'+patrol.site.s;dangerPan=0;}
     else if(car){dangerKey='crossing-'+car.point.s+'-'+car.pass;dangerPan=direction==='→'?-.65:.65;}
     else if(lane){dangerKey='lane-'+lane.route.start+'-'+lane.pass;dangerPan=lane.speed<0?-.68:.68;}
-    const message=r.cleanRun?'':walk?'⚠ 보행자 횡단 · 감속':car?`⚠ ${car.bus?'버스':'승용차'} ${direction}  ${crossingNow(car)?'횡단 중':'접근'}`:
-      lane?lane.speed<0?'↓ 대향차 · 왼쪽':`↑ 저속 ${vehicleName(lane)} · 오른쪽`:patrol?.message??'';
+    const advice=!walk?(car?crossingAdvice(r.track,car,b,r.player.s):lane?laneAdvice(r.track,lane,b,r.player.s):undefined):undefined;
+    const message=r.cleanRun?'':walk?'⚠ 보행자 횡단 · 감속':advice?.text??patrol?.message??'';
     if((message||el.classList.contains('rock-alert'))&&el.textContent!==message)el.textContent=message;
     el.classList.toggle('rock-alert',!!message);
+    el.classList.toggle('traffic-alert',!!message);
+    el.classList.toggle('rock-safe',!!message&&!!advice?.clear);
+    el.classList.toggle('rock-urgent',!!message&&!!advice?.urgent);
     if(patrol)el.classList.toggle('pursuit',!!patrol.message&&!walk&&!car&&!lane);
     if(walk&&patrol)el.style.setProperty('--until',String(clamp((patrol.site.s-r.player.s)/1480,0,1)));
-    else if(lane&&!car){
-      const eta=(lane.s-r.player.s-(lane.length+b.spec.length)*.5)/Math.max(40,b.forwardSpeed-lane.speed);
-      el.style.setProperty('--until',String(clamp(eta/2.15,0,1)));
-    }else if(car){
-      const duration=(car.point.width+car.length+60)/2/Math.abs(car.speed);
-      el.style.setProperty('--until',String(clamp((car.seconds+duration)/(2.65+duration),0,1)));
-    }else if(patrol?.message)el.style.setProperty('--until',String(patrol.heat));
+    else if(advice)el.style.setProperty('--until',String(advice.until));
+    else if(patrol?.message)el.style.setProperty('--until',String(patrol.heat));
   }
   sound.danger(dangerKey,dangerPan);
   // Timed gates, split deltas and the speedometer must agree on the same step.
@@ -521,7 +520,7 @@ async function startRace(prepared?:Race,practice=false,car=profile.selected){
   result=undefined;resultSaved=false;page='loading';
   sound.pauseRace();sound.settings(profile.settings);sound.unlock();ui.className='loading-ui';ui.innerHTML=`<div class="loading-screen"><span class="brand-stripes">///</span><h1>ROAD HAVOC</h1><p>PREPARING ${CIRCUITS[prepared?.track.region??profile.selectedRegion].name}</p><div class="load-bar"><b></b></div><small>노면을 읽고, 코너를 지배하세요.</small></div>`;
   document.body.classList.add('racing');
-  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&(race.cleanRun?.sector.id==='jump'||race.traffic?.ahead(race.player.s)))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.toggle('rock-safe-notice',e.text==='화산암 회피 성공'||e.text==='보호막으로 낙석 방어');el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
+  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&(race.cleanRun?.sector.id==='jump'||race.traffic?.ahead(race.player.s)))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.toggle('rock-safe-notice',e.text==='화산암 회피 성공'||e.text==='보호막으로 낙석 방어'||e.text==='대향차 회피 성공'||e.text.endsWith(' 추월 성공'));el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
   scene!.ghost=!prepared&&mode==='time'?await loadGhost(profile.selectedRegion):undefined;
   const next=prepared??(practice?Race.lesson():new Race(car,profile.upgrades[car]??emptyUpgrades(),mode,Date.now(),profile.settings.racers,profile.selectedRegion));
   await prepareCars(next.racers.map(driver=>driver.body.spec));

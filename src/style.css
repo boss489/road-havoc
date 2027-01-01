@@ -277,3 +277,9 @@
 #guide.rock-alert.rock-safe:not(:empty){border-color:#8bf0dc;background:#10292bf5;color:#d6fff2}
 #guide.rock-alert.rock-urgent:not(.rock-safe){border-color:#ff8a72;color:#ffe9d6}
 #race-notice.rock-safe-notice{color:#b0ffe9;text-shadow:0 3px 12px #0a2930,0 0 20px #257b6a}
+/* Traffic warnings have their own lane status. Keep the item in the central
+   header on short wide screens, not stacked into the long road warning. */
+@media(orientation:landscape) and (max-height:540px){
+  .race-ui:has(#guide.traffic-alert) .item-status{position:relative;inset:auto;margin:4px auto 0;max-width:124px}
+  .race-ui:has(#guide.traffic-alert) #online-status{top:calc(var(--rock-y) + 34px)}
+}
