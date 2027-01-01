@@ -94,6 +94,12 @@ export class Race {
     return race;
   }
   get standings(){return [...this.racers].sort((a,b)=>a.finished&&b.finished?a.finished-b.finished:a.finished?-1:b.finished?1:b.progress-a.progress);}
+  nitroStyle(r:Racer){
+    if(this.networked||this.humanIds.has(r.id)||(this.mode!=='classic'&&this.mode!=='combat'))return;
+    if(r.personality==='technical')return 'LATE';
+    if(r.personality==='defensive')return 'GUARD';
+    return 'RUSH';
+  }
   emit(type:RaceEvent['type'],r:Racer,value=1,text?:string,x=r.body.x,y=r.body.y,item?:Item){const event:RaceEvent={type,x,y,value,racer:r.id,text,item};this.events.push(event);return event;}
   ai(r:Racer) {
     const b=r.body,speed=Math.hypot(b.vx,b.vy),p=this.track.at(r.s),look=100+speed*.36;
@@ -187,7 +193,21 @@ export class Race {
     r.input.brake=speed>targetSpeed+15;
     r.input.drift=false;
     const straight=crossing===undefined&&!traffic&&targetSpeed>b.spec.speed*.98&&Math.abs(error)<.13&&!lead&&b.oilTime===0;
-    r.input.boost=b.nitro>8&&straight&&!attacking&&!staging;
+    // Styles only withhold normal tank boost. Traffic, braking and scripted
+    // attacks still take priority, and no driver gets extra fuel or power.
+    // Keep the original pack spacing through the opening cross-traffic dodge.
+    const junction=this.traffic?.cars[0];
+    const style=junction&&r.progress<junction.point.s+90?undefined:this.nitroStyle(r);
+    let ready:boolean=b.nitro>8&&straight&&!attacking&&!staging;
+    if(style&&escape!==undefined)ready=false;
+    if(style==='LATE'&&b.forwardSpeed<b.spec.speed*.85)ready=false;
+    // Reserve roughly one second for a car on our rear quarter or the run home.
+    // Wait for a refill before starting another burst (e.g. VOLT regenerates).
+    if(ready&&style==='GUARD'&&b.nitro<=(r.input.boost?32:44)&&r.progress<this.track.length*3-850){
+      ready=threats.some(o=>!o.r.finished&&o.ahead>=-190&&o.ahead<=15&&
+        Math.abs(o.side)<125&&Math.abs(o.r.progress-r.progress)<220);
+    }
+    r.input.boost=ready;
     if(attacking&&charge.phase==='warning'&&targetSpeed>speed+180)r.input.boost=true;
     if(r.input.boost){r.input.throttle=1;r.input.brake=false;}
     const incoming=this.projectiles.some(o=>o.target===r.id&&Math.hypot(o.x-b.x,o.y-b.y)<650);
