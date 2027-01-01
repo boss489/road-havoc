@@ -102,7 +102,7 @@ export class RoadScene {
     this.setCircuit(race.track);
     for(const view of [...this.roadUsers,...this.laneUsers])release(view.root);
     if(this.markers)release(this.markers.root);
-    this.markers=race.cleanRun?sectorMarkers(race):undefined;
+    this.markers=race.sprint?sectorMarkers(race):undefined;
     if(this.markers)this.world.add(this.markers.root);
     if(this.patrol)release(this.patrol.root);
     this.patrol=race.patrol?patrolView(race,race.patrol):undefined;
@@ -168,7 +168,7 @@ export class RoadScene {
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
     const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.countdown(count);}if(!race.player.finished&&!race.result){const player=race.player;const road=race.track.material(player.s);const offroad=player.nearestDistance>race.track.at(player.s).width*.5;sound.drive(player.body,offroad&&road==='asphalt'?'gravel':road,player.input.throttle);}
     this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0||!!impact);
-    if(race.cleanRun?.done&&!this.finished){this.finished=true;race.paused=true;this.onFinish(race);}
+    if(race.sprint?.done&&!this.finished){this.finished=true;race.paused=true;this.onFinish(race);}
     if(race.result&&(!race.networked||race.matchOver)&&!this.finished){this.resultDelay+=dt;if(this.resultDelay>1.7){this.finished=true;race.paused=true;sound.result();this.onFinish(race);}}
   }
   updateCamera(dt:number,t:number,immediate=false){

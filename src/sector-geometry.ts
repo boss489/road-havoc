@@ -1,4 +1,3 @@
-import type { Sector } from './clean-run.ts';
 import type { Body } from './physics.ts';
 import type { Point, Sample, Track } from './track.ts';
 
@@ -18,7 +17,7 @@ export const slalom={
 } as const;
 
 // Spawn, map, road paint and scoring must all use the same route.
-export function sectorPoint(track:Track,sector:Sector,d:number):Sample{
+export function sectorPoint(track:Track,sector:{id:string},d:number):Sample{
   if(sector.id!=='jump')return track.at(d);
   const ramp=track.shortcut[14],first=track.shortcut[0],last=track.shortcut.at(-1)!;
   const scale=(last.s-first.s)/Math.hypot(last.x-first.x,last.y-first.y);

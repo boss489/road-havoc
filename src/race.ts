@@ -1,3 +1,4 @@
+import { RallyRun, type Stage } from './rally.ts';
 import { sectorPoint } from './sector-geometry.ts';
 import { CleanRun, type Sector } from './clean-run.ts';
 import {surfaces} from './terrain.ts';
@@ -19,6 +20,8 @@ export class Race {
   track:Track;
   practice=false;
   cleanRun?:CleanRun;
+  rally?:RallyRun;
+  get sprint(){return this.rally??this.cleanRun;}
   sunset?:Sunset;
   rockfall?:Rockfall;
   traffic?:Traffic;
@@ -56,12 +59,22 @@ export class Race {
   static sector(sector:Sector){
     const race=new Race('viper',emptyUpgrades(),'classic',1,1,sector.region);
     race.cleanRun=new CleanRun(sector);
-    race.countdown=2;race.hazards=[];
     race.pickups=sector.id==='jump'?race.pickups.filter(p=>p.kind==='jump'):[];
     // Close the uphill slalom to the oncoming pace car, including on slow runs.
     if(sector.id==='slalom')race.traffic!.lanes=[];
     race.traffic!.sync(sector.offset);
     race.patrol=sector.id==='canal'?new Patrol(race.track,sector.offset):undefined;
+    return race.startSprint();
+  }
+  static rallyStage(stage:Stage,double:boolean){
+    const race=new Race('viper',emptyUpgrades(),'classic',1,1,stage.region);
+    race.rally=new RallyRun(stage,double);
+    race.traffic=undefined;race.patrol=undefined;race.pickups=[];
+    return race.startSprint();
+  }
+  private startSprint(){
+    const race=this,sector=race.sprint!.sector;
+    race.countdown=2;race.hazards=[];
     const p=race.player,b=p.body,point=sectorPoint(race.track,sector,sector.start);
     p.s=p.previousS=p.progress=point.s;
     p.gate=Math.floor(point.s/race.track.length*race.track.gates)+1;
@@ -185,7 +198,7 @@ export class Race {
     r.input.item=!attacking&&!!r.item&&r.itemCooldown<=0&&uses[r.item];
   }
   reset(r:Racer,penalty=true) {
-    if(this.cleanRun){this.cleanRun.fail('reset');return;}
+    if(this.sprint){this.sprint.fail('reset');return;}
     this.aiMotion.delete(r);this.sunset?.reset(r);
     if(r===this.player)this.patrol?.reset();
     const safeS=Math.min(r.progress, r.gate*this.track.length/this.track.gates)-65,p=this.track.at(safeS);
@@ -194,7 +207,7 @@ export class Race {
     if(penalty){r.respawns++;r.body.nitro=Math.max(0,r.body.nitro-12);}
   }
   update(dt=STEP) {
-    if(this.paused||this.cleanRun?.done)return;
+    if(this.paused||this.sprint?.done)return;
     this.tick++;this.elapsed+=dt;
     if(this.countdown>0){this.countdown-=dt;return;}
     this.time+=dt;
@@ -223,7 +236,7 @@ export class Race {
       const surface=offroad?.54:near.branch&&this.track.region===0?.75:1;
       const prevDrift=b.drifting,charge=b.driftCharge,prevZ=b.z;
       // A held sector brake stays stopped until release, without shifting into reverse.
-      const input=this.cleanRun&&(r.input.brake||r.input.drift)?{...r.input,brake:true,drift:false,throttle:0}:r.input;
+      const input=this.sprint&&(r.input.brake||r.input.drift)?{...r.input,brake:true,drift:false,throttle:0}:r.input;
       stepBody(b,input,dt,surface,near.curvature,this.track,near.s);
       if(prevDrift&&!b.drifting&&charge>.4)this.emit('drift',r,charge,charge>2.4?'PERFECT DRIFT':charge>1.25?'GREAT DRIFT':'CLEAN DRIFT');
       if(prevZ>0&&b.z===0)this.emit('jump',r,1,'CLEAN LANDING');
@@ -250,7 +263,7 @@ export class Race {
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     this.traffic?.update(this,dt);
     this.patrol?.update(this,dt);
-    if(this.cleanRun){this.cleanRun.update(this,dt);return;}
+    if(this.sprint){this.sprint.update(this,dt);return;}
     this.rockfall?.update(this);
     // Measure actual post-contact motion, not the pre-wall throttle target.
     // AI can back away when a solid bus/rail blocks it; human steering is unchanged.
@@ -291,7 +304,7 @@ export class Race {
     const b=r.body;
     for(const rail of this.track.barriers){
       const hit=barrierContact(b,rail);if(!hit)continue;
-      this.cleanRun?.fail('wall');
+      this.sprint?.fail('wall');
       const {nx,ny,depth}=hit,out=b.vx*nx+b.vy*ny;
       b.x-=nx*(depth+.1);b.y-=ny*(depth+.1);
       if(out>0){

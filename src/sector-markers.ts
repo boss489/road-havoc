@@ -6,7 +6,7 @@ import type { Race } from './race.ts';
 // One mesh for the painted gates and one for the signal. Follow the actual
 // crown and grade in short strips, so the signs follow the road surface.
 export function sectorMarkers(r:Race){
-  const run=r.cleanRun!,{start,split,end,id}=run.sector,track=r.track;
+  const run=r.sprint!,{start,split,end,id}=run.sector,track=r.track;
   const point=(d:number)=>sectorPoint(track,run.sector,d);
   const root=new THREE.Group(),paint=new THREE.Group(),signal=new THREE.Group();
   function stripe(group:THREE.Group,s:number,color:string,depth:number,leftOnly=false,checker=false){
@@ -34,7 +34,22 @@ export function sectorMarkers(r:Race){
     for(const side of [-1,1])mark(paint,s,lane+side*.044,color,44,10,-side*.82);
   }
   if(start>0)stripe(paint,start+50,'#7affc8',10);
-  if(run.sector.id==='jump'){
+  if(run.sector.id==='apex'){
+    const {min,max}=run.sector,lane=(min+max)/2/point(split).width;
+    mark(paint,split,lane,'#67ffca',36,max-min);
+    mark(paint,split+23,lane,'#ffffff',6,max-min);
+    for(let d=split-420;d<split-30;d+=95)chevron(d,lane,'#67ffca');
+  }else if(id==='pulse'||id==='dock'){
+    const color=id==='pulse'?'#37d9ff':'#ffbf41';
+    stripe(paint,split,color,22);
+    stripe(paint,split+24,'#ffffff',6);
+    for(let d=split-480;d<split-40;d+=100){
+      for(const side of [-.28,.28]){
+        if(id==='pulse')chevron(d,side,color);
+        else mark(paint,d,side,color,12,80);
+      }
+    }
+  }else if(run.sector.id==='jump'){
     const {boostStart,boostEnd,zoneEnd,halfWidth}=run.sector;
     for(let s=boostStart;s<=boostEnd;s+=40){
       for(const side of [-1,1])mark(paint,s,side*.12,'#42ddff',39,12,-side*.65);
@@ -82,11 +97,11 @@ export function sectorMarkers(r:Race){
   stripe(paint,end,'#ffffff',20,false,true);
   stripe(paint,end+18,'#78ffba',7);
   add(paint);
-  const stop=run.stopLine(r);
+  const stop=r.cleanRun?.stopLine(r);
   if(stop!==undefined)stripe(signal,stop,'#ffffff',18);
   const bar=signal.children.length?add(signal):undefined;
   function update(){
-    const hold=id==='ice'||id==='jump'?!run.split:run.wait(r)>0;
+    const hold=id==='ice'||id==='jump'?!run.split:(r.cleanRun?.wait(r)??0)>0;
     bar?.color.set(hold?'#ffb827':'#56ff95');
   }
   update();

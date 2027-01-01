@@ -11,7 +11,7 @@ let safeToReload:()=>boolean;
 export const offlineDialog = `
   <p class="eyebrow" id="network"></p><h2>오프라인 플레이</h2>
   <p id="download-status" role="status"></p>
-  <p>모든 코스와 구간 도전, 기본 음악과 주행음을 저장합니다. 친구 대전은 인터넷에 연결해야 합니다.</p>
+  <p>모든 코스와 구간 도전, 랠리 컵, 기본 음악과 주행음을 저장합니다. 친구 대전은 인터넷에 연결해야 합니다.</p>
   <button class="primary" data-offline="prepare">게임 저장 · 약 13 MB</button>
   <button class="primary" data-offline="apply">업데이트 후 다시 열기</button>
   <button class="secondary" data-offline="check">업데이트 확인</button>

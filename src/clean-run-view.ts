@@ -66,7 +66,7 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
 
 // The pointer tracks distance on the approach and in flight, then the
 // position of the car between the lane boundaries on exit and in slalom.
-function aim(guide:HTMLElement,value:number,min:number,max:number,from:number,to:number,color:string){
+export function aim(guide:HTMLElement,value:number,min:number,max:number,from:number,to:number,color:string){
   const percent=(n:number)=>Math.max(0,Math.min(100,100*(n-min)/(max-min)))+'%';
   guide.classList.add('aim');
   guide.style.setProperty('--unit',String(Math.max(0,Math.min(1,(value-min)/(max-min)))));
