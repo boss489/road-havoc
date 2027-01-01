@@ -57,7 +57,7 @@ export class Controls {
         const action=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-control]')?.dataset.control??'';
         const current=this.pointers.get(e.pointerId);if(secondaryActions[action]===current)return;
         if(action!==current)this.tapStarts.delete(e.pointerId);
-        this.setAction(e.pointerId,['left','right','throttle','drift','boost'].includes(action)?action:'');
+        this.setAction(e.pointerId,['left','right','throttle','drift','boost','brake'].includes(action)?action:'');
       }
     });
     const release=(e:PointerEvent)=>{

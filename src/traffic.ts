@@ -29,8 +29,9 @@ function vehicle(point:Junction){
   return {point,x:0,y:0,heading:0,length:0,width:0,pass:-1,speed:0,seconds:0,bus:false,visible:false,hit:0};
 }
 export type Civilian=ReturnType<typeof vehicle>;
+export const crossingClearance=(c:Civilian)=>(c.point.width+c.length)/2+30;
 export function crossingNow(c:Civilian){
-  return Math.abs(c.x-c.point.x)<(c.point.width+c.length)/2+30;
+  return Math.abs(c.x-c.point.x)<crossingClearance(c);
 }
 
 // Endpoints include the visible approaches. Positive speed follows the
@@ -148,6 +149,7 @@ export class Traffic{
       const b=r.body,bit=1<<r.id;
       const hit=resolveTrafficContact(b,hull);
       if(!hit){if(Math.hypot(b.x-c.x,b.y-c.y)>(c.length+b.spec.length)/2+65){last.delete(r.id);c.hit&=~bit;}continue;}
+      race.cleanRun?.fail('bus');
       // Fade-in/fade-out remains solid when visible; no surprise damage when
       // an encounter spawns alongside a racer. A shield blocks damage only.
       if(!armed||hit.speed<28||last.has(r.id))continue;
@@ -160,7 +162,7 @@ export class Traffic{
     }
   }
   update(race:Race,dt=STEP){
-    this.sync(race.time);
+    this.sync(race.time+(race.cleanRun?.sector.offset??0));
     for(const c of this.lanes){
       if(!c.visible||c.opacity<.1){this.contactTimes.delete(c);continue;}
       const p=this.track.at(c.s-c.speed*dt),offset=Math.sign(c.speed)*p.width*.235;

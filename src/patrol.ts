@@ -22,6 +22,7 @@ export class Patrol {
   direction=1;
   offset=0;
   signal=false;
+  signalRemaining=0;
   walking=false;
   person={x:0,y:0,heading:0,length:16,width:18};
   unit={s:0,x:0,y:0,heading:0,opacity:0};
@@ -37,10 +38,10 @@ export class Patrol {
       default:return '';
     }
   }
-  constructor(track:Track){
+  constructor(track:Track,elapsed=0){
     const [s,first]=sites[track.region];
     this.site=track.at(s);
-    this.first=first;
+    this.first=first-elapsed;
     this.offset=-this.curb;
     this.position();
   }
@@ -65,7 +66,7 @@ export class Patrol {
     this.phase=phase;this.elapsed=0;this.heat=0;this.far=0;
   }
   reset(){
-    this.change('idle');this.unit.opacity=0;this.signal=false;
+    this.change('idle');this.unit.opacity=0;this.signal=false;this.signalRemaining=0;
   }
   private cross(r:Race,dt:number){
     const pass=Math.floor((r.time-this.first+8)/16),age=r.time-this.first-pass*16;
@@ -75,13 +76,14 @@ export class Patrol {
       this.pass=pass;this.retreat=0;
     }
     this.signal=!this.retreat&&age>=-walk-2&&age<walk;
+    this.signalRemaining=this.signal?walk-age:0;
     this.walking=Math.abs(age)<walk;
     if(this.retreat){
       this.offset+=clamp(this.retreat-this.offset,-180*dt,180*dt);
       this.walking=this.offset!==this.retreat;
     }else this.offset=this.direction*this.curb*clamp(age/walk,-1,1);
     this.position();
-    if(!this.walking||this.retreat)return;
+    if(!this.walking||this.retreat||r.cleanRun)return;
     const p=r.player,b=p.body;
     const contact=Math.abs(p.s-this.site.s)<100&&barrierContact(b,this.person);
     if(contact||r.racers.some(a=>a!==p&&a.destroyed<=0&&Math.abs(a.s-this.site.s)<85&&barrierContact(a.body,this.person))){
@@ -90,7 +92,7 @@ export class Patrol {
       const side=Math.sign(this.offset)||-this.direction;
       this.retreat=side*this.curb;
       this.offset=side*Math.min(this.curb,Math.max(Math.abs(this.offset)+42,54));
-      this.position();this.signal=false;
+      this.position();this.signal=false;this.signalRemaining=0;
       if(contact&&this.phase==='idle'&&Math.hypot(b.vx,b.vy)>85&&b.invincible<=0){
         this.change('dispatch');
         this.unit.s=p.s-285;this.lane=0;this.speed=290;

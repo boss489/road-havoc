@@ -1,0 +1,164 @@
+// Production bundle, trusted touch input and a reproducible render clock.
+// No development hooks, vehicle teleports, autopilot or injected game state.
+import {chromium} from 'playwright';
+import {mkdir,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {routes} from './clean-run-route.ts';
+import {sectors} from '../src/clean-run.ts';
+
+const out=process.env.OUTPUT_DIR||'test-results/clean-run',base='http://127.0.0.1:49975/road-havoc/';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({args:['--single-process','--in-process-gpu']});
+const report={browser:browser.version(),runs:[],errors:[],shots:[]};
+try{
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+  await context.route('**/*',r=>r.request().url().startsWith(base)?
+    r.fulfill({path:'dist/'+(r.request().url().slice(base.length).split('?')[0]||'index.html')}):r.abort());
+  const p=await context.newPage(),cdp=await context.newCDPSession(p);
+  p.setDefaultTimeout(15000);
+  p.on('pageerror',e=>report.errors.push(e.message));
+  p.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
+  p.on('response',r=>{if(r.status()>=400)report.errors.push(r.url());});
+  await p.addInitScript(()=>{
+    const raf=requestAnimationFrame.bind(window);
+    let queue=[],time=0;
+    window.requestAnimationFrame=fn=>document.body?.classList.contains('racing')?queue.push(fn):raf(fn);
+    window.advance=n=>{
+      for(let i=0;i<n;i++){
+        const frames=queue;queue=[];time+=100;
+        for(const fn of frames)fn(time);
+      }
+    };
+    window.touches=[];
+    addEventListener('pointerdown',e=>window.touches.push([e.target.closest('button')?.dataset.control,e.pointerType,e.isTrusted]),true);
+  });
+  const step=n=>p.evaluate(n=>window.advance(n),n);
+  const shot=async name=>{
+    report.shots.push(name);
+    await p.screenshot({path:out+'/'+name+'.png'});
+  };
+  const tap=async selector=>{
+    const element=p.locator(selector).first();await element.waitFor();
+    const b=await element.boundingBox();
+    assert(b.height>=44&&b.width>=44&&b.x>=0&&b.y>=0&&b.x+b.width<=p.viewportSize().width+1&&b.y+b.height<=p.viewportSize().height+1,selector+' '+JSON.stringify(b));
+    await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+  };
+  const action=a=>tap('[data-action='+a+']');
+  const profile=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('road-havoc-backup')).profile);
+  const enter=async id=>{
+    await action('sectors');
+    await tap('[data-action=sector-select][data-sector='+id+']');
+    await p.locator('[data-action=sector-start][data-sector='+id+']').waitFor();
+    await shot(id+'-menu');
+    await action('sector-start');
+    await p.waitForSelector('.sector-ui');
+  };
+  const checkTouches=async()=>{
+    const touches=await p.evaluate(()=>window.touches);
+    assert(touches.length&&touches.every(([,type,trusted])=>type==='touch'&&trusted));
+    report.touches=(report.touches||[]).concat(touches);
+  };
+  let held=false;
+  async function input(key){
+    if(held)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    held=false;
+    if(key==='release')return;
+    if(key==='boost')return tap('[data-control=boost]');
+    const b=await p.locator('[data-control='+key+']').boundingBox();
+    assert(b.width>=44&&b.height>=44);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:b.x+b.width/2,y:b.y+b.height/2}]});
+    held=true;
+    assert.equal(await p.locator('[data-control='+key+'].pressed').count(),1);
+  }
+  async function drive(name,actions,frames){
+    await p.waitForSelector('.sector-ui');
+    const row={name,viewport:p.viewportSize(),frames:[]};report.runs.push(row);
+    assert.equal(await p.locator('.item-button').count(),0);
+    let prev=-21;
+    for(const t of [...new Set([...Object.keys(actions).map(Number),...frames])].sort((a,b)=>a-b)){
+      await step(t-prev);prev=t;
+      if(frames.includes(t)){
+        row.frames.push(await p.evaluate(()=>['#timer','#position','#guide','#best-lap','.nitro-state'].map(id=>document.querySelector(id)?.textContent)));
+        const [timer,,,best]=row.frames.at(-1);
+        if(best?.startsWith('SPLIT'))assert(Number(timer.split(':')[1])>=Number(best.split(' ')[1]));
+        await shot(name+'-'+t);
+      }
+      if(actions[t])await input(actions[t]);
+    }
+    await step(115-prev);
+    await p.waitForSelector('.sector-result');
+    row.result=await p.locator('.sector-result').innerText();
+    await shot(name+'-result');console.log(name,row.result);
+    return row.result;
+  }
+  await p.goto(base);await p.waitForSelector('.hero-cta');
+  assert.equal(await p.evaluate(()=>!!window.__havoc),false);
+  const before=await profile();
+  assert.equal(before.races,0);assert.equal(before.credits,2500);
+  await shot('home');
+  await enter('market');
+  assert.match(await drive('early',{},[28]),/버스가 지나가기 전에/);
+  assert.deepEqual(await profile(),before);
+  await action('restart');
+  assert.match(await drive('market',routes.market,[-10,46,67,82]),/GOLD/);
+  const first=await profile();assert.equal(first.credits,2800);
+  await action('restart');
+  assert.match(await drive('slower',{30:'brake',64:'release'},[]),/BRONZE/);
+  assert.deepEqual(await profile(),first);
+  await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
+  assert.deepEqual(await profile(),first);
+  await p.setViewportSize({width:568,height:320});
+  await enter('rail');await step(33);await action('pause');
+  const paused=await p.locator('#timer').innerText();
+  await step(10);assert.equal(await p.locator('#timer').innerText(),paused);
+  await action('resume');await step(5);assert.notEqual(await p.locator('#timer').innerText(),paused);
+  await action('pause');await action('restart');
+  assert.match(await drive('rail',routes.rail,[17,26,47]),/GOLD/);
+  assert.equal((await profile()).credits,3250);
+  await tap('[data-action=sectors][data-sector=canal]');
+  await p.waitForSelector('[data-action=sector-start][data-sector=canal]');
+  await p.setViewportSize({width:320,height:568});await shot('canal-menu');await action('sector-start');
+  assert.match(await drive('signal',{8:'right',11:'release'},[22]),/정지선을 넘었어요/);
+  assert.equal((await profile()).credits,3250);
+  await action('restart');await p.waitForSelector('.sector-ui');
+  // Simulate a quota failure only for the settlement transaction.
+  await p.evaluate(()=>{
+    const put=IDBObjectStore.prototype.put,set=Storage.prototype.setItem;
+    IDBObjectStore.prototype.put=function(value,key){
+      if(key==='profile'){this.transaction.abort();throw Error('quota');}
+      return put.call(this,value,key);
+    };
+    Storage.prototype.setItem=function(key,value){
+      if(key==='road-havoc-backup')throw Error('quota');
+      return set.call(this,key,value);
+    };
+    window.restoreStores=()=>{IDBObjectStore.prototype.put=put;Storage.prototype.setItem=set;};
+  });
+  assert.match(await drive('canal',routes.canal,[14,37,51,64]),/저장 실패/);
+  assert.equal((await profile()).credits,3250);
+  await p.evaluate(()=>window.restoreStores());await action('retry-sector-save');
+  await p.locator('[data-action=retry-sector-save]').waitFor({state:'detached'});
+  await shot('canal-recovered');
+  const after=await profile();
+  assert.deepEqual(after,{...before,credits:3850,sectors:after.sectors});
+  for(const s of sectors){
+    const record=after.sectors[s.id];assert(record.split>0&&record.split<record.time&&record.time<=s.gold);
+  }
+  report.records=after.sectors;
+  await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
+  assert.deepEqual(await profile(),after);await action('sectors');
+  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),3);
+  await shot('all-clear');await action('close-modal');await action('continue');
+  await p.waitForSelector('.race-ui.lesson');await action('skip');await p.waitForSelector('.race-ui:not(.lesson)');
+  await step(46);assert.equal(await p.locator('[data-control=drift]').count(),1);
+  assert.equal(await p.locator('[data-control=item]').count(),1);
+  assert.equal((await profile()).harbor.intro,true);
+  await shot('campaign');await checkTouches();
+  for(const name of ['market','rail','canal']){
+    const row=report.runs.find(run=>run.name===name);
+    assert(row.frames.some(frame=>frame[3].includes('SPLIT '+report.records[name].split.toFixed(2))));
+  }
+  assert.deepEqual(report.errors,[]);report.passed=true;
+}finally{
+  await writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser.close();
+}

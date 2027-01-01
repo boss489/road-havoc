@@ -1,5 +1,6 @@
 import {appearance} from './club.ts';
 import {AutoQuality,renderBudget,type QualityLevel} from './auto-quality.ts';
+import { sectorMarkers } from './sector-markers.ts';
 import { patrolView } from './patrol-view.ts';
 import { hasDistrict } from './traffic.ts';
 import * as THREE from 'three';
@@ -28,6 +29,7 @@ const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacit
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
+  private markers?:ReturnType<typeof sectorMarkers>;
   private patrol?:ReturnType<typeof patrolView>;
   private laneUsers:ReturnType<typeof laneUser>[]=[];
   private roadUsers:ReturnType<typeof roadUser>[]=[];
@@ -99,6 +101,9 @@ export class RoadScene {
   startRace(race:Race,profile:Profile){
     this.setCircuit(race.track);
     for(const view of [...this.roadUsers,...this.laneUsers])release(view.root);
+    if(this.markers)release(this.markers.root);
+    this.markers=race.cleanRun?sectorMarkers(race):undefined;
+    if(this.markers)this.world.add(this.markers.root);
     if(this.patrol)release(this.patrol.root);
     this.patrol=race.patrol?patrolView(race,race.patrol):undefined;
     if(this.patrol)this.world.add(this.patrol.root);
@@ -163,6 +168,7 @@ export class RoadScene {
     for(const event of race.events)this.effect(event);race.events.length=0;this.animateEffects(dt);
     const count=Math.ceil(race.countdown);if(count!==this.lastCountdown&&count>=0){this.lastCountdown=count;sound.countdown(count);}if(!race.player.finished&&!race.result){const player=race.player;const road=race.track.material(player.s);const offroad=player.nearestDistance>race.track.at(player.s).width*.5;sound.drive(player.body,offroad&&road==='asphalt'?'gravel':road,player.input.throttle);}
     this.renderer.render(this.world,this.camera);this.onFrame(race,this.fps,this.frameCount%3===0||!!impact);
+    if(race.cleanRun?.done&&!this.finished){this.finished=true;race.paused=true;this.onFinish(race);}
     if(race.result&&(!race.networked||race.matchOver)&&!this.finished){this.resultDelay+=dt;if(this.resultDelay>1.7){this.finished=true;race.paused=true;sound.result();this.onFinish(race);}}
   }
   updateCamera(dt:number,t:number,immediate=false){
@@ -318,6 +324,7 @@ export class RoadScene {
       arrow.rotation.set(-Math.PI/2,0,-point.heading-Math.PI/2);
     });
     const race=this.race!;
+    this.markers?.update();
     if(this.patrol?.update())sound.siren();
     for(const view of this.laneUsers)view.update(race.player.body);
     race.traffic?.cars.forEach((c,i)=>this.roadUsers[i].update(c));

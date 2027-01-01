@@ -1,0 +1,93 @@
+.home-footer [data-action=sectors] {
+  color:#90ffe0;background:#102e34;border:1px solid #61ffdc52;
+  border-radius:6px;font-weight:700;white-space:nowrap;
+}
+.home-footer [data-action=sectors] b {color:white}
+@media(max-width:430px){
+  .home-footer span {padding-left:0;letter-spacing:0;font-size:10px}
+  .home-footer button {gap:4px;padding-inline:5px;white-space:nowrap}
+}
+@media(max-width:365px){.home-footer span:has(.live-dot) {font-size:0}}
+.sector-dialog .modal {width:min(540px,100%);padding:0;background:#102030;border-radius:12px}
+.sector-dialog .modal-close {right:10px;top:10px;background:#0c1b29db}
+.sector-banner {
+  padding:20px;background:linear-gradient(95deg,#0d202f 5%,#112536b5 48%,#1329390a),
+    url('/assets/tour/rain-city.webp') center 60% / cover;
+  border-bottom:1px solid #58e7d9aa;
+}
+.sector-banner p,.sector-result>.eyebrow {margin:0;color:#8affe2;font-size:13px;letter-spacing:2px;font-weight:bold}
+.sector-banner h2 {margin:2px 0;font-size:clamp(32px,8vw,46px);line-height:1;font-style:italic}
+.sector-banner span {font-size:13px}
+.sector-body {padding:16px}
+.sector-list,.sector-targets {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sector-list button {
+  display:grid;gap:5px;padding:10px 1px;background:#1b3144;border:1px solid #466079;
+  border-radius:5px;color:#dbe5f1;text-align:center;font-size:14px;
+}
+.sector-list button[aria-pressed=true] {color:#fff;background:#144149;border-color:#82fadd;box-shadow:inset 0 -3px #82fadd}
+.sector-list small {font-size:12px;font-weight:700;color:#8affe2;letter-spacing:.5px}
+.sector-list span {font-size:12px}
+.sector-route {display:flex;gap:12px;align-items:center;margin:12px 0}
+.sector-route svg {width:24%;max-width:100px;flex:none}
+.sector-route b {font-size:17px;letter-spacing:1px}
+.sector-route p,.sector-rules,.sector-advice {font-size:14px;line-height:1.5;color:#cedeea;margin:3px 0 0;word-break:keep-all}
+.sector-targets {padding:10px 0;border-block:1px solid #a2b7ca40;text-align:center;font-size:14px}
+.sector-targets span:first-child {color:#ffcd79}
+.sector-rules {margin:12px 0}
+.sector-body .primary {width:100%}
+.sector-result {background:linear-gradient(145deg,#163346,#102131);border-top:3px solid #8affe2;border-radius:8px}
+.sector-verdict {margin:6px 0;color:#ffc176;font-weight:700}
+.sector-result .result-actions {margin:18px 0 0}
+.sector-result button {min-height:44px;padding:10px;font-size:14px}
+.sector-result>.primary {margin-top:12px}
+@media(max-width:430px){
+  .sector-body,.sector-banner,.sector-result {padding:12px}
+  .sector-list button,.sector-result button,.sector-targets {font-size:12px}
+  .sector-list span {font-size:11px}
+  .sector-route p,.sector-rules {font-size:13px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .sector-dialog {padding:6px}
+  .sector-dialog .modal {width:min(810px,100%);max-height:calc(100dvh - 12px);display:grid;grid-template-columns:27% 1fr}
+  .sector-banner {padding:12px;background-position:center}
+  .sector-banner p {font-size:11px}
+  .sector-banner h2 {font-size:32px}
+  .sector-body {padding:8px}
+  .sector-list {margin-right:52px}
+  .sector-list button {padding:5px 0;gap:2px;font-size:13px}
+  .sector-route {margin:5px 0}
+  .sector-route svg {width:60px}
+  .sector-route p,.sector-rules {font-size:12px}
+  .sector-targets {padding:5px 0}
+  .sector-rules {margin:5px 0}
+  .sector-result {padding:12px}
+}
+.sector-ui :is(#section-name,.race-footer,.health-meter,#drift-meter) {display:none}
+.sector-ui .position strong {font-size:clamp(22px,5vw,38px)}
+.sector-ui :is(.position>span,.position small,.lap-panel>span,.lap-panel>small) {
+  color:white;font-size:12px;letter-spacing:.5px;font-weight:700;
+}
+.sector-ui .lap-panel {position:absolute;left:50%;transform:translateX(-50%);padding:0;white-space:nowrap}
+.sector-ui #best-lap {display:block;color:#a4ffe8}
+.sector-ui .coach {width:max-content;max-width:95vw;white-space:normal}
+.sector-ui #guide:not(:empty) {border-radius:4px;font-size:14px}
+.sector-ui #guide.hold {background:#3b2312f5;border-color:#ffb13b}
+.sector-ui #guide.go {background:#11342ff5;color:#acffdd;border-color:#73ffc7}
+.sector-ui [data-control=brake] {background:#592d27e0;border-color:#ff9f83}
+.sector-ui [data-control=brake].pressed {background:#a34519!important}
+@media(max-width:600px) and (orientation:portrait){
+  .sector-ui #minimap {margin-top:2px;width:48px;height:48px}
+  .sector-ui #guide:not(:empty) {font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .sector-ui #minimap {position:absolute;right:52px;top:0;width:64px;height:64px}
+  .sector-ui #guide:not(:empty) {font-size:12px}
+}
+.sector-ui .pause-options button {min-height:44px}
+@media(max-height:500px) and (orientation:landscape){
+  .sector-ui .pause-dialog .modal {width:min(490px,100%);padding:15px}
+  .sector-ui .pause-dialog .modal>h2 {font-size:26px;margin-bottom:6px}
+  .sector-ui .pause-dialog .modal-close {width:44px;height:44px;right:6px;top:6px}
+  .sector-ui .pause-options {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .sector-ui .pause-options button {padding:8px;gap:6px}
+}
