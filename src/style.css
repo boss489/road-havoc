@@ -253,3 +253,21 @@
   .rival-plate strong{width:100%;border-radius:0 0 4px 4px}
   .rival-plate.boosting .icon{width:14px;height:14px}
 }
+
+/* Reuse the existing section indicator, excluded by the rival overlay. */
+#section-name{max-width:min(170px,34vw);line-height:1.28;background:#0a1c27cc;border-left:2px solid #86efe7;padding:5px 8px;letter-spacing:1px;color:#fff}
+#section-name .road-title,#section-name .road-surface,#section-name .road-detail{display:block;overflow-wrap:anywhere}
+#section-name .road-title{opacity:.84;font-size:inherit}
+#section-name .road-surface{margin-top:3px;font-size:11px;letter-spacing:.1px;font-weight:800}
+#section-name .road-detail{font-size:9px;letter-spacing:0;color:#b7dada}
+#section-name :is(.road-surface,.road-detail):empty{display:none}
+#section-name[data-tone=loose]{border-left-color:#ffd18e}
+#section-name[data-tone=slippery]{border-left-color:#9cdfff}
+#section-name[data-tone=danger]{border-left-color:#ffae80}
+#section-name[data-tone=air]{border-left-color:#c7b8ff}
+#section-name[data-tone=loose] .road-surface{color:#ffd18e}
+#section-name[data-tone=slippery] .road-surface{color:#aee8ff}
+#section-name[data-tone=danger] :is(.road-surface,.road-detail){color:#ffd0aa}
+#section-name[data-tone=air] .road-surface{color:#d7ceff}
+@media(max-width:720px) and (orientation:portrait){#section-name{max-width:min(104px,27vw)}#section-name .road-surface{font-size:10px}#section-name .road-detail{font-size:8px}}
+@media(max-height:420px){#section-name .road-title{font-size:8px}#section-name .road-surface{font-size:10px}#section-name .road-detail{font-size:8px}}

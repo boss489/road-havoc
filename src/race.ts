@@ -2,6 +2,7 @@ import { RallyRun, type Stage } from './rally.ts';
 import { sectorPoint } from './sector-geometry.ts';
 import { CleanRun, type Sector } from './clean-run.ts';
 import {surfaces} from './terrain.ts';
+import {roadContact} from './road-feedback.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
 import { barrierContact, createBody, damage, neutralInput, obbContact, resolveCollision, refillNitro, stepBody, sweptContact, type Body, type Input } from './physics.ts';
 import { Track, track } from './track.ts';
@@ -245,14 +246,8 @@ export class Race {
       if(!this.humanIds.has(r.id)||r.id===this.localId&&this.playerAutopilot||r.finished){if(this.tick%4===0)this.ai(r);}
       if(r.finished&&this.humanIds.has(r.id))r.input.boost=false;
       r.itemCooldown=Math.max(0,r.itemCooldown-dt);r.errorTime=Math.max(0,r.errorTime-dt);
-      let near=this.track.nearest(b.x,b.y,r.hint);
-      if(this.track.region&&near.branch&&near.distance>near.width/2){
-        // At a fork the main road can still be under the wheels beyond the narrower lane.
-        const main=this.track.nearest(b.x,b.y,near.index,false);
-        if(main.distance<=main.width/2)near=main;
-      }
+      const {near,offroad}=roadContact(this.track,b.x,b.y,r.hint);
       r.hint=near.index;r.nearestDistance=near.distance;
-      const offroad=near.distance>near.width*.5;
       const surface=offroad?.54:near.branch&&this.track.region===0?.75:1;
       const prevDrift=b.drifting,charge=b.driftCharge,prevZ=b.z;
       // A held sector brake stays stopped until release, without shifting into reverse.

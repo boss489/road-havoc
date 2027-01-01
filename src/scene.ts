@@ -10,6 +10,7 @@ import { Race, type Racer, type RaceEvent, type Hazard } from './race.ts';
 import type { Profile, Ghost } from './storage.ts';
 import { track, type Track } from './track.ts';
 import { slopeAt,type Surface } from './terrain.ts';
+import {wheelMaterial} from './road-feedback.ts';
 import { laneUser, roadUser } from './street-vehicles.ts';
 import { rockMarker } from './magma.ts';
 import { CIRCUITS } from './circuits.ts';
@@ -234,7 +235,7 @@ export class RoadScene {
     const kind=road.material(r.s),speed=Math.abs(b.forwardSpeed);
     const loose=kind==='dirt'||kind==='sand'||kind==='snow'||kind==='ash'||kind==='gravel';
     const rolling=nearby&&b.z===0&&r.destroyed<=0&&speed>42;
-    if(rolling&&road.region){
+    if(rolling&&(road.region||r.nearestDistance>road.at(r.s).width*.5-b.spec.width)){
       const low=this.profile.settings.quality==='low'||innerHeight<550||innerWidth<700;
       const density=(r.id===this.race!.localId?1:.28)*(low?.65:1)*Math.min(1,speed/330);
       v.wheelEmission+=dt*density*(kind==='water'?54:kind==='snow'?44:kind==='ice'?10:30);
@@ -281,18 +282,6 @@ export class RoadScene {
     }else v.emission=0;
     v.boosting=b.boosting;
   }
-  private wheelSurface(x:number,y:number,hint:number):Surface{
-    const road=this.race!.track,cut=road.shortcut,a=cut[0],b=cut[cut.length-1];
-    // The shortcut is drawn above the road where the two ribbons overlap.
-    const dx=b.x-a.x,dy=b.y-a.y,px=x-a.x,py=y-a.y,len2=dx*dx+dy*dy;
-    const along=(px*dx+py*dy)/len2;
-    if(along>=0&&along<1&&(px*dy-py*dx)**2<=len2*(a.width/2)**2)
-      return road.material(cut[Math.floor(along*(cut.length-1))].s);
-    // Each ribbon strip starts at the cross section through its first sample.
-    const p=road.nearest(x,y,hint,false);
-    const behind=(x-p.x)*Math.cos(p.heading)+(y-p.y)*Math.sin(p.heading)<0;
-    return road.material(behind?road.samples.at(p.index-1)!.s:p.s);
-  }
   private wheelSpray(hint:number,pairs:number,x:number,z:number,heading:number,width:number,length:number,speed:number,low:boolean){
     const c=Math.cos(heading),s=Math.sin(heading),rear=length*UNIT*.32;
     const power=Math.min(1,speed/450);
@@ -301,7 +290,7 @@ export class RoadScene {
       if(this.particles.length>=(low?71:209))return;
       const offset=side*width*UNIT*.44,back=rear+i*.27;
       const px=x-c*back-s*offset,pz=z-s*back+c*offset;
-      const kind=this.wheelSurface(px/UNIT,pz/UNIT,hint);
+      const kind=wheelMaterial(this.race!.track,px/UNIT,pz/UNIT,hint);
       if(kind==='asphalt')continue;
       const water=kind==='water'||kind==='wet',snow=kind==='snow'||kind==='ice';
       const dust=water?'#bfeeff':snow?'#ffffff':kind==='sand'?'#bf7a36':kind==='ash'?'#dfba9c':kind==='gravel'?'#ffdda1':'#ffcc7f';
