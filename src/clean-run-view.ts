@@ -40,11 +40,13 @@ export function sectorShortcut(records:SectorRecords,retry?:string){
   </div>`;
 }
 
-export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
+export function sectorMenu(track:Track,records:SectorRecords,selected:Sector,pace:boolean){
   const s=selected,best=records[s.id];
   return `<div class="sector-banner" style="--poster:url('${new URL(courseArt(s.region),document.baseURI).href}')">
       <p>${CIRCUITS[s.region].name} · ${Object.keys(records).length}/${sectors.length} 완주</p><h2>${s.title}</h2>
-      <span>기본 VIPER GT · 무료 도전</span>
+      <div class="sector-options"><span>기본 VIPER GT · 무료 도전</span>
+        <button data-action="sector-pace" role="switch" aria-checked="${pace}" aria-label="최고 기록 비교">최고 기록 비교</button>
+      </div>
     </div>
     <div class="sector-body">
       <div class="sector-list" role="group" aria-label="구간 선택">${sectors.map((entry,i)=>{
@@ -134,7 +136,15 @@ function sectorGuide(r:Race,wait:number,guide:HTMLElement){
   const cue=input.brake||input.drift?'정지 유지':brake?'지금 BRAKE':s.id==='market'?'버스 먼저':'↱ 우회전 후 정지';
   return `${cue} · ${(Math.ceil(wait*10)/10).toFixed(1)}초 후 통행`;
 }
-export function sectorHUD(r:Race,records:SectorRecords){
+// Compare the two displayed clocks in hundredths, including when the
+// second part cancels a lead at the split.
+const gap=(value:number,reference:number)=>Math.round(value*100)-Math.round(reference*100);
+function delta(cs:number,live=false){
+  const sign=cs<0?'−':cs>0?'+':'±';
+  const label=live?(cs<0?' 앞섬':cs>0?' 뒤짐':' 동일'):'';
+  return `<strong class="pace-delta ${cs<0?'ahead':cs>0?'behind':''}">${sign}${seconds(Math.abs(cs)/100)}${label}</strong>`;
+}
+export function sectorHUD(r:Race,records:SectorRecords,pace:boolean){
   const run=r.cleanRun!,s=run.sector,best=records[s.id],wait=run.wait(r);
   const progress=s.id==='jump'?project(r.track.shortcut[14],r.player.body).along:r.player.progress;
   const distance=Math.max(0,Math.ceil((s.end-progress)/10));
@@ -146,10 +156,17 @@ export function sectorHUD(r:Race,records:SectorRecords){
   const passed=s.id==='slalom'?run.gatesPassed===s.gates.length:!!run.split;
   guide.classList.toggle('hold',hold);
   guide.classList.toggle('go',!hold&&(passed||s.id==='market'||s.id==='canal'));
-  const gap=run.split-(best?.split??0);
-  document.querySelector('#best-lap')!.textContent=run.split?
-    'SPLIT '+run.split.toFixed(2)+(best?'  '+(gap>0?'+':'')+gap.toFixed(2):''):
-    'BEST '+(best?best.time.toFixed(2):'--.--');
+  const clock=document.querySelector<HTMLElement>('#best-lap')!;
+  // The HUD is rebuilt on start and resume. Only draw the target and the
+  // measured split once each, without estimating pace between checkpoints.
+  if(clock.dataset.split===String(run.split))return;
+  clock.dataset.split=String(run.split);
+  if(run.split){
+    clock.innerHTML='SPLIT '+run.split.toFixed(2)+(pace&&best?' '+delta(gap(run.split,best.split),true):'');
+  }else{
+    clock.textContent=pace?(best?'중간 목표 '+seconds(best.split):'첫 기록 도전'):
+      'BEST '+(best?best.time.toFixed(2):'--.--');
+  }
 }
 function retryAdvice(run:CleanRun){
   const {sector:s,fault,gatesPassed,boostAt}=run;
@@ -170,26 +187,64 @@ function retryAdvice(run:CleanRun){
   }
   return s.hint;
 }
-export function sectorResult(run:CleanRun,records:SectorRecords,previous:number,saved:boolean){
+const paceTips:Record<Sector['id'],[string,string]>={
+  market:['초록불이 켜지면 바로 출발하세요.','교차로를 지난 뒤 곧게 달리세요.'],
+  rail:['버스 왼쪽으로 곧게 달리세요.','우회전은 짧게 여러 번 나눠 보세요.'],
+  canal:['초록불에 맞춰 브레이크를 떼세요.','오른쪽으로 살짝 돌고 바로 가속하세요.'],
+  ice:['노란 칸 안에서 브레이크를 유지하세요.','정차가 끝나면 바로 니트로를 켜세요.'],
+  shuttle:['왼쪽 커브 안쪽을 노리세요.','추월 뒤 왼쪽으로 짧게 조향하세요.'],
+  gravel:['커브를 빠져나오며 니트로를 켜세요.','파란 선을 지나서도 가속하세요.'],
+  jump:['파란 화살표에서 니트로를 켜세요.','착지 후 핸들을 곧게 유지하세요.'],
+  slalom:['두 번째 문을 향해 미리 방향을 바꾸세요.','세 번째 문을 지나 니트로를 켜세요.']
+};
+type SectorBest=SectorRecords[Sector['id']];
+function paceSummary({sector,split,time}:CleanRun,previous:SectorBest){
+  if(!previous)return '<p class="sector-advice">다시 도전하면 이번 기록과 비교해요.</p>';
+  const first=gap(split,previous.split),finish=gap(time,previous.time),last=finish-first;
+  let tip='전반과 후반 기록이 모두 같아요.';
+  if(first>0||last>0){
+    tip=first>=last?'전반 · '+paceTips[sector.id][0]:'후반 · '+paceTips[sector.id][1];
+  }else if(finish<0){
+    tip=first===last?'전반과 후반 모두 빨라졌어요.':
+      (first<last?'전반':'후반')+'에서 '+seconds(-Math.min(first,last)/100)+' 줄였어요.';
+  }
+  return `<section class="sector-pace">
+    <p>이전 최고 ${seconds(previous.time)} 대비　− 빠름 / + 느림</p>
+    <div><span>중간 ${seconds(split)}${delta(first)}</span>
+      <span>후반 ${seconds(time-split)}${delta(last)}</span>
+      <span>결승 ${seconds(time)}${delta(finish)}</span></div>
+    <p>${tip}</p>
+  </section>`;
+}
+export function sectorResult(run:CleanRun,records:SectorRecords,previous:SectorBest,saved:boolean,pace:boolean){
   const {sector:s,fault,split,time}=run,best=records[s.id];
   const next=nextSector(records).sector;
   const offerNext=saved&&!fault&&next!==s&&(!records[next.id]||medalGoal(next,records[next.id]!.time));
   const target=best?medalGoal(s,best.time):undefined;
-  const speed=s.id==='gravel'&&Number.isFinite(run.slowest)?' · 최저 '+run.slowest+' km/h':'';
+  const speed=s.id==='gravel'&&Number.isFinite(run.slowest)?'최저 '+run.slowest+' km/h':'';
   const braking=fault==='overshoot'||fault==='yield'||fault==='signal'
     ?run.brakeAt===undefined?'브레이크를 누르지 않았어요.':run.brakeAt<=0?'정차 지점을 지나 제동했어요.':'첫 제동 · '+(run.brakeAt/10).toFixed(1)+' m 전':'';
   const stats=run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
     s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':braking;
   const landing=run.touchdown&&s.id==='jump'&&(fault==='short'||fault==='long')
     ?' · '+(Math.ceil(Math.abs(run.touchdown.distance-(fault==='short'?s.split:s.zoneEnd)))/10).toFixed(1)+' m '+(fault==='short'?'부족':'초과'):'';
+  const compare=pace&&saved&&!fault;
   const reward=!saved?'저장 실패 · 기록과 보상을 다시 저장하세요.':
-    !previous?'첫 완주 +'+s.reward+' CR':time<previous?'최고 기록 경신 · '+seconds(previous-time)+' 단축':'최고 기록 '+seconds(previous);
-  return `<main class="results-card sector-result">
+    !previous?'첫 완주 +'+s.reward+' CR':
+    time<previous.time?'최고 기록 경신 · '+seconds(previous.time-time)+' 단축':
+    !compare?'최고 기록 '+seconds(previous.time):
+    time===previous.time?'최고 기록과 동률':'최고 기록보다 '+seconds(time-previous.time)+' 느렸어요.';
+  const advice=fault?retryAdvice(run):[
+    compare&&previous?'':'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--'),
+    speed,target?target.name+'까지 '+seconds(target.gap):''
+  ].filter(Boolean).join(' · ');
+  return `<main class="results-card sector-result${compare?' comparing':''}">
     <p class="eyebrow">${CIRCUITS[s.region].name} / ${s.name}</p>
     <h1>${fault?'다시 도전해 보세요':medal(s,time)+' · '+seconds(time)}</h1>
-    <p class="sector-verdict" role="status">${fault?faults[fault]+speed:reward}</p>
+    <p class="sector-verdict" role="status">${fault?[faults[fault],speed].filter(Boolean).join(' · '):reward}</p>
     ${stats?`<p class="sector-stats">${stats}${landing}</p>`:''}
-    <p class="sector-advice">${fault?retryAdvice(run):'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--')+speed+(target?' · '+target.name+'까지 '+seconds(target.gap):'')}</p>
+    ${advice?`<p class="sector-advice">${advice}</p>`:''}
+    ${compare?paceSummary(run,previous):''}
     ${!saved?`<button class="primary" data-action="retry-sector-save">기록 다시 저장</button>`:''}
     <div class="result-actions">
       <button class="secondary" data-action="sectors">구간 선택</button>

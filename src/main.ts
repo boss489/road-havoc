@@ -165,9 +165,12 @@ function rememberAttempt(id?:string){
     else localStorage.removeItem(retryKey);
   }catch{/* The in-memory shortcut still works. */}
 }
+const paceKey='road-havoc-sector-pace';
+let sectorPace=false;
+try{sectorPace=localStorage.getItem(paceKey)==='1';}catch{/* off by default */}
 function showSectors(selected=nextSector(profile.sectors,retrySector).sector){
   const dialog=ui.querySelector('.sector-dialog')??modal('<div class="sector-content"></div>','sector-dialog');
-  dialog.querySelector('.sector-content')!.innerHTML=sectorMenu(previews[selected.region],profile.sectors,selected);
+  dialog.querySelector('.sector-content')!.innerHTML=sectorMenu(previews[selected.region],profile.sectors,selected,sectorPace);
   dialog.querySelector('.modal')!.setAttribute('aria-label','구간 도전 · '+selected.title);
   dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true});
 }
@@ -405,7 +408,7 @@ function frame(r:Race,fps:number,full=true){
     document.querySelector('#speed')!.textContent=String(speedKmh(r)).padStart(3,'0');
   }
   if(r.rally)rallyHUD(r,profile.cup);
-  else if(r.cleanRun)sectorHUD(r,profile.sectors);
+  else if(r.cleanRun)sectorHUD(r,profile.sectors,sectorPace);
   if(!full)return;
   const guide=document.querySelector<HTMLElement>('#guide')!;
   const message=guidance(r);
@@ -516,14 +519,15 @@ async function finishSector(r:Race){
   const run=r.cleanRun;
   if(!run?.done||r!==race||resultSaved||room)return;
   page='saving';controls.enabled=false;controls.clear();sound.result();
-  const previous=profile.sectors[run.sector.id]?.time??0;
-  const improved=run.time>0&&(!previous||run.time<previous);
+  // commit replaces the profile. Keep the old finish and its matching split together.
+  const previous=profile.sectors[run.sector.id];
+  const improved=run.time>0&&(!previous||run.time<previous.time);
   const saved=!improved||await commit(next=>recordSector(next,run));
   resultSaved=saved;
   if(saved&&!run.fault)rememberAttempt();
   if(saved&&improved)sound.ui('reward');
   page='result';ui.className='results-ui';
-  ui.innerHTML=sectorResult(run,profile.sectors,previous,saved);
+  ui.innerHTML=sectorResult(run,profile.sectors,previous,saved,sectorPace);
 }
 async function finishRally(r:Race){
   const run=r.rally;
@@ -637,6 +641,11 @@ ui.addEventListener('click',async event=>{
   if(action==='sectors'||action==='sector-select'){
     if(page!=='home'){if(race)race.paused=true;renderHome();}
     showSectors(sectors.find(s=>s.id===el.dataset.sector));
+  }
+  if(action==='sector-pace'){
+    sectorPace=!sectorPace;
+    el.setAttribute('aria-checked',String(sectorPace));
+    try{localStorage.setItem(paceKey,sectorPace?'1':'0');}catch{/* keep the choice for this session */}
   }
   if(action==='sector-start'||action==='retry-drive'){
     const selected=sectors.find(s=>s.id===el.dataset.sector);

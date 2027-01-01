@@ -147,7 +147,9 @@ try{
     await p.waitForSelector('.hero-cta');
   };
   await offlineReload();
-  await action('sectors');await tap('[data-sector=jump]');await action('sector-start');
+  await action('sectors');await action('sector-pace');await tap('[data-sector=jump]');
+  assert.equal(await p.getByRole('switch',{name:'최고 기록 비교'}).getAttribute('aria-checked'),'true');
+  await action('sector-start');
   await p.waitForSelector('.sector-result');
   assert.match(await p.locator('.sector-stats').innerText(),/m 부족/);
   report.drives.push('short');
@@ -170,6 +172,8 @@ try{
   await shot('offline-air');
   await p.waitForSelector('.sector-result');
   await shot('offline-finish');
+  assert.match(await p.locator('.sector-result').innerText(),/다시 도전하면/);
+  assert.equal(await p.locator('.pace-delta').count(),0);
   const after=await profile();
   assert(after.sectors.jump?.split>0);
   assert.deepEqual(after,{...selected,credits:400,sectors:{jump:after.sectors.jump}});

@@ -45,9 +45,13 @@ try{
   };
   const action=a=>tap('[data-action='+a+']');
   const profile=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('road-havoc-backup')).profile);
-  const enter=async id=>{
+  const pace=p.locator('[data-action=sector-pace]');
+  let paceEnabled=false;
+  const enter=async (id,toggle=false)=>{
     await action('sectors');
+    if(toggle){await action('sector-pace');paceEnabled=!paceEnabled;}
     await tap('[data-action=sector-select][data-sector='+id+']');
+    assert.equal(await pace.getAttribute('aria-checked'),String(paceEnabled));
     await p.locator('[data-action=sector-start][data-sector='+id+']').waitFor();
     await p.evaluate(()=>document.fonts.ready);
     await p.waitForLoadState('networkidle');
@@ -96,6 +100,9 @@ try{
     await step(121-prev);
     await p.waitForSelector('.sector-result');
     row.result=await p.locator('.sector-result').innerText();
+    if(await p.locator('.sector-result.comparing').count()){
+      assert(await p.locator('.sector-result').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight),name+' result overflow');
+    }
     await shot(name+'-result');console.log(name,row.result);
     return row.result;
   }
@@ -111,7 +118,9 @@ try{
   assert.match(await drive('market',routes.market,[-10,46,67,82]),/GOLD/);
   const first=await profile();assert.equal(first.credits,2800);
   await action('restart');
-  assert.match(await drive('slower',{30:'brake',64:'release'},[]),/BRONZE/);
+  assert.match(await drive('slower',{30:'brake',64:'release'},[95]),/BRONZE/);
+  assert.match(report.runs.at(-1).frames[0][3],/^SPLIT 9\.13$/);
+  assert.equal(await p.locator('.sector-pace').count(),0);
   assert.deepEqual(await profile(),first);
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),first);
@@ -152,14 +161,19 @@ try{
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),rain);
   await p.setViewportSize({width:390,height:844});
-  await enter('ice');
+  await enter('ice',true);
   assert.match(await drive('overshoot',{},[21]),/노란 칸을 지나쳤어요/);
+  assert.equal(await p.locator('.sector-pace').count(),0);
   assert.deepEqual(await profile(),rain);
   await action('restart');
-  assert.match(await drive('ice',routes.ice,[21,31,39,44,56]),/GOLD/);
+  assert.match(await drive('ice',routes.ice,[21,31,39,44,56]),/GOLD[^]*다시 도전하면/);
+  assert.equal(report.runs.at(-1).frames[0][3],'첫 기록 도전');
+  assert.equal(await p.locator('.pace-delta').count(),0);
   const frozen=await profile();assert.equal(frozen.credits,4300);
   await action('restart');
-  assert.match(await drive('ice-retry',{22:'brake',53:'release'},[61]),/BRONZE/);
+  assert.match(await drive('ice-retry',{22:'brake',53:'release'},[12,61]),/BRONZE/);
+  assert.deepEqual(report.runs.at(-1).frames.map(f=>f[3]),['중간 목표 4.22초','SPLIT 4.22 ±0.00초 동일']);
+  assert.deepEqual(await p.locator('.pace-delta').allTextContents(),['±0.00초','+2.30초','+2.30초']);
   assert.deepEqual(await profile(),frozen);
   await tap('[data-action=sectors][data-sector=shuttle]');
   await p.waitForSelector('[data-action=sector-start][data-sector=shuttle]');
@@ -192,9 +206,17 @@ try{
   assert.equal((await profile()).credits,5850);
   await action('restart');
   assert.match(await drive('jump',routes.jump,[10,12,17,23,26,29,35]),/GOLD[^]*경신[^]*착지 57[.]3 m · 체공 0[.]75초/);
+  assert.equal(report.runs.at(-1).frames[0][3],'중간 목표 3.09초');
+  assert.equal(report.runs.at(-1).frames.at(-1)[3],'SPLIT 2.71 −0.38초 앞섬');
+  assert.deepEqual(await p.locator('.pace-delta').allTextContents(),['−0.38초','+0.02초','−0.36초']);
   const cues=report.runs.at(-1).frames.map(f=>f[2]).join(' ');
   assert.match(cues,/지금 NITRO.*체공 중.*착지 57[.]3/);
   const seven=await profile();assert.equal(seven.credits,5850);
+  await action('restart');
+  await drive('jump-replay',{22:'boost'},[10,33]);
+  assert.deepEqual(report.runs.at(-1).frames.map(f=>f[3]),['중간 목표 2.71초','SPLIT 3.09 +0.38초 뒤짐']);
+  assert.deepEqual(await p.locator('.pace-delta').allTextContents(),['+0.38초','−0.02초','+0.36초']);
+  assert.deepEqual(await profile(),seven);
   await tap('[data-action=sectors][data-sector=slalom]');
   await p.waitForSelector('[data-action=sector-start][data-sector=slalom]');
   await p.setViewportSize({width:568,height:320});await shot('slalom-landscape-menu');await action('sector-start');
@@ -209,6 +231,7 @@ try{
   await action('home');await p.setViewportSize({width:390,height:844});
   await enter('slalom');
   assert.match(await drive('slalom-retry',{...routes.slalom,56:'release'},[22,34,39,50,57]),/SILVER[^]*최고 기록/);
+  assert.deepEqual(await p.locator('.pace-delta').allTextContents(),['±0.00초','+0.17초','+0.17초']);
   assert.deepEqual(await profile(),after);
   for(const s of sectors){
     const record=after.sectors[s.id];assert(record.split>0&&record.split<record.time&&record.time<=s.gold);
@@ -217,7 +240,9 @@ try{
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),after);await action('sectors');
   assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),8);
-  await shot('all-clear');await action('close-modal');await action('continue');
+  await shot('all-clear');await action('sector-pace');
+  assert.equal(await pace.getAttribute('aria-checked'),'false');
+  await action('close-modal');await action('continue');
   await p.waitForSelector('.race-ui.lesson');await action('skip');await p.waitForSelector('.race-ui:not(.lesson)');
   await step(46);assert.equal(await p.locator('[data-control=drift]').count(),1);
   assert.equal(await p.locator('[data-control=item]').count(),1);

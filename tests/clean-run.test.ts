@@ -294,9 +294,44 @@ test('miss feedback measures actual lateral error, first brake and landing dista
   assert(again.gateCorrection!>0);
   assert.equal(drive(ice,{}).cleanRun!.brakeAt,undefined);
   assert(drive(ice).cleanRun!.brakeAt!>0);
-  const text=(run:typeof miss)=>sectorResult(run,{},0,true);
+  const text=(run:typeof miss)=>sectorResult(run,{},undefined,true,false);
   assert.match(text(miss),/왼쪽으로 [\d.]+ m/);
   assert.match(text(again),/오른쪽으로 [\d.]+ m/);
   assert.match(text(drive(ice,{}).cleanRun!),/브레이크를 누르지/);
   assert.match(text(drive(jump,{}).cleanRun!),/m 부족/);
+});
+
+test('pace compares the prior winning pair, including a slower finish segment on a new best',()=>{
+  const profile=defaults(),slow=drive(jump,{22:'boost'}).cleanRun!,fast=drive(jump).cleanRun!;
+  recordSector(profile,slow);
+  const before=profile.sectors.jump;
+  recordSector(profile,fast);
+  const result=sectorResult(fast,profile.sectors,before,true,true);
+  assert.match(result,/이전 최고 4\.13초 대비/);
+  assert.match(result,/중간 2\.71초.*−0\.38초/);
+  assert.match(result,/후반 1\.06초.*\+0\.02초/);
+  assert.match(result,/결승 3\.77초.*−0\.36초/);
+  assert.match(result,/후반 · 착지 후/);
+  const replay=sectorResult(slow,profile.sectors,profile.sectors.jump,true,true);
+  assert.match(replay,/중간 3\.09초.*\+0\.38초/);
+  assert.match(replay,/후반 1\.04초.*−0\.02초/);
+  assert.match(replay,/결승 4\.13초.*\+0\.36초/);
+  assert.match(replay,/전반 · 파란 화살표/);
+});
+
+test('pace skips missing or invalid comparisons and reports exact ties without a false lead',()=>{
+  const profile=defaults(),run=drive(ice).cleanRun!;
+  recordSector(profile,run);
+  const best=profile.sectors.ice;
+  const result=sectorResult(run,profile.sectors,best,true,true);
+  assert.equal(result.match(/±0\.00초/g)?.length,3);
+  assert.match(result,/동률/);
+  const later=drive(ice,{22:'brake',53:'release'}).cleanRun!;
+  assert.match(sectorResult(later,profile.sectors,best,true,true),/후반 4\.54초.*\+2\.30초/);
+  const first=sectorResult(run,profile.sectors,undefined,true,true);
+  assert.match(first,/다시 도전하면/);
+  for(const html of [first,sectorResult(run,profile.sectors,best,true,false),
+    sectorResult(run,profile.sectors,best,false,true),sectorResult(drive(ice,{}).cleanRun!,profile.sectors,best,true,true)]){
+    assert.doesNotMatch(html,/pace-delta/);
+  }
 });
