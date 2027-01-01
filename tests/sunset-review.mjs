@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -91,8 +92,8 @@ async function harbor(){
 }
 async function quick(mode,region='0'){
   await click('race-menu');
-  assert.equal(await page.locator('#race-region option').count(),11);
-  await page.locator('#race-region').selectOption(region);
+  assert.equal(await page.locator('.race-course article').count(),11);
+  await selectCourse(page,region);
   await page.locator('[data-mode="'+mode+'"]').click();
   await click('start');await ready();
 }

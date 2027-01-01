@@ -2,6 +2,7 @@
 // Times are tenths of a second. Start pairs give [time, steering] (-1 left,
 // 1 right, 0 release). Later lists toggle the right key off and on during
 // the bend. To pass the bus, first steer left for 0.2 s.
+import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -57,7 +58,7 @@ async function run(d,dodge){
  report.bundle=bundle.url();report.sha256=createHash('sha256').update(bytes).digest('hex');
  assert.equal(await p.evaluate(()=>!!window.__havoc),false);
  const click=action=>p.locator('[data-action='+action+']').first().click();
- await click('race-menu');await p.selectOption('#race-region',String(region));
+ await click('race-menu');await selectCourse(p,region);
  await p.locator('[data-mode=classic]').click();await click('start');await p.waitForSelector('.race-ui');
  const hud=()=>p.evaluate(()=>({time:document.querySelector('#timer').textContent,
    guide:document.querySelector('#guide').innerText,notice:document.querySelector('#race-notice').innerText,

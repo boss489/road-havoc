@@ -1,3 +1,4 @@
+import {currentCourse,selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {build} from 'vite';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -26,8 +27,8 @@ const click=a=>p.locator('[data-action='+a+']').first().click();
 const shot=name=>p.screenshot({path:out+'/'+name+'.jpg',quality:92});
 async function start(id=10,mode='time',preview=false){
  await p.goto(base);await p.waitForSelector('.hero-cta');await click('race-menu');
- assert.equal(await p.locator('#race-region option').count(),11);
- await p.selectOption('#race-region',String(id));await p.locator('[data-mode='+mode+']').click();
+ assert.equal(await p.locator('.race-course article').count(),11);
+ await selectCourse(p,id);await p.locator('[data-mode='+mode+']').click();
  if(preview){await p.locator('.track-preview').evaluate(el=>el.scrollIntoView({block:'center'}));await shot('preview');}
  await click('start');await p.waitForSelector('.race-ui');
 }
@@ -161,8 +162,8 @@ try{
   await p.locator('[data-slide="10"]').click();
   const free=p.locator('[data-action=free-region][data-region="10"]');
   await free.scrollIntoViewIfNeeded();await shot('bonus');
-  await free.click();await p.waitForSelector('#race-region');
-  assert.equal(await p.inputValue('#race-region'),'10');
+  await free.click();await p.waitForSelector('.race-course');
+  assert.equal(await currentCourse(p),'10');
   await p.locator('.mode-card[data-mode=time]').click();await click('start');await p.waitForSelector('.race-ui');
   assert(await p.evaluate(()=>!window.__havoc.scene.ghost));
   await p.waitForSelector('#guide.rock-alert');await p.keyboard.press('Escape');
@@ -187,7 +188,7 @@ try{
   assert.equal(report.after.profile.credits,old.credits+report.simulated.total);
   assert.equal(report.after.profile.tour[10].best,report.simulated.bestLap);
   assert.equal(report.after.ghosts['ghost-10-v1'].time,report.simulated.time);
-  await click('race-menu');assert.equal(await p.inputValue('#race-region'),'10');
+  await click('race-menu');assert.equal(await currentCourse(p),'10');
   await p.locator('[data-mode=time]').click();await click('start');await p.waitForSelector('.race-ui');
   assert.equal(await p.evaluate(()=>window.__havoc.scene.ghost?.time),report.simulated.time);
   console.log('PASS champion, bonus time, restart, reward, 11 records and ghosts',report.simulated.time);

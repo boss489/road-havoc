@@ -1,5 +1,6 @@
 // Replay trusted browser inputs in a production build. The seed and frame
 // clock are fixed, with no reads or writes to race internals.
+import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -54,7 +55,7 @@ async function run(scenario,width,height){
  report.bundle=bundle.url();report.sha256=createHash('sha256').update(bytes).digest('hex');
  assert.equal(await p.evaluate(()=>!!window.__havoc),false);
  const click=action=>p.locator('[data-action='+action+']').first().click();
- await click('race-menu');await p.selectOption('#race-region',String(region));
+ await click('race-menu');await selectCourse(p,region);
  await p.locator(fast?'[data-mode=combat]':'[data-mode=classic]').click();await click('start');await p.waitForSelector('.race-ui');
  const hud=()=>p.evaluate(()=>({time:document.querySelector('#timer').textContent,
    guide:document.querySelector('#guide').innerText,notice:document.querySelector('#race-notice').innerText,

@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -13,7 +14,7 @@ try{
   await page.screenshot({path:`${output}/tour-desktop.png`,fullPage:true});
   for(let region=0;region<11;region++){
     await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
-    await page.locator('#race-region').selectOption(String(region));await page.locator('[data-mode=time]').click();await page.getByRole('button',{name:'출발선으로'}).click();
+    await selectCourse(page,region);await page.locator('[data-mode=time]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(region=>window.__havoc.race?.track.region===region&&document.querySelector('#section-name'),region);await page.waitForTimeout(150);
     const state=await page.evaluate(()=>{
       const h=window.__havoc,r=h.race,s=h.scene,patch=r.track.patches[3],p=r.track.nearest(patch.x,patch.y),b=r.player.body;

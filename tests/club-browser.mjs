@@ -1,5 +1,6 @@
 // Run after npm run build. The optional DEV run uses the existing autopilot
 // test hook to finish an actual race and checks the real result UI settlement.
+import {currentCourse} from './race-course.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -41,7 +42,7 @@ for(const [width,height] of sizes){
     await page.reload();await page.waitForSelector('.hero-cta');await tap('club');await tap('club-styles');
     await page.locator('.style-card.equipped').waitFor();assert.equal((await profile()).club.receipts.length,1);await shot('equipped');row.cases.push('mock buy/equip/reload');
     await tap('club');await tap('start-contract','[data-contract="sunset-sprint"]');
-    assert.match(await page.locator('.club-race-hint').textContent(),/SUNSET BAY/);assert.equal(await page.locator('select#race-region').inputValue(),'0');
+    assert.match(await page.locator('.club-race-hint').textContent(),/SUNSET BAY/);assert.equal(await currentCourse(page),'0');
     await shot('race-menu');row.cases.push('contract opens matching race');
     if(!row.webgl2){row.cases.push('WebGL2 unavailable – race not started');row.passed=true;console.log('PASS UI',JSON.stringify(row));continue;}
     await tap('start');

@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -10,7 +11,7 @@ for(const [width,height,kind] of [[390,844,'rear'],[844,390,'head'],[390,844,'cr
  page.on('pageerror',e=>report.errors.push(e.message));
  // Stop only racing RAF so trusted touch and actual renderer frames are deterministic.
  await page.addInitScript(()=>{const native=requestAnimationFrame.bind(window);let queue=[],clock=0;window.requestAnimationFrame=f=>document.body?.classList.contains('racing')?queue.push(f):native(f);window.advanceRace=n=>{for(let j=0;j<n;j++){const current=queue;queue=[];clock+=100;for(const fn of current)fn(clock);}};window.touches=[];addEventListener('pointerdown',e=>window.touches.push({trusted:e.isTrusted,action:e.target.closest('[data-control]')?.dataset.control}),true);});
- const tap=a=>page.locator('[data-action='+a+']').first().tap();await page.goto(base);await page.waitForSelector('.hero-cta');await tap('race-menu');await page.locator('#race-region').selectOption('4');await tap('start');await page.waitForSelector('.race-ui',{timeout:60000});
+ const tap=a=>page.locator('[data-action='+a+']').first().tap();await page.goto(base);await page.waitForSelector('.hero-cta');await tap('race-menu');await selectCourse(page,4);await tap('start');await page.waitForSelector('.race-ui',{timeout:60000});
  const before=await page.evaluate(kind=>{const h=window.__havoc,r=h.race,b=r.player.body,t=r.traffic;r.countdown=0;
    const c=kind==='cross'?t.cars[0]:t.lanes.find(c=>kind==='rear'?c.speed>0:c.speed<0);r.time=c.point?.first??c.route.first;t.sync(r.time);
    for(const ai of r.racers.slice(1)){ai.finished=999;ai.body.x=-10000;ai.body.y=-10000;}

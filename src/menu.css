@@ -70,7 +70,7 @@
   content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(0deg,#060e1dfa,transparent 43%),linear-gradient(120deg,#02102566,transparent 36%);
 }
-.course-state,.course-poster .track-map,.preview-art .track-map {
+.course-state,.course-poster .track-map {
   position:absolute;top:18px;background:#091322ce;color:var(--accent);border:1px solid #ffffff42;border-radius:8px;
 }
 .course-state {left:18px;display:flex;align-items:center;gap:8px;padding:7px 13px;font-size:14px;font-weight:700;color:white}
@@ -301,19 +301,34 @@
 
 /* Race setup. Keep the course selector and start button in reach. */
 .menu .race-dialog {padding:10px}
-.race-dialog .modal {width:min(920px,100%);padding:0;display:flex;flex-direction:column;max-height:calc(100dvh - 20px);background:#0f1c29;border-radius:14px;overflow:hidden}
+.race-dialog .modal {width:min(920px,100%);padding:0;display:flex;flex-direction:column;min-height:min(550px,100dvh - 20px);max-height:calc(100dvh - 20px);background:#0f1c29;border-radius:14px;overflow:hidden}
 .race-dialog .modal-close {right:10px;top:10px;width:44px;height:44px;background:#243747}
-.race-config {min-height:0;display:flex;flex-direction:column}
-.race-dialog .circuit-picker {display:flex;align-items:center;gap:18px;margin:0;padding:10px 64px 10px 16px}
-.race-dialog .circuit-picker span {font-size:22px;color:var(--orange);font-style:italic;font-weight:bold;white-space:nowrap}
-.race-dialog select {background:#1a2b3a;color:white;border:1px solid #43596a;font-size:14px;min-width:0;text-overflow:ellipsis;border-radius:6px}
-.race-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:4px 16px 14px;scrollbar-width:thin}
-.race-dialog .track-preview {display:block;border:0;background:none;padding:0;margin:0}
-.preview-art {height:clamp(126px,30dvh,260px);position:relative;background:linear-gradient(0deg,#071525e8,transparent 50%),var(--poster) center/cover;border-radius:9px}
-.preview-art h3 {position:absolute;left:14px;bottom:7px;font-style:italic;font-size:30px}
-.preview-art .track-map {right:10px;top:10px;width:71px;height:auto}
-.race-dialog .track-preview p {font-size:13px;max-width:none;margin:5px 0;line-height:1.45;color:#c3d4de;word-break:keep-all}
-.race-dialog .track-preview .route-character {font-size:14px;color:var(--accent)}
+.race-heading {display:flex;align-items:center;gap:14px;padding:0 68px 0 16px;min-height:64px;font-weight:bold}
+.race-heading strong {font-style:italic;font-size:22px;color:var(--orange)}
+.course-ticks {display:flex;gap:4px;flex:1}
+.course-ticks i {flex:1;height:4px;background:#384b5d;transform:skewX(-25deg)}
+.course-ticks .active {background:var(--accent)}
+.course-number {font-size:18px;font-variant-numeric:tabular-nums}
+.race-scroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:4px 16px 14px;scrollbar-width:thin}
+.race-dialog .track-preview {min-width:0;display:block;border:0;background:none;padding:0;margin:0}
+.race-course {
+  position:relative;height:clamp(156px,31dvh,268px);border-radius:9px;overflow:clip;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;container-type:inline-size;
+}
+.race-course:focus-visible {outline-offset:-3px}
+.race-course article {flex:0 0 100%;min-width:0}
+.race-course .course-poster {height:100%}
+.race-course .course-poster:after {background:linear-gradient(transparent 35%,#061120f7 98%)}
+.race-course .track-map {width:clamp(48px,17cqw,76px);height:auto;right:8px;top:8px;color:var(--accent)}
+.race-course .course-title {left:50px;right:50px;bottom:10px;text-align:center}
+.race-course .course-title h2 {font-size:clamp(18px,7.4cqw,34px)}
+.race-course .route-character {justify-content:center;text-wrap:balance;font-size:clamp(11px,3cqw,14px);gap:5px;margin-top:3px;line-height:1.25}
+.race-course .route-character b {padding-right:5px;white-space:nowrap}
+.race-course [data-step] {position:absolute;bottom:9px;left:5px;background:#091322d9;border:1px solid #ffffff78;border-radius:7px;color:white}
+.race-course [data-step="1"] {left:auto;right:5px}
+.race-course [aria-disabled=true] {opacity:.48;cursor:default}
+.race-course [aria-disabled=false]:hover {border-color:var(--accent)}
+.race-dialog .race-details p {font-size:13px;max-width:none;margin:5px 0;line-height:1.45;color:#c3d4de;word-break:keep-all}
 .race-dialog .track-preview .traffic-tip {font-size:12px;color:#ffce8d}
 .race-dialog .chips {margin:4px 0}
 .race-dialog .chips span {font-size:11px;color:#d1dde5}
@@ -322,38 +337,43 @@
 .race-dialog .mode-card.selected {background:#402b24;border-color:var(--orange)}
 .race-dialog .mode-card small,.race-dialog .tour-hint {font-size:12px;color:#c7d8e6;line-height:1.45;word-break:keep-all}
 .race-dialog .tour-hint {margin:8px 0}
-.race-dialog .race-ready {padding:10px 16px;background:#1c3040;gap:12px;border-top:1px solid var(--rim)}
+.race-dialog .race-ready {flex:none;padding:10px 16px;background:#1c3040;gap:12px;border-top:1px solid var(--rim)}
 .race-ready img {height:48px;transform:rotate(32deg)}
 .race-ready .primary {margin-left:auto}
 @media(orientation:portrait),(max-width:560px){
+  .race-dialog .modal {min-height:min(100dvh - 20px,480px + 25dvh)}
   .race-scroll {display:block;padding:0 10px 10px}
-  .race-dialog .circuit-picker {padding-left:10px}
-  .race-dialog .circuit-picker span {display:none}
-  .preview-art {height:clamp(110px,17dvh,190px)}
-  .preview-art .track-map {width:54px}
-  .race-dialog .track-preview p {font-size:12px}
-  .race-dialog .mode-options {margin-top:10px;grid-template-columns:1fr 1fr;gap:6px}
-  .race-dialog .mode-card {display:block;position:relative;padding:8px}
-  .race-dialog .mode-card strong {font-size:14px;letter-spacing:0}
-  .race-dialog .mode-card small {font-size:11px}
-  .race-dialog .mode-card>.icon {display:none}
-  .race-dialog .mode-card.selected>.icon:last-child {display:block;position:absolute;top:5px;right:5px;width:14px}
+  .race-heading {padding-left:10px;gap:8px}
+  .race-heading strong {font-size:18px}
+  .course-ticks {gap:2px}
+  .race-course {height:clamp(132px,max(23dvh,43vw),min(34dvh,380px))}
+  .race-dialog .race-details p {font-size:12px}
+  .race-dialog .mode-options {margin-top:10px}
   .race-dialog .race-ready {padding:8px 10px;gap:6px}
   .race-ready img {display:none}
   .race-dialog .race-ready strong {font-size:16px}
   .race-dialog .race-ready .primary {min-width:130px;gap:8px;padding:8px;font-size:14px}
 }
+@media(orientation:portrait),(max-width:560px),(max-height:550px){
+  .race-dialog .mode-options {grid-template-columns:1fr 1fr;gap:6px}
+  .race-dialog .mode-card {display:block;position:relative;padding:8px}
+  .race-dialog .mode-card strong {font-size:14px;letter-spacing:0}
+  .race-dialog .mode-card small {font-size:11px}
+  .race-dialog .mode-card>.icon {display:none}
+  .race-dialog .mode-card.selected>.icon:last-child {display:block;position:absolute;top:5px;right:5px;width:14px}
+}
 @media(orientation:landscape) and (max-height:550px){
   .menu .race-dialog {padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-  .race-dialog .modal {max-height:100dvh}
-  .race-dialog .circuit-picker {padding:5px 60px 5px 10px}
+  .race-dialog .modal {min-height:100dvh;max-height:100dvh}
+  .race-heading {min-height:54px;padding-left:10px}
+  .race-course {height:clamp(118px,36dvh,195px)}
   .race-dialog .modal-close {top:5px}
   .race-scroll {gap:10px;padding:0 10px 10px}
   .race-dialog .race-ready {padding:5px 10px}
-  .race-dialog .mode-card {padding:6px;min-height:46px}
+  .race-dialog .mode-card {padding:7px;min-height:48px}
   .race-dialog .mode-card strong {font-size:14px}
   .race-dialog .mode-card small {font-size:11px;margin:0}
-  .race-dialog .track-preview p {font-size:12px}
+  .race-dialog .race-details p {font-size:12px}
 }
 
 /* Keep long titles, saved lap times and all four choices visible on compact screens. */
@@ -362,8 +382,18 @@
 @media(max-height:360px) and (orientation:landscape){
   .race-dialog .mode-options {gap:4px}
   .race-dialog .mode-card {min-height:44px;padding:4px}
+  .race-dialog .mode-card strong {font-size:13px}
+}
+@media(max-height:360px) and (orientation:landscape),(max-height:620px) and (orientation:portrait){
+  .race-dialog .race-details p {line-height:1.3;margin:3px 0}
+  .race-dialog .race-details>svg {display:block;height:18px}
+  .race-dialog .tour-hint {margin:5px 0}
 }
 @media(max-height:620px) and (orientation:portrait){
+  .race-heading {min-height:54px}
+  .race-dialog .modal-close {top:5px}
+  .race-dialog .mode-card {padding:5px;min-height:44px}
+  .race-dialog .mode-card small {margin:0}
   .championship-main .page-heading p {font-size:12px}
   .course-poster .track-map {width:46px;top:5px;right:5px}
   .course-state {top:5px;left:5px}

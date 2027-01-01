@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {CIRCUITS,MAGMA_RIFT} from '../src/circuits.ts';
+import {currentCourse,selectCourse} from './race-course.mjs';
+import {surfaceList,surfaces} from '../src/terrain.ts';
 import {hasTraffic} from '../src/traffic.ts';
 
 const base=process.env.BASE_URL||'http://127.0.0.1:5178';
 const out=process.env.OUTPUT_DIR||'test-results/menu';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch();
-const report={browser:browser.version(),views:[],launches:[],errors:[]};
+const report={browser:browser.version(),views:[],quick:[],launches:[],errors:[]};
 const active='.region:not([inert])';
 async function open(width,height,mobile=true){
   const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
@@ -60,8 +62,8 @@ const snapshot=p=>p.evaluate(async()=>{
   return {saved,backup:localStorage.getItem('road-havoc-backup'),profile:window.__havoc.profile,race:!!window.__havoc.race,dialog:!!document.querySelector('.modal')};
 });
 async function launch(p,i,mode){
-  await p.waitForSelector('#race-region');
-  assert.equal(await p.inputValue('#race-region'),String(i));
+  await p.waitForSelector('.race-course');
+  assert.equal(await currentCourse(p),String(i));
   assert.equal(await p.locator('.mode-card.selected').getAttribute('data-mode'),mode);
   assert.equal((await snapshot(p)).saved.selectedRegion,i);
   await action(p,'start').click();
@@ -70,6 +72,7 @@ async function launch(p,i,mode){
     const r=window.__havoc.race;
     return {region:r.track.region,mode:r.mode,drivers:r.racers.length,traffic:!!r.traffic,items:!!document.querySelector('.item-button'),car:r.player.body.spec.id};
   });
+  assert.match(await p.locator('.lap-panel small').first().innerText(),/1\s*\/ 3/);
   assert.equal(data.region,i);
   assert.equal(data.mode,mode);
   assert.equal(data.traffic,hasTraffic(i)&&['classic','combat'].includes(mode));
@@ -79,7 +82,104 @@ async function launch(p,i,mode){
   report.launches.push(data);
   await shot(p,'race-'+i+'-'+mode);
 }
+async function quickRace(width,height,region,mode){
+  const mobile=width!==1280,p=await open(width,height,mobile);
+  const click=button=>mobile?button.tap():button.click();
+  const openRace=()=>click(p.getByRole('button',{name:'빠른 경기',exact:true}));
+  const course=p.locator('.race-course'),current=course.locator('article:not([inert])');
+  const next=course.getByRole('button',{name:'다음 코스'});
+  const before=(await snapshot(p)).profile;
+  await openRace();
+  assert.equal(await p.locator('.race-dialog select').count(),0);
+  const art=await course.locator('img').evaluateAll(images=>Promise.all(images.map(async img=>{
+    await img.decode();
+    return img.src.split('/').pop();
+  })));
+  assert.equal(art.length,11);
+  assert.deepEqual(art,CIRCUITS.map(c=>c.name.toLowerCase().replaceAll(' ','-')+'.webp'));
+  if(mobile){
+    const cdp=await p.context().newCDPSession(p);
+    await swipe(cdp,course,-98);
+    assert.equal(await currentCourse(p),'1');
+    await swipe(cdp,course,98);
+    await swipe(cdp,course,-8,6);
+    await swipe(cdp,action(p,'start'),-48);
+    assert.equal(await currentCourse(p),'0');
+    if(width===320){
+      await swipe(cdp,course,2,-95);
+      await p.waitForFunction(()=>document.querySelector('.race-scroll').scrollTop>0);
+      assert.equal(await currentCourse(p),'0');
+      await click(action(p,'close-modal'));
+      await openRace();
+    }
+  }else{
+    for(const [target,dx] of [[action(p,'start'),-45],[course,-100]]){
+      const b=await target.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;
+      await p.mouse.move(x,y);
+      await p.mouse.down();
+      await p.mouse.move(x+dx,y,{steps:5});
+      await p.mouse.up();
+    }
+    assert.equal(await currentCourse(p),'1');
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await currentCourse(p),'0');
+  }
+  for(const [i,c] of CIRCUITS.entries()){
+    if(i)await click(next);
+    assert.equal(await currentCourse(p),String(i));
+    assert.equal(await current.locator('h2').textContent(),c.name);
+    assert((await current.locator('.route-character').innerText()).includes(c.character));
+    assert.equal(await current.locator('.track-map').getAttribute('aria-label'),c.name+' 서킷 지도');
+    assert.equal(await p.locator('.course-number').innerText(),String(i+1).padStart(2,'0')+' / 11');
+    assert.equal(await p.locator('.race-details .route-tip').innerText(),c.tip);
+    assert.equal(await p.locator('.race-details>svg rect').count(),i?80:0);
+    assert.deepEqual(await p.locator('.race-details .chips span').allTextContents(),['3 LAPS',...surfaceList(i).map(k=>surfaces[k].label)]);
+    assert.equal(await p.locator('.race-details .traffic-tip').count(),Number(hasTraffic(i)));
+    assert((await p.locator('.mode-card[data-mode=boss]').innerText()).includes(c.boss.name));
+    const issues=await p.locator('.race-dialog').evaluate(el=>{
+      const scroll=el.querySelector('.race-scroll'),issues=[];
+      if(scroll.scrollWidth>scroll.clientWidth||scroll.scrollTop)issues.push('scroll');
+      for(const button of el.querySelectorAll('button')){
+        const b=button.getBoundingClientRect();
+        const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+        if(button.offsetHeight<44||button.offsetWidth<44||!button.contains(hit)){
+          issues.push([button.outerHTML.slice(0,80),b.width,b.height,hit?.className]);
+        }
+      }
+      return issues;
+    });
+    assert.deepEqual(issues,[],width+' '+c.name+' '+issues);
+  }
+  assert.equal(await next.getAttribute('aria-disabled'),'true');
+  await click(course.getByRole('button',{name:'이전 코스'}));
+  assert.equal(await currentCourse(p),'9');
+  for(const [key,i] of [['Home',0],['ArrowRight',1],['End',10],['ArrowLeft',9]]){
+    await p.keyboard.press(key);
+    assert.equal(await currentCourse(p),String(i));
+  }
+  await selectCourse(p,region);
+  assert.deepEqual((await snapshot(p)).profile,{...before,selectedRegion:region});
+  await p.reload();
+  await openRace();
+  assert.equal(await currentCourse(p),String(region));
+  await click(p.locator('.mode-card[data-mode='+mode+']'));
+  if(mode==='boss')assert.match(await p.locator('.race-ready').innerText(),/보스 연습/);
+  if(hasTraffic(region)&&['time','boss'].includes(mode))assert.match(await p.locator('.traffic-tip').innerText(),/도로 통제/);
+  if(width===390){
+    await p.setViewportSize({width:844,height:390});
+    assert.equal(await currentCourse(p),String(region));
+    assert.equal(await p.locator('.mode-card.selected').getAttribute('data-mode'),mode);
+    await p.setViewportSize({width,height});
+  }
+  await shot(p,width+'-quick-selected');
+  await launch(p,region,mode);
+  report.quick.push({width,height,region,mode,posters:art.length});
+  await p.close();
+}
 try{
+  for(const args of [[320,568,9,'time'],[390,844,6,'classic'],[568,320,10,'boss'],[844,390,3,'combat'],[768,1024,5,'time'],[1280,800,1,'classic']]){
+    await quickRace(...args);
+  }
   for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
     const p=await open(width,height),cdp=await p.context().newCDPSession(p);
     const tap=a=>action(p,a).tap();
@@ -163,7 +263,7 @@ try{
     }else if(width===390){
       await p.locator('[data-slide="1"]').tap();
       await p.locator(active+' .region-drive').tap();
-      await p.waitForSelector('#race-region');
+      await p.waitForSelector('.race-course');
       assert.match(await p.locator('.mode-card[data-mode=boss]').innerText(),/보스 연습/);
       await launch(p,1,'classic');
     }else{

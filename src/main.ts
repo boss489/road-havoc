@@ -1,6 +1,6 @@
 import './style.css';
 import './menu.css';
-import { courseArt, mountTour, tourView } from './tour.ts';
+import { mountCourses, raceCourses, tourView } from './tour.ts';
 import {surfaces,slopeAt,surfaceList,elevation} from './terrain.ts';
 import { CARS, ITEMS, ITEM_LABELS, PARTS, PART_LABELS, clamp, emptyUpgrades, tuned, upgradeCost, type Mode, type Part } from './data.ts';
 import { OnlineRoom } from './multiplayer.ts';
@@ -104,7 +104,7 @@ function mockStyleDialog(id:string){
   const pack=styleById(id);if(!pack)return;
   modal(`<p class="eyebrow">STORE SANDBOX / 실제 결제 없음</p><h2>${pack.label}</h2><p class="muted">${pack.description}. 성능 및 게임 재화는 변경되지 않습니다.</p><p class="club-disclaimer">앱 출시를 준비하는 모의 구매입니다. 실제 결제, 카드 정보, 광고를 요청하지 않습니다.</p><div class="pause-options"><button class="primary" data-action="style-outcome" data-style="${id}" data-outcome="success">성공 테스트 · 외형 해금</button><button class="secondary" data-action="style-outcome" data-style="${id}" data-outcome="pending">보류 테스트 · 미지급</button><button class="secondary" data-action="style-outcome" data-style="${id}" data-outcome="failure">실패 테스트 · 미지급</button><button class="text-button" data-action="style-outcome" data-style="${id}" data-outcome="cancel">구매 취소</button></div>`);
 }
-function modal(content:string,cls=''){document.querySelector('.modal-backdrop')?.remove();const el=document.createElement('div');el.className=`modal-backdrop ${cls}`;el.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-label="게임 메뉴"><button class="modal-close square" data-action="close-modal" aria-label="닫기">${icon('cross')}</button>${content}</section>`;ui.append(el);el.querySelector<HTMLButtonElement>('button')?.focus();}
+function modal(content:string,cls=''){document.querySelector('.modal-backdrop')?.remove();const el=document.createElement('div');el.className=`modal-backdrop ${cls}`;el.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-label="게임 메뉴"><button class="modal-close square" data-action="close-modal" aria-label="닫기">${icon('cross')}</button>${content}</section>`;ui.append(el);el.querySelector<HTMLButtonElement>('button')?.focus();return el;}
 function stageProfile(region:number){
   const track=previews[region];
   const bars=Array.from({length:80},(_,i)=>{
@@ -113,38 +113,84 @@ function stageProfile(region:number){
   });
   return `<svg width="100%" height="25" viewBox="0 0 240 28" preserveAspectRatio="none" aria-label="출발선부터 한 바퀴의 고도와 노면">${bars.join('')}</svg>`;
 }
-function raceMenu(){const region=profile.selectedRegion,c=CIRCUITS[region],prize=bossPrize(profile,region);
-  const practice=!bossUnlocked(profile,region),contracts=regionContracts(profile,region,mode);
-  const bossLabel=practice?'1:1 보스 연습':'1:1 보스전';
-  const selectedMode=mode==='boss'?bossLabel:mode==='time'?'TIME ATTACK · 1대':
-    (mode==='classic'?'일반 경기':'전투 경기')+' · '+profile.settings.racers+'대';
-  const options=[
-    ['classic','flag','CLASSIC RACE',profile.settings.racers+'대가 순위를 겨루는 일반 경기'],
-    ['combat','target','COMBAT RACE','무기 피해와 파괴 보상 증가'],
-    ['time','bolt','TIME ATTACK','개인 기록과 고스트에 도전'],
-    ['boss','shield',bossLabel,c.boss.name+' · '+c.boss.move]
-  ];
-  modal(`<div class="race-config" style="--accent:${c.accent}">
-    <label class="circuit-picker"><span>RACE SETUP</span><select id="race-region" aria-label="주행 코스">${regionOptions(region)}</select></label>
+function raceMenu(){
+  let region=profile.selectedRegion;
+  const dialog=modal(`<div class="race-heading">
+      <strong>QUICK RACE</strong>
+      <div class="course-ticks" aria-hidden="true">${CIRCUITS.map(()=>'<i></i>').join('')}</div>
+      <b class="course-number"></b>
+    </div>
     <div class="race-scroll">
-      <div class="track-preview">
-        <div class="preview-art" style="--poster:url('${courseArt(region)}')">${mapSVG()}<h3>${c.name}</h3></div>
-        <p class="route-character">${DIFFICULTY_LABELS[c.difficulty]} ${c.difficulty}/5 · ${c.character}</p>
-        <p class="route-tip">${c.tip}</p>
+      <div class="track-preview">${raceCourses(region,{icon,mapSVG})}<div class="race-details"></div></div>
+      <div class="race-choices"></div>
+    </div>
+    <div class="race-ready"><img src="${carImage(profile.selected)}" alt=""><span></span>
+      <button class="primary" data-action="start">출발선으로 ${icon('arrow')}</button>
+    </div>`,'race-dialog');
+  const choices=dialog.querySelector<HTMLElement>('.race-choices')!;
+  const start=dialog.querySelector<HTMLButtonElement>('[data-action=start]')!;
+  const carousel=dialog.querySelector<HTMLElement>('.race-course')!;
+  const courses=mountCourses(dialog,region,select,carousel);
+  function update(){
+    const c=CIRCUITS[region],prize=bossPrize(profile,region);
+    const practice=!bossUnlocked(profile,region),contracts=regionContracts(profile,region,mode);
+    const bossLabel=practice?'1:1 보스 연습':'1:1 보스전';
+    const selectedMode=mode==='boss'?bossLabel:mode==='time'?'TIME ATTACK · 1대':
+      (mode==='classic'?'일반 경기':'전투 경기')+' · '+profile.settings.racers+'대';
+    const options=[
+      ['classic','flag','CLASSIC RACE',profile.settings.racers+'대가 순위를 겨루는 일반 경기'],
+      ['combat','target','COMBAT RACE','무기 피해와 파괴 보상 증가'],
+      ['time','bolt','TIME ATTACK','개인 기록과 고스트에 도전'],
+      ['boss','shield',bossLabel,c.boss.name+' · '+c.boss.move]
+    ];
+    dialog.style.setProperty('--accent',c.accent);
+    dialog.querySelector('.course-number')!.textContent=`${String(region+1).padStart(2,'0')} / ${CIRCUITS.length}`;
+    dialog.querySelectorAll('.course-ticks i').forEach((tick,i)=>tick.classList.toggle('active',i===region));
+    dialog.querySelector('.race-details')!.innerHTML=`<p class="route-tip">${c.tip}</p>
         ${hasTraffic(region)?`<p class="traffic-tip">${mode==='classic'||mode==='combat'?trafficTip(region):'도로 통제 · 일반 차량 없음'}</p>`:''}
         ${region?stageProfile(region):''}
-        <div class="chips"><span>3 LAPS</span>${surfaceList(region).map(k=>`<span style="border-bottom:2px solid ${surfaces[k].color}">${surfaces[k].label}</span>`).join('')}</div>
-      </div>
-      <div class="race-choices">
-        <div class="mode-options">${options.map(([id,symbol,title,desc])=>`
+        <div class="chips"><span>3 LAPS</span>${surfaceList(region).map(k=>`<span style="border-bottom:2px solid ${surfaces[k].color}">${surfaces[k].label}</span>`).join('')}</div>`;
+    const focused=choices.querySelector<HTMLButtonElement>(':focus')?.dataset.mode;
+    choices.innerHTML=`<div class="mode-options">${options.map(([id,symbol,title,desc])=>`
           <button class="mode-card ${mode===id?'selected':''}" aria-pressed="${mode===id}" data-action="mode" data-mode="${id}">
             ${icon(symbol)}<span><strong>${title}</strong><small>${desc}</small></span>${mode===id?icon('check'):''}
           </button>`).join('')}
         </div>
-        <p class="tour-hint">${region===MAGMA_RIFT?'상시 개방 · 보너스 도전은 투어 점수와 보스 첫 승 보상에서 제외됩니다.':mode==='boss'&&practice?'1:1 보스 연습 · 완주 상금만 지급됩니다. 첫 우승 보상과 다음 지역 해금은 제외됩니다.':regionUnlocked(profile,region)?'일반 경기 3종 완주 → 보스 우승 → 다음 지역 해금.':'자유 주행 가능 · 투어 진행은 이전 지역 보스 우승 후 기록됩니다.'}</p>${mode==='boss'?(practice?'':`<p class="tour-hint">${prize?'첫 우승 · '+prizeText(prize):profile.tour[region].boss?'첫 보상 획득 완료 · 완주 상금만 지급':''}</p>`):!region?`<p class="tour-hint">선택 목표 · ${goals[mode]}${mode==='time'&&!profile.harbor.best?' (첫 유효 주행은 기준 기록)':''}</p>`:''}${contracts.length?`<div class="club-race-hint">◆ 클럽 도전<br>${contracts.map(c=>`<span>${c.description} (+${c.reward} ST)</span>`).join('<br>')}</div>`:''}</div>
-    </div>
-  </div>
-  <div class="race-ready"><img src="${carImage(profile.selected)}" alt=""><span>${selectedMode}<strong>${CARS.find(c=>c.id===profile.selected)!.name}</strong></span><button class="primary" data-action="start">출발선으로 ${icon('arrow')}</button></div>`,'race-dialog');}
+        <p class="tour-hint">${region===MAGMA_RIFT?'상시 개방 · 보너스 도전은 투어 점수와 보스 첫 승 보상에서 제외됩니다.':mode==='boss'&&practice?'1:1 보스 연습 · 완주 상금만 지급됩니다. 첫 우승 보상과 다음 지역 해금은 제외됩니다.':regionUnlocked(profile,region)?'일반 경기 3종 완주 → 보스 우승 → 다음 지역 해금.':'자유 주행 가능 · 투어 진행은 이전 지역 보스 우승 후 기록됩니다.'}</p>${mode==='boss'?(practice?'':`<p class="tour-hint">${prize?'첫 우승 · '+prizeText(prize):profile.tour[region].boss?'첫 보상 획득 완료 · 완주 상금만 지급':''}</p>`):!region?`<p class="tour-hint">선택 목표 · ${goals[mode]}${mode==='time'&&!profile.harbor.best?' (첫 유효 주행은 기준 기록)':''}</p>`:''}${contracts.length?`<div class="club-race-hint">◆ 클럽 도전<br>${contracts.map(c=>`<span>${c.description} (+${c.reward} ST)</span>`).join('<br>')}</div>`:''}`;
+    if(focused)choices.querySelector<HTMLButtonElement>(`[data-mode="${focused}"]`)?.focus({preventScroll:true});
+    dialog.querySelector('.race-ready span')!.innerHTML=`${selectedMode}<strong>${CARS.find(c=>c.id===profile.selected)!.name}</strong>`;
+  }
+  // Keep navigation responsive while IndexedDB writes the previous selection.
+  async function select(next:number){
+    region=next;
+    update();
+    if(start.disabled)return;
+    if(document.activeElement===start)carousel.querySelector<HTMLButtonElement>('[aria-disabled=false]')?.focus();
+    start.disabled=true;
+    while(profile.selectedRegion!==region){
+      const target=region;
+      if(!await commit(p=>{p.selectedRegion=target;})){
+        courses.show(profile.selectedRegion);
+        break;
+      }
+    }
+    start.disabled=false;
+  }
+  choices.addEventListener('click',e=>{
+    const button=(e.target as Element).closest<HTMLButtonElement>('[data-mode]');
+    if(!button)return;
+    mode=button.dataset.mode as Mode;
+    update();
+  });
+  dialog.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(courses.keydown(e.key)){
+      e.preventDefault();
+      carousel.scrollIntoView({block:'nearest'});
+    }
+  });
+  update();
+}
 function settings(){const s=profile.settings;modal(`<p class="eyebrow">DRIVER PREFERENCES</p><h2>SETTINGS</h2><form id="settings-form" class="settings-form">
   <div class="steering-setting">
     <label for="steering-mode">터치 조향</label>
@@ -170,13 +216,13 @@ async function restoreBackup(){
   if(!saved)return;pendingBackup=undefined;sound.settings(profile.settings);if(scene){scene.profile=profile;scene.resize();}renderHome();toast('백업 진행 데이터를 복원했습니다.');
 }
 function achievements(){const a=[['FIRST FINISH','첫 레이스 완주',profile.races,1],['PODIUM HUNTER','우승 10회',profile.wins,10],['SIDEWAYS','누적 드리프트 1 km',profile.drift/10,1000],['DEMOLITION','상대 차량 25대 파괴',profile.kills,25],['COLLECTOR','차량 8종 수집',profile.owned.length,8],['IRON WILL','JACK IRON에게 승리',Number(profile.bossWon),1]];modal(`<p class="eyebrow">DRIVER LEGACY</p><h2>ACHIEVEMENTS</h2><p class="muted">완주 ${number(profile.races)}회 · 우승 ${number(profile.wins)}회</p><div class="achievement-list">${a.map(([name,desc,value,max])=>`<article>${icon(Number(value)>=Number(max)?'cup':'lock')}<span><strong>${name}</strong><small>${desc}</small><i><b style="width:${Math.min(100,Number(value)/Number(max)*100)}%"></b></i></span><em>${Math.min(Number(max),Math.floor(Number(value)))} / ${max}</em></article>`).join('')}</div>`);}
-let tourKey:ReturnType<typeof mountTour>|undefined;
+let tourKey:ReturnType<typeof mountCourses>['keydown']|undefined;
 function championship(){
   sound.garage();
   page='championship';
   ui.className='menu tour-menu';
   ui.innerHTML=header('championship')+tourView(profile,{icon,mapSVG,time});
-  tourKey=mountTour(ui.querySelector('.championship-main')!,profile.selectedRegion);
+  tourKey=mountCourses(ui.querySelector('.championship-main')!,profile.selectedRegion).keydown;
 }
 window.addEventListener('keydown',e=>{
   if(page!=='championship'||e.altKey||e.metaKey||e.ctrlKey||ui.querySelector('.modal'))return;
@@ -434,7 +480,7 @@ ui.addEventListener('click',async event=>{
   if(page!=='race'&&!(['style-outcome','claim-contract','style-equip','style-clear','style-redeem'].includes(action??'')))sound.ui();
   if(['home','garage','tuning','championship','club','club-styles'].includes(action!)){tourKey=undefined;leaveOnline();if(race)race.paused=true;controls.enabled=false;document.body.classList.remove('racing');}
   if(action==='home')renderHome();if(action==='garage')renderGarage();if(action==='tuning')renderGarage(el.dataset.car??profile.selected,true);if(action==='view-car')renderGarage(el.dataset.car!,page==='tuning'&&profile.owned.includes(el.dataset.car!));
-  if(action==='online-menu')onlineMenu();if(action==='online-host')connectOnline();if(action==='online-join')connectOnline(true);if(action==='online-ready')room?.ready();if(action==='online-start')room?.start();if(action==='online-again')room?.rematch();if(action==='online-copy'&&room){try{await navigator.clipboard.writeText(room.code);toast('방 코드를 복사했습니다.');}catch{toast('화면의 방 코드를 친구에게 보내주세요.');}}if(action==='online-leave'){leaveOnline();renderHome();}if(action==='race-menu'){if(mode==='boss')mode='classic';raceMenu();}if(action==='mode'){mode=el.dataset.mode as Mode;raceMenu();ui.querySelector<HTMLButtonElement>('.mode-card.selected')?.focus();}if(action==='start'){tourKey=undefined;await startRace();}
+  if(action==='online-menu')onlineMenu();if(action==='online-host')connectOnline();if(action==='online-join')connectOnline(true);if(action==='online-ready')room?.ready();if(action==='online-start')room?.start();if(action==='online-again')room?.rematch();if(action==='online-copy'&&room){try{await navigator.clipboard.writeText(room.code);toast('방 코드를 복사했습니다.');}catch{toast('화면의 방 코드를 친구에게 보내주세요.');}}if(action==='online-leave'){leaveOnline();renderHome();}if(action==='race-menu'){if(mode==='boss')mode='classic';raceMenu();}if(action==='start'){tourKey=undefined;await startRace();}
   if(action==='restart'&&race)await startRace(undefined,race.practice,race.practice?profile.selected:race.player.body.spec.id);
   if(action==='continue')await continueTour();
   if(action==='trial'||action==='own'||action==='classic')await continueTour(action);
@@ -486,7 +532,7 @@ ui.addEventListener('click',async event=>{
   if(action==='cosmetic'){const id=garageSelection,key=el.dataset.cosmetic!;await commit(p=>{const list=p.cosmetics[id]??=[];if(!list.includes(key)&&p.credits>=500){p.credits-=500;list.push(key);}});renderGarage(id,true);}
   if(action==='pause')pause();if(action==='resume')resume();if(action==='reset')resetPlayer();if(action==='quit'){race!.paused=true;sound.garage();renderGarage();document.body.classList.remove('racing');}
 });
-ui.addEventListener('change',async event=>{const target=event.target as HTMLSelectElement;if(target.id==='race-region'){if(await commit(p=>{p.selectedRegion=Number(target.value);})){raceMenu();document.querySelector<HTMLSelectElement>('#race-region')?.focus();}}if(target.id==='online-region')room?.setRegion(Number(target.value));if(target.id==='backup-file'){const input=target as unknown as HTMLInputElement,file=input.files?.[0];if(file){input.value='';await offerRestore(file);}}});
+ui.addEventListener('change',async event=>{const target=event.target as HTMLSelectElement;if(target.id==='online-region')room?.setRegion(Number(target.value));if(target.id==='backup-file'){const input=target as unknown as HTMLInputElement,file=input.files?.[0];if(file){input.value='';await offerRestore(file);}}});
 ui.addEventListener('submit',async event=>{if((event.target as HTMLFormElement).id!=='settings-form')return;event.preventDefault();const data=new FormData(event.target as HTMLFormElement);await commit(p=>{for(const key of ['volume','musicVolume','engineVolume','effectsVolume','rotation','buttonSize','controlHeight','racers'] as const)p.settings[key]=Number(data.get(key));for(const key of ['music','autoThrottle','shake'] as const)p.settings[key]=data.get(key)==='on';p.settings.quality=data.get('quality') as Profile['settings']['quality'];p.settings.controls=data.get('controls') as Profile['settings']['controls'];});sound.settings(profile.settings);document.querySelector('.modal-backdrop')?.remove();if(scene){scene.profile=profile;scene.resize();}if(page==='race')pause();else if(page==='garage'||page==='tuning')renderGarage(garageSelection,page==='tuning');else if(page==='club')renderClub();else renderHome();toast('설정을 저장했습니다.');});
 window.addEventListener('keydown',event=>{if(!event.repeat)sound.unlock();},{passive:true});
 ui.addEventListener('keydown',event=>{if(event.key==='Tab'){const modal=document.querySelector('.modal');if(modal){const elements=Array.from(modal.querySelectorAll<HTMLElement>('button:not(:disabled),input,select'));const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}if((event.key==='Enter'||event.key===' ')&&(event.target as HTMLElement).getAttribute('role')==='button'){event.preventDefault();(event.target as HTMLElement).click();}});

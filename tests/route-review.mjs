@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -37,7 +38,7 @@ try{
   await page.screenshot({path:`${output}/tour-desktop.webp`,type:'webp',quality:80,fullPage:true});
   for(let region=0;region<11;region++){
     await page.evaluate(()=>window.__havoc.home());await page.getByRole('button',{name:'빠른 경기',exact:true}).click();
-    await page.locator('#race-region').selectOption(String(region));assert(await page.locator('.track-preview .route-tip').innerText());
+    await selectCourse(page,region);assert(await page.locator('.track-preview .route-tip').innerText());
     await page.locator('[data-mode="time"]').click();await page.getByRole('button',{name:'출발선으로'}).click();
     await page.waitForFunction(region=>window.__havoc.race?.track.region===region,region);
     await setup();await page.waitForFunction(()=>window.__havoc.scene.views[0].body.getObjectByName('painted-car').material.map.image?.complete);
@@ -65,7 +66,7 @@ try{
     }
   }
   await page.evaluate(()=>window.__havoc.race.paused=false);await page.keyboard.press('Escape');await page.locator('[data-action="restart"]').click();
-  await page.waitForFunction(()=>window.__havoc.race.track.region===9&&window.__havoc.race.time===0&&window.__havoc.race.countdown>0);
+  await page.waitForFunction(region=>window.__havoc.race.track.region===region&&window.__havoc.race.time===0&&window.__havoc.race.countdown>0,report.routes.at(-1).region);
   await page.evaluate(()=>{window.__havoc.race.paused=true;window.__havoc.home();});
   for(const viewport of [{width:390,height:844},{width:800,height:1280}]){
     await page.setViewportSize(viewport);await page.getByRole('button',{name:'CHAMPIONSHIP',exact:true}).click();
@@ -84,6 +85,6 @@ try{
     const preserved=await new Promise(resolve=>{const q=db.transaction('save').objectStore('save').get('ghost-5');q.onsuccess=()=>resolve(q.result);});db.close();return {before,current,preserved};
   });
   assert.equal(ghosts.before,undefined);assert.equal(ghosts.current.time,110);assert.equal(ghosts.preserved.time,90);
-  report.checks.push('10 native course selections, shortcut approaches, real jump/landing/exit runs with no wall hits','Native phone/tablet edge steering, centering, pause/restart, responsive route descriptions','Old-layout ghost remains stored; current layout uses its own recording');
+  report.checks.push('11 Quick Race carousel selections, shortcut approaches, real jump/landing/exit runs with no wall hits','Native phone/tablet edge steering, centering, pause/restart, responsive route descriptions','Old-layout ghost remains stored; current layout uses its own recording');
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.warnings,[]);report.passed=true;
 }finally{await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));await browser.close();}

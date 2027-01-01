@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -41,7 +42,13 @@ try{
   await reopened.evaluate(()=>Promise.all(document.querySelector('.regions').getAnimations().map(a=>a.finished)));
   await reopened.screenshot({path:output+'/offline-tour.png'});
   await reopened.close();
-  await page.getByRole('button',{name:'빠른 경기'}).click();await page.locator('#race-region').selectOption(String(region));await page.getByRole('button',{name:'출발선으로'}).click();await page.locator('#speed').waitFor({timeout:30000});await page.waitForTimeout(1500);await page.screenshot({path:`${output}/offline-production.png`});
+  await page.getByRole('button',{name:'빠른 경기'}).click();await selectCourse(page,region);
+  const quickArt=await page.locator('.race-course img').evaluateAll(images=>Promise.all(images.map(async img=>{
+    await img.decode();
+    return img.src.split('/').pop();
+  })));
+  assert.deepEqual(quickArt.sort(),images);
+  await page.getByRole('button',{name:'출발선으로'}).click();await page.locator('#speed').waitFor({timeout:30000});await page.waitForTimeout(1500);await page.screenshot({path:`${output}/offline-production.png`});
   assert.equal(await page.evaluate(()=>typeof window.__havoc),'undefined');assert.equal(errors.length,0);assert(cachesBefore[0].files>=21);
   await writeFile(`${output}/pwa-report.json`,JSON.stringify({browser:browser.version(),path:'/road-havoc/',offlineReload:true,offlineReopen:true,art,posterBytes,offlineRaceBoot:true,region,productionDebugHooks:false,caches:cachesBefore,errors},null,2));console.log('Production subdirectory + offline reload + offline race boot passed.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

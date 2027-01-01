@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -37,8 +38,8 @@ const click=a=>p.locator('[data-action='+a+']').first().click();
 const shot=name=>p.screenshot({path:out+'/'+name+'.jpg',quality:92});
 async function start(id=10,mode='time',preview=false){
  await p.goto(base);await p.waitForSelector('.hero-cta');await click('race-menu');
- assert.equal(await p.locator('#race-region option').count(),11);
- await p.selectOption('#race-region',String(id));await p.locator('[data-mode='+mode+']').click();
+ assert.equal(await p.locator('.race-course article').count(),11);
+ await selectCourse(p,id);await p.locator('[data-mode='+mode+']').click();
  if(preview){await p.locator('.track-preview').evaluate(el=>el.scrollIntoView({block:'center'}));await shot('preview');}
  if(mode==='classic'&&!prod)await p.evaluate(()=>{window.savedClock=Date.now;Date.now=()=>17;});
  await click('start');await p.waitForSelector('.race-ui');

@@ -1,3 +1,4 @@
+import {selectCourse} from './race-course.mjs';
 import {chromium} from 'playwright';
 import {build} from 'vite';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -70,7 +71,7 @@ try{
       });
       assert.deepEqual(report.legacy,[8591,4,37,{best:0,layoutVersion:4,previousBest:31,archivedBests:{1:42,2:31},boss:true,events:[1,3,1]}]);
     }
-    await click('race-menu');await page.locator('#race-region').selectOption(String(region));
+    await click('race-menu');await selectCourse(page,region);
     await page.locator(laps?'[data-mode=classic]':'[data-mode=time]').click();if(region===1||region===2){
       await page.locator('.track-preview').evaluate(el=>el.scrollIntoView({block:'center'}));
       await shot('profile-'+region);
