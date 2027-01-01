@@ -77,6 +77,7 @@ try{
   legacy.tour[0].boss=legacy.bossWon=true;
   legacy.tour[1].events=[2,4,0];
   legacy.settings.quality='low';
+  legacy.settings.racers=12;
   await restore(legacy);
   const before=await profile();
   for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
@@ -130,6 +131,20 @@ try{
   const selected={...before,selected:'rhino'};
   assert.deepEqual(await profile(),selected);
   await shot('return');await action('start');await p.waitForSelector('.item-button');
+  assert.match(await p.locator('#position').textContent(),/\/ 12/);
+  await p.waitForSelector('.rival-plate');
+  const plate=await p.locator('.rival-plate').evaluate(el=>{
+    const a=el.getBoundingClientRect();
+    const blocked=[...document.querySelectorAll('.speedometer,#countdown,#guide,.touch-controls button')].some(hud=>{
+      const b=hud.getBoundingClientRect();
+      return b.width&&b.height&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+    });
+    return {blocked,style:el.querySelector('strong').textContent,interactive:getComputedStyle(el).pointerEvents};
+  });
+  assert.equal(plate.blocked,false);
+  assert.equal(plate.interactive,'none');
+  assert.match(plate.style,/^(RUSH|GUARD|LATE)$/);
+  await shot('combat-grid');
   await p.waitForFunction(()=>Number(document.querySelector('#speed')?.textContent)>50);
   await p.touchscreen.tap(18,390);await shot('combat');await action('pause');
   await action('resume');await p.waitForSelector('.modal',{state:'detached'});

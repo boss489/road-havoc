@@ -93,7 +93,8 @@
 .goal-result,.next-hint{color:#ffcf9a;font-size:13px;line-height:1.6;margin:10px 0}
 .result-actions{gap:6px;margin-bottom:14px}
 .result-actions>button{padding:10px 8px;white-space:nowrap}
-.results-card summary{cursor:pointer;color:#bdd4c7;padding:12px;font-size:13px}
+.results-card summary{cursor:pointer;color:#bdd4c7;padding:12px 0;font-size:13px;word-break:keep-all;text-wrap:balance}
+@media(max-width:360px){.results-card summary{font-size:12px}}
 .results-card:has(details) .reward{padding:10px 0;margin-top:10px}
 @media(max-height:800px){
   .results-card:has(details){padding:16px 22px}
@@ -234,3 +235,21 @@
 .compact-nav-label{display:none}@media(pointer:coarse) and (max-width:480px){.topbar nav button{font-size:11px;letter-spacing:.5px}.topbar nav .wide-nav-label{display:none}.topbar nav .compact-nav-label{display:inline}}
 /* Short landscape phones keep the original one-row header height and omit the decorative badge. */
 @media(pointer:coarse) and (min-width:801px) and (max-height:550px){.topbar{min-height:90px;padding-top:0;padding-bottom:0}.topbar .avatar{display:none}}
+
+/* One CSS-pixel plate above the nearest unobstructed rival. */
+.rival-plate{--tactic:#ffac72;position:absolute;top:0;left:0;width:134px;height:29px;padding-bottom:6px;display:flex;visibility:hidden;pointer-events:none;white-space:nowrap;font:700 13px/23px var(--heading);text-align:center;filter:drop-shadow(0 2px 2px #06192399)}
+.rival-plate[data-style=LATE]{--tactic:#81f3e0}
+.rival-plate[data-style=GUARD]{--tactic:#e1c1ff}
+.rival-plate span{flex:1;display:flex;align-items:center;justify-content:center;background:#102c38;color:#fff;border-radius:4px 0 0 4px}
+.rival-plate strong{width:49px;background:var(--tactic);color:#102331;border-radius:0 4px 4px 0}
+.rival-plate::after{content:"";position:absolute;left:var(--pointer);bottom:0;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:var(--tactic)}
+.rival-plate .icon{display:none}
+.rival-plate.boosting span{background:#70ffdf;color:#052f36;box-shadow:0 0 10px #70ffdfa8}
+.rival-plate.boosting .icon{display:block;width:16px;height:16px;fill:currentColor}
+.rival-plate.marked span{box-shadow:inset 0 0 0 2px #ffba53}
+@media(max-width:379px),(max-width:720px) and (orientation:landscape){
+  .rival-plate{width:76px;height:40px;flex-direction:column;font-size:12px;line-height:17px}
+  .rival-plate span{border-radius:4px 4px 0 0}
+  .rival-plate strong{width:100%;border-radius:0 0 4px 4px}
+  .rival-plate.boosting .icon{width:14px;height:14px}
+}

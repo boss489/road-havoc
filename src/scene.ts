@@ -27,18 +27,6 @@ const ringGeo=new THREE.TorusGeometry(1,.025,6,64),ballGeo=new THREE.Icosahedron
 const flatMaterial=(color:THREE.ColorRepresentation,opacity=1)=>new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity===1,side:THREE.DoubleSide});
 const mesh=(geometry:THREE.BufferGeometry,color:THREE.ColorRepresentation,opacity=1)=>new THREE.Mesh(geometry,flatMaterial(color,opacity));
 function release(object:THREE.Object3D){object.removeFromParent();object.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Sprite){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials)if(m.userData.owned){if(m.userData.ownedMap)m.map?.dispose();m.dispose();}if(o.userData.ownedGeometry)o.geometry.dispose();}});}
-function driverLabel(race:Race,r:Racer){
-  const style=race.nitroStyle(r);
-  if(!style)return r.id===race.localId?labelTexture('YOU','#e77a45'):labelTexture(r.name,'#183b45');
-  return canvasTexture(512,96,c=>{
-    c.fillStyle='#102c38';c.fillRect(0,0,512,96);
-    c.fillStyle={RUSH:'#ffac72',LATE:'#81f3e0',GUARD:'#e1c1ff'}[style];
-    c.fillRect(302,0,210,96);
-    c.textAlign='center';c.textBaseline='middle';c.font='900 62px sans-serif';
-    c.fillStyle='#fff4df';c.fillText(r.name,151,51,274);
-    c.fillStyle='#102331';c.fillText(style,407,51,185);
-  });
-}
 export class RoadScene {
   scenery=new THREE.Group();region=-1;
   private markers?:ReturnType<typeof sectorMarkers>;
@@ -139,7 +127,7 @@ export class RoadScene {
       if(race.mode==='boss'&&r.id===1){const art=body.getObjectByName('painted-car') as THREE.Mesh; (art.material as THREE.MeshBasicMaterial).color.set(CIRCUITS[race.track.region].boss.color);}
       body.traverse(o=>{if(o instanceof THREE.Mesh)o.userData.ownedGeometry=true;});
       const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.8),new THREE.MeshBasicMaterial({map:this.shadowTexture,transparent:true,depthWrite:false,opacity:.6}));shadow.rotation.x=-Math.PI/2;shadow.userData.ownedGeometry=true;shadow.material.userData.owned=true;
-      const material=new THREE.SpriteMaterial({map:driverLabel(race,r),depthTest:false,transparent:true});material.userData.owned=true;material.userData.ownedMap=true;const label=new THREE.Sprite(material);label.scale.set(r.id===this.race!.localId?1.1:1.4,.32,1);label.renderOrder=5;
+      const material=new THREE.SpriteMaterial({map:race.nitroStyle(r)?null:labelTexture(r.id===race.localId?'YOU':r.name,r.id===race.localId?'#e77a45':'#183b45'),depthTest:false,transparent:true});material.userData.owned=true;material.userData.ownedMap=true;const label=new THREE.Sprite(material);label.scale.set(r.id===this.race!.localId?1.1:1.4,.32,1);label.renderOrder=5;
       const shield=new THREE.Group(),shell=effectMesh(new THREE.IcosahedronGeometry(1,2),'#72dfff',.08,true);shell.userData.ownedGeometry=true;shield.add(shell);
       const lattice=effectMesh(new THREE.IcosahedronGeometry(1,1),'#a4f8ff',.28,true);lattice.material.wireframe=true;lattice.userData.ownedGeometry=true;shield.add(lattice);shield.scale.set(1.1,.9,1.45);shield.position.y=.55;body.add(shield);
       const armor=new THREE.Group();for(const side of [-1,1])for(let i=0;i<3;i++){const plate=mesh(cubeGeo,'#c1d6b1');plate.scale.set(.12,.3,.35);plate.position.set(side*.68,.4,(i-1)*.45);plate.material.userData.owned=true;armor.add(plate);}body.add(armor);
@@ -212,6 +200,13 @@ export class RoadScene {
     this.camera.position.set(target.x+Math.sin(angle)*reach+jitter+impactX,Math.cos(pitch)*distance*Math.hypot(.57,.82)+target.y,target.z+Math.cos(angle)*reach+impactY);this.camera.lookAt(target);
     this.sun.position.set(target.x-18,35,target.z+12);this.sun.target.position.copy(target);this.sun.target.updateMatrixWorld();
   }
+  // Use the rendered pose and lens, in CSS pixels, including during jumps and boost.
+  projectCar(id:number){
+    const point=this.views[id].body.position.clone().applyMatrix4(this.camera.matrixWorldInverse);
+    const scale=innerHeight*this.camera.projectionMatrix.elements[5]/(-2*point.z);
+    point.applyMatrix4(this.camera.projectionMatrix);
+    return {x:(1+point.x)*innerWidth/2,y:(1-point.y)*innerHeight/2,scale};
+  }
   drawCar(r:Racer,dt:number,t=clamp(this.accumulator/STEP,0,1)){
     const b=r.body,v=this.views[r.id],x=(b.px+(b.x-b.px)*t)*UNIT,z=(b.py+(b.y-b.py)*t)*UNIT,heading=b.previousHeading+angleDelta(b.heading,b.previousHeading)*t;
     const lift=clamp(b.z/30,0,1),rampFlight=b.jumpCooldown>1,height=b.z*UNIT*(rampFlight?1.8:1)+(rampFlight&&b.z>0?.5*(b.vz>0?1:clamp(b.z/8,0,1)):0);
@@ -224,15 +219,11 @@ export class RoadScene {
     v.body.rotation.x=b.z>0?clamp(b.vz*.0015,-.15,.18):rampHeight>0?pitch+.19:pitch+clamp(-b.acceleration*.00012,-.025,.025);v.body.rotation.z=b.z>0?0:roll+clamp(b.lateralSpeed*.0007,-.075,.075);
     v.body.scale.setScalar(1+lift*.4);v.body.visible=r.destroyed<=0||Math.sin(this.race!.time*20)>0;
     v.shadow.position.set(x+height*.28,ground+.04,z+height*.22);v.shadow.rotation.set(pitch,-heading-Math.PI/2,roll,'YXZ');v.shadow.rotateX(-Math.PI/2);v.shadow.scale.setScalar(1-lift*.16);(v.shadow.material as THREE.Material).opacity=.6-lift*.25;
-    v.label.position.set(x,height+ground+1.8,z);v.label.visible=r.destroyed<=0&&(r.id===this.race!.localId||Math.hypot(b.x-this.cameraX,b.y-this.cameraY)<450);
+    v.label.position.set(x,height+ground+1.8,z);v.label.visible=!!v.label.material.map&&r.destroyed<=0&&(r.id===this.race!.localId||Math.hypot(b.x-this.cameraX,b.y-this.cameraY)<450);
     const charge=this.race!.sunset?.charge;
     const marked=charge?.attacker===r||this.race!.sunset?.counterTarget===r;
     v.label.material.color.set(marked?'#ffba53':'#ffffff');
-    if(this.race!.nitroStyle(r)){
-      const scale=clamp(760/innerHeight,1,1.7)*(marked?1.2:1);
-      v.label.center.y=0;
-      v.label.scale.set(1.9*scale,.38*scale,1);
-    }else if(r.id!==this.race!.localId)v.label.scale.set(marked?2:1.4,marked?.48:.32,1);
+    if(r.id!==this.race!.localId)v.label.scale.set(marked?2:1.4,marked?.48:.32,1);
     v.shield.visible=b.shieldTime>0||(b.invincible>0&&r.respawns>0);v.shield.rotation.y=this.race!.time;v.armor.visible=b.armorTime>0;v.ram.visible=b.ramTime>0;
     for(const [i,f] of v.flames.entries()){
       const length=1.8+clamp(Math.abs(b.forwardSpeed)/650,0,1)*.7+Math.sin(this.race!.time*63+i*2)*.3;

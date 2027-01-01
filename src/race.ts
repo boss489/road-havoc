@@ -15,7 +15,7 @@ export interface RaceEvent { type:'rock'|'collision'|'explosion'|'shot'|'boost'|
 export interface Projectile { id:number; x:number; y:number; px:number; py:number; heading:number; speed:number; owner:number; target:number; life:number; type:'missile'|'bullet'; damage:number }
 export interface Hazard { id:number; x:number; y:number; owner:number; life:number; arm:number; type:'mine'|'oil'|'airstrike'|'crate'; radius:number }
 export interface Pickup { x:number; y:number; s:number; kind:'item'|'boost'|'jump'; cooldown:number }
-export interface Result { position:number; time:number; bestLap:number; speed:number; drift:number; boosts:number; kills:number; near:number; air:number; base:number; bonus:number; total:number; clean:boolean; noRespawn:boolean; comeback:boolean; mode:Mode; goal?:boolean; sector?:number }
+export interface Result { position:number; time:number; bestLap:number; speed:number; drift:number; boosts:number; kills:number; near:number; air:number; base:number; bonus:number; total:number; clean:boolean; noRespawn:boolean; comeback:boolean; mode:Mode; goal?:boolean; sector?:number; rival?:{name:string;style:string;gap?:number} }
 export class Race {
   track:Track;
   practice=false;
@@ -399,9 +399,12 @@ export class Race {
   }
   finish(){
     this.patrol?.reset();
-    const r=this.player,position=this.standings.indexOf(r)+1,base=this.mode==='time'?900:2600-(position-1)*240,clean=r.hits===0,noRespawn=r.respawns===0,comeback=position===1;
+    const r=this.player,order=this.standings,position=order.indexOf(r)+1,base=this.mode==='time'?900:2600-(position-1)*240,clean=r.hits===0,noRespawn=r.respawns===0,comeback=position===1;
     const bonus=Math.round(r.body.driftDistance*.08)+r.kills*(this.mode==='combat'?500:250)+r.nearMisses*80+(clean?500:0)+(noRespawn?250:0)+(comeback?350:0)+(this.mode==='boss'&&position===1?3000:0);
     this.result={position,time:r.finished||this.time,bestLap:r.laps.length?Math.min(...r.laps):0,speed:r.topSpeed,drift:r.body.driftDistance,boosts:r.boosts,kills:r.kills,near:r.nearMisses,air:r.airTime,base,bonus,total:base+bonus,clean,noRespawn,comeback,mode:this.mode};
+    // The field keeps moving during the finish camera. Snapshot the adjacent driver now.
+    const rival=order[position===1?1:position-2],style=rival&&this.nitroStyle(rival);
+    if(style)this.result.rival={name:rival.name,style,gap:position===1?undefined:r.finished-rival.finished};
     if(this.sunset&&!this.networked){
       if(this.mode==='time')this.result.sector=this.sunset.best;
       if(this.mode==='classic'||this.mode==='combat')this.result.goal=this.sunset.achieved;
