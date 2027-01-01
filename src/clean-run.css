@@ -201,3 +201,18 @@
   bottom:5px;width:4px;height:12px;background:white;box-shadow:0 0 0 1px #091922;
   left:calc(50% + var(--span) * (var(--unit) - .5));
 }
+/* Preserve all nine trial choices and a reachable start button on compact
+   portrait and short landscape screens. Keep the full art cards elsewhere. */
+@media(max-width:360px) and (orientation:portrait){
+  .sector-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .sector-list button{grid-template-columns:1fr;grid-template-rows:20px auto auto;column-gap:0;text-align:center;min-height:51px;padding-bottom:2px}
+  .sector-list img{grid-row:1;height:20px}
+  .sector-list strong{font-size:12px;line-height:1.15;align-self:center}
+  .sector-list small{font-size:10px;line-height:1.15}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .sector-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sector-list button{min-height:44px;white-space:normal;word-break:keep-all;gap:2px}
+  .sector-list strong{font-size:clamp(10px,1.8vw,13px);line-height:1.15}
+  .sector-list small{font-size:clamp(10px,1.65vw,12px);line-height:1.15;white-space:nowrap}
+}

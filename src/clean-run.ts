@@ -1,5 +1,6 @@
 import { gateCrossing, jump, project, slalom } from './sector-geometry.ts';
 import { STEP } from './data.ts';
+import { ROCK_RADIUS } from './rockfall.ts';
 import { crossingClearance } from './traffic.ts';
 import type { Race } from './race.ts';
 import type { Profile } from './storage.ts';
@@ -26,7 +27,10 @@ export const sectors=[
   {id:'gravel',region:DUST_RUN,name:'QUARRY DESCENT',title:'자갈길 가속',start:5000,split:6400,minSpeed:280,end:7270,
     offset:3.3,gold:5.3,silver:5.9,limit:8,reward:500,
     hint:'오른쪽 커브를 빠져나오며 NITRO를 켜세요. 파란 선부터 결승선까지 시속 280km 이상을 유지하세요.'},
-  jump,slalom
+  jump,slalom,
+  {id:'magma',region:10,name:'BASALT ESCAPE',title:'화산암 회피',start:0,split:1668,end:2540,
+    offset:0,impactTick:549,safeInner:46,safeOuter:128,finishHalf:95,gold:6.6,silver:7.5,limit:10,reward:550,
+    hint:'첫 화산암이 떨어질 때 왼쪽 안전 차선에 있어야 해요. 낙석을 피한 뒤 중앙의 초록 결승선을 통과하세요.'}
 ] as const;
 export type Sector=typeof sectors[number];
 export type SectorRecords=Partial<Record<Sector['id'],{time:number;split:number}>>;
@@ -72,6 +76,7 @@ export const faults={
   ramp:'점프대를 벗어났거나 속도가 부족했어요.',
   short:'노란 칸에 못 미쳤어요.',long:'노란 칸을 넘어갔어요.',
   edge:'노란 칸 옆에 착지했어요.',exit:'착지 후 흰 선을 벗어났어요.',
+  rockHit:'화산암에 맞았어요.',rockMiss:'낙석이 떨어질 때 왼쪽 안전 차선을 통과하지 못했어요.',rockExit:'결승선의 중앙 초록 구간을 놓쳤어요.',
   gate:'파란 문을 놓쳤어요.',
   timeout:'제한 시간이 지났어요.',reset:'트랙에 복귀하면 기록이 남지 않아요.',route:'주행 구간을 벗어났어요.'
 };
@@ -129,6 +134,25 @@ export class CleanRun {
     if(Math.abs(side)>jump.halfWidth)return this.fail('exit');
     if(along>=jump.end)this.time=Math.round(r.time*100)/100;
   }
+  private updateMagma(r:Race){
+    const s=this.sector;if(s.id!=='magma')return;
+    const {body}=r.player,site=r.rockfall!.sites[0];
+    if(!this.split&&site.remaining<=0){
+      if(r.player.hits||Math.hypot(body.x-site.x,body.y-site.y)<=ROCK_RADIUS)return this.fail('rockHit');
+      const at=r.track.at(site.s),{along,side}=project(at,body);
+      // A real dodge at the moment of impact, not a distant wait or an early
+      // nitro escape. Bounds use the actual collision disk and road geometry.
+      if(Math.abs(along)>170||side> -s.safeInner||side< -s.safeOuter||body.forwardSpeed<60||body.z>1)
+        return this.fail('rockMiss');
+      this.split=Math.round(r.time*100)/100;
+    }
+    const finish=gateCrossing(r.track.at(s.end),body);
+    if(finish!==undefined){
+      if(!this.split)return this.fail('rockMiss');
+      if(Math.abs(finish)>s.finishHalf)return this.fail('rockExit');
+      this.time=Math.round(r.time*100)/100;
+    }
+  }
   private updateSlalom(r:Race){
     const p=r.player,gate=slalom.gates[this.gatesPassed];
     if(gate){
@@ -159,6 +183,7 @@ export class CleanRun {
     if(this.sector.id==='jump')return this.updateJump(r);
     if(p.progress<start-90||Math.abs(p.progress-p.s)>80)return this.fail('route');
     if(this.sector.id==='slalom')return this.updateSlalom(r);
+    if(this.sector.id==='magma')return this.updateMagma(r);
     const line=this.stopLine(r);
     const stop=line??(this.sector.id==='ice'?split:undefined);
     if(stop!==undefined&&this.brakeAt===undefined&&(p.input.brake||p.input.drift))

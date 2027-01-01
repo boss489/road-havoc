@@ -7,5 +7,6 @@ export const routes={
   shuttle:{15:'left',19:'release',25:'left',29:'release',34:'left',37:'release',42:'left',47:'release'},
   gravel:{19:'right',33:'boost'},
   jump:{13:'boost'},
-  slalom:{15:'left',17:'release',22:'right',27:'release',35:'left',41:'release',51:'right',56:'boost'}
+  slalom:{15:'left',17:'release',22:'right',27:'release',35:'left',41:'release',51:'right',56:'boost'},
+  magma:{28:'left',30:'release',35:'right',37:'release'}
 } as const;

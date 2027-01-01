@@ -63,7 +63,11 @@ export class Race {
     race.pickups=sector.id==='jump'?race.pickups.filter(p=>p.kind==='jump'):[];
     // Close the uphill slalom to the oncoming pace car, including on slow runs.
     if(sector.id==='slalom')race.traffic!.lanes=[];
-    race.traffic!.sync(sector.offset);
+    race.traffic?.sync(sector.offset);
+    if(sector.id==='magma'){
+      // Keep the normal course and markers; alter only this solo lesson's timing.
+      const site=race.rockfall!.sites[0];site.first=site.remaining=sector.impactTick;
+    }
     race.patrol=sector.id==='canal'?new Patrol(race.track,sector.offset):undefined;
     return race.startSprint();
   }
@@ -278,7 +282,7 @@ export class Race {
     this.collisions();for(const r of this.racers)if(r.destroyed<=0)this.wallCollisions(r);this.updateWeapons(dt);
     this.traffic?.update(this,dt);
     this.patrol?.update(this,dt);
-    if(this.sprint){this.sprint.update(this,dt);return;}
+    if(this.sprint){if(this.cleanRun?.sector.id==='magma')this.rockfall?.update(this);this.sprint.update(this,dt);return;}
     this.rockfall?.update(this);
     // Measure actual post-contact motion, not the pre-wall throttle target.
     // AI can back away when a solid bus/rail blocks it; human steering is unchanged.

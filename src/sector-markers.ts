@@ -49,6 +49,13 @@ export function sectorMarkers(r:Race){
         else mark(paint,d,side,color,12,80);
       }
     }
+  }else if(run.sector.id==='magma'){
+    const {safeInner,safeOuter,finishHalf}=run.sector;
+    for(let d=split-620;d<split+180;d+=100)chevron(d,-(safeInner+safeOuter)/2/point(d).width,'#71ffc8');
+    const lane=-(safeInner+safeOuter)/2/point(split).width;
+    mark(paint,split,lane,'#71ffc8',20,safeOuter-safeInner);
+    for(let d=end-260;d<end;d+=60)for(const side of [-1,1])mark(paint,d,side*finishHalf/point(d).width,'#a1ffdc',52,7);
+    mark(paint,end,0,'#71ffc8',28,finishHalf*2);
   }else if(run.sector.id==='jump'){
     const {boostStart,boostEnd,zoneEnd,halfWidth}=run.sector;
     for(let s=boostStart;s<=boostEnd;s+=40){
@@ -93,9 +100,11 @@ export function sectorMarkers(r:Race){
       for(const lane of [-.3,.3])chevron(s,lane,'#abffdf');
     }
   }
-  stripe(paint,end-18,'#78ffba',7);
-  stripe(paint,end,'#ffffff',20,false,true);
-  stripe(paint,end+18,'#78ffba',7);
+  if(id!=='magma'){
+    stripe(paint,end-18,'#78ffba',7);
+    stripe(paint,end,'#ffffff',20,false,true);
+    stripe(paint,end+18,'#78ffba',7);
+  }
   add(paint);
   const stop=r.cleanRun?.stopLine(r);
   if(stop!==undefined)stripe(signal,stop,'#ffffff',18);

@@ -85,7 +85,7 @@ try{
     await p.evaluate(()=>document.fonts.ready);
     await shot(width+'-home');await home();
     await action('sectors');
-    assert.equal(await p.locator('.sector-list img').count(),8);
+    assert.equal(await p.locator('.sector-list img').count(),sectors.length);
     for(const s of sectors){
       await tap('[data-action=sector-select][data-sector='+s.id+']');
       assert.equal(await p.locator('.sector-banner h2').innerText(),s.title);
@@ -118,7 +118,7 @@ try{
     assert.equal(await p.locator('.mode-card.selected').getAttribute('data-mode'),'time');
     await action('close-modal');
     assert.deepEqual(await profile(),before);
-    report.layouts.push({width,height,cars:8,sectors:8});
+    report.layouts.push({width,height,cars:8,sectors:sectors.length});
   }
   await p.setViewportSize({width:390,height:844});
   await action('race-menu');await tap('[data-mode=combat]');await action('compare-cars');

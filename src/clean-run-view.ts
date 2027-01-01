@@ -1,5 +1,6 @@
 import { CIRCUITS } from './circuits.ts';
 import { project, sectorPoint } from './sector-geometry.ts';
+import { rockAdvice, ROCK_WARNING } from './rockfall.ts';
 import { courseArt } from './tour.ts';
 import { faults, speedKmh, medal, medalGoal, nextSector, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
 import type { Race } from './race.ts';
@@ -18,7 +19,7 @@ function route(track:Track,s:Sector){
 }
 const skill:Record<Sector['id'],string>={
   market:'버스에 양보하기',rail:'추월 후 우회전',canal:'신호에 맞춰 정차',ice:'노란 칸에 멈추기',
-  shuttle:'셔틀보다 먼저 통과',gravel:'시속 280km 유지',jump:'점프 후 정밀 착지',slalom:'파란 문 3개 통과'
+  shuttle:'셔틀보다 먼저 통과',gravel:'시속 280km 유지',jump:'점프 후 정밀 착지',slalom:'파란 문 3개 통과',magma:'낙석을 피하고 중앙 복귀'
 };
 function goalText(s:Sector,records:SectorRecords){
   const best=records[s.id];
@@ -61,7 +62,7 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector,pac
         <div><b>${best?goalText(s,records):skill[s.id]}</b><p>${s.hint}</p></div>
       </div>
       <div class="sector-targets"><span>GOLD <b>${s.gold}초</b></span><span>SILVER <b>${s.silver}초</b></span><span>제한 <b>${s.limit}초</b></span></div>
-      <p class="sector-rules">차량·가드레일 접촉 시 실패 · BRAKE 또는 S로 정지</p>
+      <p class="sector-rules">${s.id==='magma'?'낙석·가드레일 접촉 시 실패 · 왼쪽 안전 차선 → 중앙 결승선':'차량·가드레일 접촉 시 실패 · BRAKE 또는 S로 정지'}</p>
       <button class="primary" data-action="sector-start" data-sector="${s.id}">${s.title} 출발  →  ${best?'최고 '+seconds(best.time):'+'+s.reward+' CR'}</button>
     </div>`;
 }
@@ -78,6 +79,20 @@ export function aim(guide:HTMLElement,value:number,min:number,max:number,from:nu
 }
 function sectorGuide(r:Race,wait:number,guide:HTMLElement){
   const run=r.cleanRun!,{sector:s}=run,{body,s:distance,input}=r.player;
+  if(s.id==='magma'){
+    if(run.split){
+      const side=project(r.track.at(distance),body).side;
+      return side< -s.finishHalf?'회피 성공 · → 중앙 복귀':side>s.finishHalf?'회피 성공 · ← 중앙 복귀':'회피 성공 · 중앙 초록 결승선';
+    }
+    const site=r.rockfall!.sites[0];
+    if(r.countdown>0)return '화산암 회피 · 왼쪽 차선 준비';
+    if(site.remaining>ROCK_WARNING)return '직진 · 오른쪽 낙석까지 접근 중';
+    const advice=rockAdvice(r.track,site,body,distance),side=project(r.track.at(distance),body).side;
+    const safe=advice.clear&&side>=-s.safeOuter;
+    guide.classList.toggle('rock-safe',safe);
+    if(side< -s.safeOuter)return advice.text.replace(/ · .+$/,' · → 안전 차선');
+    return advice.text;
+  }
   if(s.id==='jump'){
     const ramp=r.track.shortcut[14],{along,side}=project(ramp,body);
     if(run.touchdown){
@@ -195,7 +210,8 @@ const paceTips:Record<Sector['id'],[string,string]>={
   shuttle:['왼쪽 커브 안쪽을 노리세요.','추월 뒤 왼쪽으로 짧게 조향하세요.'],
   gravel:['커브를 빠져나오며 니트로를 켜세요.','파란 선을 지나서도 가속하세요.'],
   jump:['파란 화살표에서 니트로를 켜세요.','착지 후 핸들을 곧게 유지하세요.'],
-  slalom:['두 번째 문을 향해 미리 방향을 바꾸세요.','세 번째 문을 지나 니트로를 켜세요.']
+  slalom:['두 번째 문을 향해 미리 방향을 바꾸세요.','세 번째 문을 지나 니트로를 켜세요.'],
+  magma:['낙하 전에 왼쪽 안전 차선으로 이동하세요.','낙석 직후 중앙 결승선으로 복귀하세요.']
 };
 type SectorBest=SectorRecords[Sector['id']];
 function paceSummary({sector,split,time}:CleanRun,previous:SectorBest){
@@ -225,7 +241,7 @@ export function sectorResult(run:CleanRun,records:SectorRecords,previous:SectorB
   const braking=fault==='overshoot'||fault==='yield'||fault==='signal'
     ?run.brakeAt===undefined?'브레이크를 누르지 않았어요.':run.brakeAt<=0?'정차 지점을 지나 제동했어요.':'첫 제동 · '+(run.brakeAt/10).toFixed(1)+' m 전':'';
   const stats=run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
-    s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':braking;
+    s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':s.id==='magma'?(run.split?'낙석 회피 성공 · '+seconds(run.split):'낙석 미회피 · 기록 제외'):braking;
   const landing=run.touchdown&&s.id==='jump'&&(fault==='short'||fault==='long')
     ?' · '+(Math.ceil(Math.abs(run.touchdown.distance-(fault==='short'?s.split:s.zoneEnd)))/10).toFixed(1)+' m '+(fault==='short'?'부족':'초과'):'';
   const compare=pace&&saved&&!fault;

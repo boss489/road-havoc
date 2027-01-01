@@ -9,7 +9,7 @@ import { exportBackup, parseBackup } from '../src/save-backup.ts';
 import { emptyUpgrades, STEP } from '../src/data.ts';
 import { routes } from './clean-run-route.ts';
 
-const [market,rail,canal,ice,shuttle,gravel,jump,slalom]=sectors;
+const [market,rail,canal,ice,shuttle,gravel,jump,slalom,magma]=sectors;
 function drive(s:Sector,changes:Record<number,string>=routes[s.id]){
   const r=Race.sector(s),p=r.player,run=r.cleanRun!;
   p.input.throttle=1;
@@ -37,10 +37,10 @@ for(const s of sectors)test(s.name+' • an untuned free car earns gold with rea
   const r=drive(s),run=r.cleanRun!,p=r.player;
   assert.equal(run.fault,undefined);assert.equal(medal(s,run.time),'GOLD');
   assert(run.split>0&&run.split<run.time);
-  if(s===jump||s===slalom)assert(project(sectorPoint(r.track,s,s.end),p.body).along>=0);
+  if(s===jump||s===slalom||s===magma)assert(project(sectorPoint(r.track,s,s.end),p.body).along>=0);
   else assert(p.progress>=s.end);
   assert.equal(p.hits+p.respawns,0);assert.equal(r.racers.length,1);
-  assert.equal(r.track.region,s.region);assert(r.traffic);assert.deepEqual(r.pickups.map(p=>p.kind),s===jump?['jump']:[]);
+  assert.equal(r.track.region,s.region);assert.equal(!!r.traffic,s!==magma);assert.deepEqual(r.pickups.map(p=>p.kind),s===jump?['jump']:[]);
   assert.deepEqual(p.body.upgrades,emptyUpgrades());assert.equal(p.body.spec.id,'viper');
   const final=structuredClone(run);
   r.reset(p);r.update();
@@ -104,7 +104,7 @@ test('legacy mid-Tour backup, free records and repeated settlement preserve unre
   }
   const saved=parseBackup(JSON.stringify(exportBackup(p))).profile;
   assert.deepEqual(saved,p);
-  assert.deepEqual(saved,{...legacy,credits:4000,sectors:p.sectors});
+  assert.deepEqual(saved,{...legacy,credits:4550,sectors:p.sectors});
   assert.deepEqual(validateProfile(saved),saved);
 });
 
@@ -334,4 +334,19 @@ test('pace skips missing or invalid comparisons and reports exact ties without a
     sectorResult(run,profile.sectors,best,false,true),sectorResult(drive(ice,{}).cleanRun!,profile.sectors,best,true,true)]){
     assert.doesNotMatch(html,/pace-delta/);
   }
+});
+
+test('Magma dodge requires actual proximity, correct lane at impact, and a central finish; failures pay nothing',()=>{
+  const p=defaults(),before=structuredClone(p);
+  const hit=drive(magma,{});assert.equal(hit.cleanRun!.fault,'rockHit');assert(hit.player.body.hp<hit.player.body.maxHp);
+  const distant=drive(magma,{0:'brake'});assert.equal(distant.cleanRun!.fault,'rockMiss');
+  const exit=drive(magma,{25:'left',28:'release',32:'right',35:'release'});assert.equal(exit.cleanRun!.fault,'rockExit');assert(exit.cleanRun!.split>0);
+  for(const r of [hit,distant,exit])recordSector(p,r.cleanRun!);
+  assert.deepEqual(p,before);
+  const clear=drive(magma);assert.equal(clear.cleanRun!.fault,undefined);assert.equal(clear.player.hits,0);
+  assert.equal(clear.rockfall!.sites[0].first,magma.impactTick);
+  assert.equal(new Race('viper',emptyUpgrades(),'time',1,1,10).rockfall!.sites[0].first,570);
+  recordSector(p,clear.cleanRun!);recordSector(p,clear.cleanRun!);
+  assert.equal(p.credits,before.credits+magma.reward);
+  assert.deepEqual(parseBackup(JSON.stringify(exportBackup(p))).profile,p);
 });
