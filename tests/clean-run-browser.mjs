@@ -49,6 +49,8 @@ try{
     await action('sectors');
     await tap('[data-action=sector-select][data-sector='+id+']');
     await p.locator('[data-action=sector-start][data-sector='+id+']').waitFor();
+    await p.evaluate(()=>document.fonts.ready);
+    await p.waitForLoadState('networkidle');
     await shot(id+'-menu');
     await action('sector-start');
     await p.waitForSelector('.sector-ui');
@@ -82,6 +84,11 @@ try{
         const [timer,,guide,best,,speed]=row.frames.at(-1);
         if(guide?.startsWith('속도 유지'))assert(guide.includes(speed+' / '));
         if(best?.startsWith('SPLIT'))assert(Number(timer.split(':')[1])>=Number(best.split(' ')[1]));
+        if(await p.locator('#guide.aim').count()){
+          const guide=await p.locator('#guide').boundingBox(),map=await p.locator('#minimap').boundingBox();
+          assert(guide.x+guide.width<=map.x||guide.y>=map.y+map.height,'guidance covers map '+name);
+          assert.equal(await p.locator('#race-notice.show').count(),0);
+        }
         await shot(name+'-'+t);
       }
       if(actions[t])await input(actions[t]);
@@ -169,15 +176,47 @@ try{
   assert.equal((await profile()).credits,4950);
   await action('restart');
   assert.match(await drive('gravel',routes.gravel,[16,24,35,44,49]),/GOLD[^]*최저 379 km/);
+  const six=await profile();
+  assert.deepEqual(six,{...before,credits:5450,sectors:six.sectors});
+  await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
+  assert.deepEqual(await profile(),six);
+  await enter('jump');
+  assert.match(await drive('short',{},[13,25]),/못 미쳤어요[^]*착지 45[.]0 m/);
+  await action('restart');
+  assert.match(await drive('long',{20:'boost'},[26]),/넘어갔어요[^]*착지 65[.][0-9] m/);
+  await action('restart');
+  assert.match(await drive('bad-exit',{13:'boost',28:'right',30:'release'},[29]),/흰 선을 벗어났어요/);
+  assert.deepEqual(await profile(),six);
+  await action('restart');
+  assert.match(await drive('air-boost',{22:'boost'},[23,33]),/SILVER[^]*첫 완주 [+]400 CR/);
+  assert.equal((await profile()).credits,5850);
+  await action('restart');
+  assert.match(await drive('jump',routes.jump,[10,12,17,23,26,29,35]),/GOLD[^]*경신[^]*착지 57[.]3 m · 체공 0[.]75초/);
+  const cues=report.runs.at(-1).frames.map(f=>f[2]).join(' ');
+  assert.match(cues,/지금 NITRO.*체공 중.*착지 57[.]3/);
+  const seven=await profile();assert.equal(seven.credits,5850);
+  await tap('[data-action=sectors][data-sector=slalom]');
+  await p.waitForSelector('[data-action=sector-start][data-sector=slalom]');
+  await p.setViewportSize({width:568,height:320});await shot('slalom-landscape-menu');await action('sector-start');
+  assert.match(await drive('wrong-side',{15:'left',17:'release',22:'right',25:'release'},[22,36]),/1 \/ 3 통과[^]*2번 문은 오른쪽/);
+  assert.deepEqual(await profile(),seven);
+  await action('restart');
+  assert.match(await drive('slalom',routes.slalom,[18,24,30,39,47,53,60]),/GOLD[^]*첫 완주 [+]650 CR[^]*3 \/ 3 통과/);
+  const gates=report.runs.at(-1).frames.map(f=>f[2]).join(' ');
+  assert.match(gates,/1\/3 .*왼쪽.*2\/3 .*오른쪽.*3\/3 .*왼쪽.*3\/3 통과/);
   const after=await profile();
-  assert.deepEqual(after,{...before,credits:5450,sectors:after.sectors});
+  assert.deepEqual(after,{...before,credits:6500,sectors:after.sectors});
+  await action('home');await p.setViewportSize({width:390,height:844});
+  await enter('slalom');
+  assert.match(await drive('slalom-retry',{...routes.slalom,56:'release'},[22,34,39,50,57]),/SILVER[^]*최고 기록/);
+  assert.deepEqual(await profile(),after);
   for(const s of sectors){
     const record=after.sectors[s.id];assert(record.split>0&&record.split<record.time&&record.time<=s.gold);
   }
   report.records=after.sectors;
   await checkTouches();await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await profile(),after);await action('sectors');
-  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),6);
+  assert.equal(await p.locator('.sector-list button').filter({hasText:'GOLD'}).count(),8);
   await shot('all-clear');await action('close-modal');await action('continue');
   await p.waitForSelector('.race-ui.lesson');await action('skip');await p.waitForSelector('.race-ui:not(.lesson)');
   await step(46);assert.equal(await p.locator('[data-control=drift]').count(),1);

@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { bake, box, UNIT } from './models.ts';
+import { sectorPoint } from './sector-geometry.ts';
 import type { Race } from './race.ts';
 
 // One mesh for the painted gates and one for the signal. Follow the actual
 // crown and grade in short strips, so the signs follow the road surface.
 export function sectorMarkers(r:Race){
   const run=r.cleanRun!,{start,split,end,id}=run.sector,track=r.track;
+  const point=(d:number)=>sectorPoint(track,run.sector,d);
   const root=new THREE.Group(),paint=new THREE.Group(),signal=new THREE.Group();
   function stripe(group:THREE.Group,s:number,color:string,depth:number,leftOnly=false,checker=false){
-    const p=track.at(s),size=p.width/16;
+    const p=point(s),size=p.width/16;
     for(let i=0;i<(leftOnly?8:16);i++){
       const offset=(i-7.5)*size,x=p.x-Math.sin(p.heading)*offset,y=p.y+Math.cos(p.heading)*offset;
       box(group,checker&&i%2?'#142235':color,x,track.heightAt(x,y)+4,y,depth,2,size+.25,-p.heading);
@@ -23,7 +25,7 @@ export function sectorMarkers(r:Race){
     return material;
   }
   function mark(group:THREE.Group,s:number,lane:number,color:string,length:number,width:number,angle=0){
-    const p=track.at(s),x=p.x-Math.sin(p.heading)*lane*p.width,y=p.y+Math.cos(p.heading)*lane*p.width;
+    const p=point(s),x=p.x-Math.sin(p.heading)*lane*p.width,y=p.y+Math.cos(p.heading)*lane*p.width;
     box(group,color,x,track.heightAt(x,y)+(angle?5:4),y,length,2,width,-p.heading-angle);
   }
   // A dotted line of arrowheads follows the inside of the snow bend.
@@ -32,7 +34,32 @@ export function sectorMarkers(r:Race){
     for(const side of [-1,1])mark(paint,s,lane+side*.044,color,44,10,-side*.82);
   }
   if(start>0)stripe(paint,start+50,'#7affc8',10);
-  if(run.sector.id==='ice'){
+  if(run.sector.id==='jump'){
+    const {boostStart,boostEnd,zoneEnd,halfWidth}=run.sector;
+    for(let s=boostStart;s<=boostEnd;s+=40){
+      for(const side of [-1,1])mark(paint,s,side*.12,'#42ddff',39,12,-side*.65);
+    }
+    const edge=halfWidth/point(split).width;
+    for(const side of [-1,1]){
+      mark(signal,(split+zoneEnd)/2,side*edge,'#fff',zoneEnd-split,8);
+      for(let s=zoneEnd+20;s<end;s+=40)mark(paint,s,side*edge,'#f5fffc',39,6);
+    }
+    for(const s of [split,zoneEnd])mark(signal,s,0,'#fff',9,halfWidth*2+8);
+    for(const angle of [-.7,.7])mark(signal,(split+zoneEnd)/2,0,'#fff',42,8,angle);
+  }else if(run.sector.id==='slalom'){
+    const {gates,inner,outer}=run.sector;
+    for(const {s,side} of gates){
+      const p=point(s),lane=side*(inner+outer)/2/p.width;
+      mark(paint,s,lane,'#37d9ff',23,outer-inner);
+      mark(paint,s+18,lane,'#dcfbff',6,outer-inner);
+      for(const offset of [inner-6,outer+6]){
+        const x=p.x-Math.sin(p.heading)*side*offset,y=p.y+Math.cos(p.heading)*side*offset;
+        const base=track.heightAt(x,y);
+        for(let i=0;i<4;i++)box(paint,i%2?'#52e6ff':'#093a5b',x,base+6+i*12,y,13,12,12,-p.heading);
+      }
+      for(let d=s-250;d<s-35;d+=85)chevron(d,lane,'#57e5ff');
+    }
+  }else if(run.sector.id==='ice'){
     const {zoneEnd,halfWidth}=run.sector;
     for(const gate of [split,zoneEnd])stripe(signal,gate,'#fff',15);
     for(let s=split+20;s<zoneEnd;s+=40)for(const side of [-1,1]){
@@ -59,7 +86,7 @@ export function sectorMarkers(r:Race){
   if(stop!==undefined)stripe(signal,stop,'#ffffff',18);
   const bar=signal.children.length?add(signal):undefined;
   function update(){
-    const hold=id==='ice'?!run.split:run.wait(r)>0;
+    const hold=id==='ice'||id==='jump'?!run.split:run.wait(r)>0;
     bar?.color.set(hold?'#ffb827':'#56ff95');
   }
   update();

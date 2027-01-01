@@ -3,6 +3,7 @@ import './menu.css';
 import './clean-run.css';
 import {offlineDialog, offlineAction, setupOffline, showOfflineStatus} from './offline.ts';
 import { speedKmh, sectors, recordSector } from './clean-run.ts';
+import { sectorPoint } from './sector-geometry.ts';
 import { sectorMenu, sectorHUD, sectorResult } from './clean-run-view.ts';
 import { mountCourses, raceCourses, tourView } from './tour.ts';
 import {surfaces,slopeAt,surfaceList,elevation} from './terrain.ts';
@@ -377,11 +378,16 @@ function frame(r:Race,fps:number,full=true){
     for(const p of road.shortcut)ctx.lineTo((p.x-1000)/23.5,(p.y-500)/23.5);
     ctx.stroke();ctx.setLineDash([]);
     if(r.cleanRun){
-      const {start,end}=r.cleanRun.sector;
+      const sector=r.cleanRun.sector,{start,end}=sector;
       ctx.strokeStyle='#72ffdc';ctx.lineWidth=10;ctx.beginPath();
-      for(const p of road.samples)if(p.s>=start&&p.s<=end)ctx.lineTo((p.x-1000)/23.5,(p.y-500)/23.5);
+      const finish=sectorPoint(road,sector,end);
+      if(sector.id==='jump'){
+        const from=sectorPoint(road,sector,start);
+        ctx.moveTo((from.x-1000)/23.5,(from.y-500)/23.5);
+        ctx.lineTo((finish.x-1000)/23.5,(finish.y-500)/23.5);
+      }else for(const p of road.samples)if(p.s>=start&&p.s<=end)ctx.lineTo((p.x-1000)/23.5,(p.y-500)/23.5);
       ctx.stroke();
-      const finish=road.at(end);ctx.fillStyle='#fff';ctx.fillRect((finish.x-1000)/23.5-6,(finish.y-500)/23.5-6,12,12);
+      ctx.fillStyle='#fff';ctx.fillRect((finish.x-1000)/23.5-6,(finish.y-500)/23.5-6,12,12);
     }
     for(const car of r.traffic?.cars??[])if(car.visible&&Math.abs(car.seconds)<2.65){
       ctx.fillStyle='#ffcd4c';ctx.strokeStyle='#172535';ctx.lineWidth=2;
@@ -435,7 +441,7 @@ async function startRace(prepared?:Race,practice=false,car=profile.selected){
   result=undefined;resultSaved=false;page='loading';
   sound.pauseRace();sound.settings(profile.settings);sound.unlock();ui.className='loading-ui';ui.innerHTML=`<div class="loading-screen"><span class="brand-stripes">///</span><h1>ROAD HAVOC</h1><p>PREPARING ${CIRCUITS[prepared?.track.region??profile.selectedRegion].name}</p><div class="load-bar"><b></b></div><small>노면을 읽고, 코너를 지배하세요.</small></div>`;
   document.body.classList.add('racing');
-  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&race.traffic?.ahead(race.player.s))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
+  if(!scene){try{scene=new RoadScene();scene.profile=profile;scene.controls=controls;scene.onFrame=frame;scene.onFinish=finishRace;scene.onEvent=e=>{if(e.racer===race?.localId&&e.text&&!(e.type==='jump'&&(race.cleanRun?.sector.id==='jump'||race.traffic?.ahead(race.player.s)))&&!(race?.sunset?.charge&&e.text==='IRON CHARGE · DODGE')){const el=document.querySelector('#race-notice');if(el){el.textContent=e.text;el.classList.add('show');clearTimeout(notificationTimer);notificationTimer=window.setTimeout(()=>el.classList.remove('show'),1800);}}};scene.mount();}catch{scene?.renderer?.dispose();scene=undefined;document.querySelector('#game')!.replaceChildren();if(prepared?.networked)throw Error('WebGL');renderHome();toast('게임 화면을 시작하지 못했습니다. WebGL2를 지원하는 브라우저에서 하드웨어 가속을 켜주세요.');return;}}
   scene!.ghost=!prepared&&mode==='time'?await loadGhost(profile.selectedRegion):undefined;
   const next=prepared??(practice?Race.lesson():new Race(car,profile.upgrades[car]??emptyUpgrades(),mode,Date.now(),profile.settings.racers,profile.selectedRegion));
   await prepareCars(next.racers.map(driver=>driver.body.spec));

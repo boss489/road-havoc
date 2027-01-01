@@ -19,9 +19,11 @@
 .sector-banner h2 {margin:2px 0;font-size:clamp(32px,8vw,46px);line-height:1;font-style:italic}
 .sector-banner span {font-size:13px}
 .sector-body {padding:16px}
-.sector-list,.sector-targets {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sector-targets {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sector-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sector-list i {font-style:normal}
 .sector-list button {
-  display:grid;gap:5px;padding:10px 1px;background:#1b3144;border:1px solid #466079;
+  display:grid;gap:5px;min-height:44px;padding:10px 1px;background:#1b3144;border:1px solid #466079;
   border-radius:5px;color:#dbe5f1;text-align:center;font-size:14px;
 }
 .sector-list button[aria-pressed=true] {color:#fff;background:#144149;border-color:#82fadd;box-shadow:inset 0 -3px #82fadd}
@@ -55,7 +57,10 @@
   .sector-banner h2 {font-size:32px}
   .sector-body {padding:8px}
   .sector-list {margin-right:48px;gap:4px}
-  .sector-list button {padding:3px 0;gap:1px;font-size:13px}
+  .sector-list button {padding:3px 0;gap:1px;font-size:12px}
+  .sector-list i {display:none}
+  .sector-route b {font-size:15px}
+  .sector-result .result-actions {margin-top:10px}
   .sector-route {margin:3px 0}
   .sector-route svg {width:60px}
   .sector-route p,.sector-rules {font-size:12px}
@@ -67,8 +72,9 @@
   .sector-dialog {padding:6px}
   .sector-dialog .modal {max-height:calc(100dvh - 12px)}
   .sector-body,.sector-banner {padding:10px}
-  .sector-list button {padding:6px 1px;gap:3px}
-  .sector-route,.sector-rules {margin:8px 0}
+  .sector-list button {padding:4px 0;gap:2px}
+  .sector-route,.sector-rules {margin:6px 0}
+  .sector-route b {font-size:15px}
   .sector-targets {padding:6px 0}
 }
 .sector-ui :is(#section-name,.race-footer,.health-meter,#drift-meter) {display:none}
@@ -99,4 +105,30 @@
   .sector-ui .pause-dialog .modal-close {width:44px;height:44px;right:6px;top:6px}
   .sector-ui .pause-options {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
   .sector-ui .pause-options button {padding:8px;gap:6px}
+}
+
+.sector-stats {margin:8px 0;color:#8affe2;font-size:14px;font-weight:bold}
+@media(max-width:470px) {
+  .sector-list {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sector-list button {grid-column:span 2}
+  .sector-list button:nth-last-child(-n+2) {grid-column:span 3}
+}
+@media(max-width:385px) and (orientation:portrait) {
+  .sector-ui .coach:has(.aim) {margin-top:38px}
+}
+.sector-ui #guide.aim {
+  --span:min(230px,62vw);
+  position:relative;min-width:calc(var(--span) + 20px);padding-bottom:21px;
+  border-color:var(--target);color:#fff;
+}
+#guide.aim::before,#guide.aim::after {
+  content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:3px;
+}
+#guide.aim::before {
+  bottom:8px;width:var(--span);height:6px;
+  background:linear-gradient(to right,#476276 var(--from),var(--target) var(--from) var(--to),#476276 var(--to));
+}
+#guide.aim::after {
+  bottom:5px;width:4px;height:12px;background:white;box-shadow:0 0 0 1px #091922;
+  left:calc(50% + var(--span) * (var(--unit) - .5));
 }

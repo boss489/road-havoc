@@ -1,3 +1,4 @@
+import { sectorPoint } from './sector-geometry.ts';
 import { CleanRun, type Sector } from './clean-run.ts';
 import {surfaces} from './terrain.ts';
 import { AI_NAMES, CARS, ITEMS, ITEM_LABELS, PERSONALITIES, STEP, angleDelta, clamp, emptyUpgrades, rng, tuned, type Item, type Mode, type Personality, type Upgrades } from './data.ts';
@@ -55,10 +56,13 @@ export class Race {
   static sector(sector:Sector){
     const race=new Race('viper',emptyUpgrades(),'classic',1,1,sector.region);
     race.cleanRun=new CleanRun(sector);
-    race.countdown=2;race.pickups=[];race.hazards=[];
+    race.countdown=2;race.hazards=[];
+    race.pickups=sector.id==='jump'?race.pickups.filter(p=>p.kind==='jump'):[];
+    // Close the uphill slalom to the oncoming pace car, including on slow runs.
+    if(sector.id==='slalom')race.traffic!.lanes=[];
     race.traffic!.sync(sector.offset);
     race.patrol=sector.id==='canal'?new Patrol(race.track,sector.offset):undefined;
-    const p=race.player,b=p.body,point=race.track.at(sector.start);
+    const p=race.player,b=p.body,point=sectorPoint(race.track,sector,sector.start);
     p.s=p.previousS=p.progress=point.s;
     p.gate=Math.floor(point.s/race.track.length*race.track.gates)+1;
     b.x=b.px=point.x;b.y=b.py=point.y;b.heading=b.previousHeading=point.heading;
@@ -238,6 +242,7 @@ export class Race {
         else if(pickup.kind==='jump'&&b.z===0&&b.jumpCooldown===0&&b.forwardSpeed>160){
           const ramp=this.track.shortcut[14],dx=b.x-ramp.x,dy=b.y-ramp.y;
           if(this.track.region&&(Math.abs(angleDelta(b.heading,ramp.heading))>.5||Math.abs(dx*Math.sin(ramp.heading)-dy*Math.cos(ramp.heading))>59||dx*Math.cos(ramp.heading)+dy*Math.sin(ramp.heading)<-12))continue;
+          if(this.cleanRun?.sector.id==='jump')this.cleanRun.takeoff=this.time;
           b.vz=this.track.region?Math.min(125,270*230/b.forwardSpeed):125;b.z=.1;b.jumpCooldown=3;this.emit('jump',r,1,CIRCUITS[this.track.region].sections[3]);}
       }
       if(this.tick%12===0)this.slipstream(r,dt*12);

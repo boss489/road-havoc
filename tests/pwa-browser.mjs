@@ -202,12 +202,33 @@ try{
   for(const file of ['map-5.mp3','rev.mp3','roadbed.mp3','drive.mp3'])assert(report.audio.some(([key,status,sw])=>key===file&&sw&&status===200));
   await p.reload();await ready();assert.deepEqual(await profile(),after);
   check('Cold Chromium restart with server disconnected, actual ice finish, audio sources and reward survive offline reload');
+  // Use the live render clock and a trusted tap inside the displayed blue
+  // band. No routing, debug hooks, car state or synthetic frame advancement.
+  await p.setViewportSize({width:390,height:844});
+  await tap('sectors');await p.locator('[data-sector=jump][data-action=sector-select]').tap();
+  await tap('sector-start');await p.waitForSelector('.sector-ui');
+  const button=await p.locator('[data-control=boost]').boundingBox();
+  await p.waitForFunction(()=>document.querySelector('#guide')?.textContent.includes('지금 NITRO')&&
+    Number(document.querySelector('#speed')?.textContent)>=125);
+  await p.touchscreen.tap(button.x+button.width/2,button.y+button.height/2);
+  await p.waitForFunction(()=>document.querySelector('#guide')?.textContent.includes('체공 중'));
+  await shot('offline-air');
+  await p.waitForSelector('.sector-result');await shot('offline-jump');
+  const landed=await profile();
+  assert(landed.sectors.jump?.split>0);
+  assert.deepEqual(landed,{...after,credits:after.credits+400,sectors:{...after.sectors,jump:landed.sectors.jump}});
+  assert(report.audio.some(([key,status,sw])=>key==='map-4.mp3'&&sw&&status===200));
+  report.jump=landed.sectors.jump;
+  report.jumpAudio=await p.evaluate(()=>window.played);
+  assert(report.jumpAudio.some(seconds=>seconds>30)&&report.jumpAudio.includes(2.22));
+  await p.reload();await ready();assert.deepEqual(await profile(),landed);
+  check('Offline Cliff Edge real-time touch landing, course music and saved result');
   disconnected=false;await context.setOffline(false);
   await tap('offline');await download('clear');await download('clear');
   await p.getByText(/다운로드를 삭제했습니다/).waitFor();
   await p.reload();await p.waitForSelector('.hero-cta');
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['road-havoc-other-app']);
-  assert.deepEqual(await profile(),after);
+  assert.deepEqual(await profile(),landed);
   check('Explicit clear preserves unrelated cache, new sector best and settings');
   assert.deepEqual(report.errors,[]);
   report.passed=true;

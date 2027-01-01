@@ -1,3 +1,4 @@
+import { gateCrossing, jump, project, slalom } from './sector-geometry.ts';
 import { STEP } from './data.ts';
 import { crossingClearance } from './traffic.ts';
 import type { Race } from './race.ts';
@@ -24,7 +25,8 @@ export const sectors=[
     hint:'파란 선까지 셔틀을 완전히 앞질러야 해요. 왼쪽을 짧게 여러 번 눌러 커브 안쪽으로 파고드세요.'},
   {id:'gravel',region:DUST_RUN,name:'QUARRY DESCENT',title:'자갈길 가속',start:5000,split:6400,minSpeed:280,end:7270,
     offset:3.3,gold:5.3,silver:5.9,limit:8,reward:500,
-    hint:'오른쪽 커브를 빠져나오며 NITRO를 켜세요. 파란 선부터 결승선까지 시속 280km 이상을 유지하세요.'}
+    hint:'오른쪽 커브를 빠져나오며 NITRO를 켜세요. 파란 선부터 결승선까지 시속 280km 이상을 유지하세요.'},
+  jump,slalom
 ] as const;
 export type Sector=typeof sectors[number];
 export type SectorRecords=Partial<Record<Sector['id'],{time:number;split:number}>>;
@@ -46,10 +48,18 @@ export const faults={
   outside:'차의 중심이 노란 칸 밖에 있어요.',
   behind:'셔틀을 앞지를 시간이 지났어요.',
   speed:'목표 속도 미달',
+  ramp:'점프대를 벗어났거나 속도가 부족했어요.',
+  short:'노란 칸에 못 미쳤어요.',long:'노란 칸을 넘어갔어요.',
+  edge:'노란 칸 옆에 착지했어요.',exit:'착지 후 흰 선을 벗어났어요.',
+  gate:'파란 문을 놓쳤어요.',
   timeout:'제한 시간이 지났어요.',reset:'트랙에 복귀하면 기록이 남지 않아요.',route:'주행 구간을 벗어났어요.'
 };
 export class CleanRun {
   sector:Sector;
+  boostAt?:number;
+  takeoff?:number;
+  touchdown?:{distance:number;air:number};
+  gatesPassed=0;
   stopped=0;
   slowest=Infinity;
   split=0;
@@ -77,11 +87,52 @@ export class CleanRun {
     if(!bus.active||bus.pass!==0)return -1;
     return (this.sector.split-bus.s-(bus.length+r.player.body.spec.length)/2)/bus.speed;
   }
+  private updateJump(r:Race){
+    const {body}=r.player,ramp=r.track.shortcut[14];
+    const {along,side}=project(ramp,body);
+    if(body.boosting&&this.boostAt===undefined)this.boostAt=along;
+    if(this.takeoff===undefined){
+      if(Math.abs(side)>ramp.width/2||along>85)return this.fail('ramp');
+      return;
+    }
+    if(body.z>0)return;
+    if(!this.touchdown){
+      this.touchdown={distance:along,air:r.time-this.takeoff};
+      if(along<jump.split)return this.fail('short');
+      if(along>jump.zoneEnd)return this.fail('long');
+      if(Math.abs(side)>jump.halfWidth)return this.fail('edge');
+      this.split=Math.round(r.time*100)/100;
+    }
+    if(Math.abs(side)>jump.halfWidth)return this.fail('exit');
+    if(along>=jump.end)this.time=Math.round(r.time*100)/100;
+  }
+  private updateSlalom(r:Race){
+    const p=r.player,gate=slalom.gates[this.gatesPassed];
+    if(gate){
+      const crossing=gateCrossing(r.track.at(gate.s),p.body);
+      if(crossing===undefined){
+        if(p.progress>gate.s+80)this.fail('gate');
+        return;
+      }
+      const side=crossing*gate.side;
+      if(side<slalom.inner||side>slalom.outer)return this.fail('gate');
+      this.gatesPassed++;
+      if(gate.s===slalom.split)this.split=Math.round(r.time*100)/100;
+    }else{
+      const finish=r.track.at(slalom.end),crossing=gateCrossing(finish,p.body);
+      if(crossing!==undefined){
+        if(Math.abs(crossing)>finish.width/2)return this.fail('route');
+        this.time=Math.round(r.time*100)/100;
+      }
+    }
+  }
   update(r:Race,dt=STEP){
     if(this.done)return;
     const {player:p,time}=r,{start,split,end,limit}=this.sector;
     if(time>limit+1e-6)return this.fail('timeout');
+    if(this.sector.id==='jump')return this.updateJump(r);
     if(p.progress<start-90||Math.abs(p.progress-p.s)>80)return this.fail('route');
+    if(this.sector.id==='slalom')return this.updateSlalom(r);
     const line=this.stopLine(r);
     if(line!==undefined&&p.s>=line&&this.wait(r)>0)return this.fail(r.patrol?'signal':'yield');
     const s=this.sector;

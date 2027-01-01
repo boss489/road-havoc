@@ -1,4 +1,5 @@
 import { CIRCUITS } from './circuits.ts';
+import { project, sectorPoint } from './sector-geometry.ts';
 import { courseArt } from './tour.ts';
 import { faults, speedKmh, medal, sectors, type CleanRun, type Sector, type SectorRecords } from './clean-run.ts';
 import type { Race } from './race.ts';
@@ -6,13 +7,13 @@ import type { Track } from './track.ts';
 
 const seconds=(t:number)=>t.toFixed(2)+'초';
 function route(track:Track,s:Sector){
-  const point=(d:number)=>{const p=track.at(d);return [(p.x-1000)/47,(p.y-500)/47];};
-  const line=(start:number,end:number)=>Array.from({length:101},(_,i)=>point(start+(end-start)*i/100).join(',')).join(' ');
+  const point=(d:number,full=false)=>{const p=full?track.at(d):sectorPoint(track,s,d);return [(p.x-1000)/47,(p.y-500)/47];};
+  const line=(start:number,end:number,full=false)=>Array.from({length:101},(_,i)=>point(start+(end-start)*i/100,full).join(',')).join(' ');
   return `<svg viewBox="0 0 110 110" aria-label="${CIRCUITS[s.region].name} 도전 구간" role="img">
-    <polyline fill="none" stroke="#587387" stroke-width="4" points="${line(0,track.length)}"/>
+    <polyline fill="none" stroke="#587387" stroke-width="4" points="${line(0,track.length,true)}"/>
     <polyline fill="none" stroke="#62ffda" stroke-width="6" points="${line(s.start,s.end)}"/>
     ${[s.start,s.split,s.end].map((d,i)=>{const [x,y]=point(d);
-      return `<circle cx="${x}" cy="${y}" r="5" fill="${['#ff874b',s.id==='ice'?'#ffce41':'#36cdff','#fff'][i]}" stroke="#0b1a22" stroke-width="2"/>`;}).join('')}
+      return `<circle cx="${x}" cy="${y}" r="5" fill="${['#ff874b',s.id==='ice'||s.id==='jump'?'#ffce41':'#36cdff','#fff'][i]}" stroke="#0b1a22" stroke-width="2"/>`;}).join('')}
     </svg>`;
 }
 export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
@@ -26,7 +27,7 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
         const record=records[entry.id];
         return `<button data-action="sector-select" data-sector="${entry.id}" aria-pressed="${entry===s}">
           <small>0${i+1} / ${record?medal(entry,record.time):entry.limit+'초'}</small>
-          <strong>${entry.title}</strong><span>${record?seconds(record.time):'첫 완주 +'+entry.reward+' CR'}</span></button>`;
+          <strong>${entry.title}</strong><span>${record?seconds(record.time):'<i>첫 완주 </i>+'+entry.reward+' CR'}</span></button>`;
       }).join('')}</div>
       <div class="sector-route">${route(track,s)}
         <div><b>${s.name}</b><p>${s.hint}</p></div>
@@ -37,8 +38,47 @@ export function sectorMenu(track:Track,records:SectorRecords,selected:Sector){
     </div>`;
 }
 
-function sectorGuide(r:Race,wait:number){
+// The pointer tracks distance on the approach and in flight, then the
+// position of the car between the lane boundaries on exit and in slalom.
+function aim(guide:HTMLElement,value:number,min:number,max:number,from:number,to:number,color:string){
+  const percent=(n:number)=>Math.max(0,Math.min(100,100*(n-min)/(max-min)))+'%';
+  guide.classList.add('aim');
+  guide.style.setProperty('--unit',String(Math.max(0,Math.min(1,(value-min)/(max-min)))));
+  guide.style.setProperty('--from',percent(from));
+  guide.style.setProperty('--to',percent(to));
+  guide.style.setProperty('--target',color);
+}
+function sectorGuide(r:Race,wait:number,guide:HTMLElement){
   const run=r.cleanRun!,{sector:s}=run,{body,s:distance,input}=r.player;
+  if(s.id==='jump'){
+    const ramp=r.track.shortcut[14],{along,side}=project(ramp,body);
+    if(run.touchdown){
+      aim(guide,side,-ramp.width/2,ramp.width/2,-s.halfWidth,s.halfWidth,'#59ffb6');
+      return '착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 흰 선 안으로!';
+    }
+    if(run.takeoff!==undefined){
+      aim(guide,along,0,700,s.split,s.zoneEnd,'#ffce41');
+      return '체공 중 · '+Math.max(0,along/10).toFixed(1)+' m / 목표 56~62 m';
+    }
+    aim(guide,along,s.start,0,s.boostStart,s.boostEnd,'#37d9ff');
+    const gap=Math.max(0,Math.ceil(-along/10));
+    if(body.boosting)return 'NITRO 발동 · 점프대까지 '+gap+' m';
+    if(along<s.boostStart-15)return '직진 · 파란 구간에서 NITRO';
+    if(along<=s.boostEnd)return '지금 NITRO · 직진!';
+    return '이륙 직후 NITRO · 점프대까지 '+gap+' m';
+  }
+  if(s.id==='slalom'){
+    const gate=s.gates[run.gatesPassed];
+    if(!gate){
+      guide.classList.remove('aim');
+      return '3/3 통과 · 오른쪽 커브!';
+    }
+    const road=r.track.at(distance),side=project(road,body).side;
+    const target=gate.side<0?'◀ 왼쪽':'오른쪽 ▶';
+    aim(guide,side,-road.width/2,road.width/2,gate.side<0?-s.outer:s.inner,gate.side<0?-s.inner:s.outer,'#37d9ff');
+    const gap=Math.max(0,Math.ceil(-project(r.track.at(gate.s),body).along/10));
+    return (run.gatesPassed+1)+'/3 · '+target+' '+gap+' m · 다음 '+(gate.side<0?'↗':'↖');
+  }
   if(s.id==='ice'){
     if(run.split)return '정차 완료 · 출발!';
     if(run.stopped>0)return 'BRAKE 유지 · '+(Math.ceil((s.hold-run.stopped)*10)/10).toFixed(1)+'초';
@@ -70,30 +110,49 @@ function sectorGuide(r:Race,wait:number){
 }
 export function sectorHUD(r:Race,records:SectorRecords){
   const run=r.cleanRun!,s=run.sector,best=records[s.id],wait=run.wait(r);
-  const distance=Math.max(0,Math.ceil((s.end-r.player.progress)/10));
+  const progress=s.id==='jump'?project(r.track.shortcut[14],r.player.body).along:r.player.progress;
+  const distance=Math.max(0,Math.ceil((s.end-progress)/10));
   document.querySelector('#position')!.textContent=distance+' m';
   const guide=document.querySelector<HTMLElement>('#guide')!;
-  const message=sectorGuide(r,wait);
+  const message=sectorGuide(r,wait,guide);
   if(guide.textContent!==message)guide.textContent=message;
-  const hold=wait>0||s.id==='ice'&&!run.split;
+  const hold=wait>0||s.id==='ice'&&!run.split||s.id==='jump'&&run.takeoff!==undefined&&!run.touchdown;
+  const passed=s.id==='slalom'?run.gatesPassed===s.gates.length:!!run.split;
   guide.classList.toggle('hold',hold);
-  guide.classList.toggle('go',!hold&&(!!run.split||s.id==='market'||s.id==='canal'));
+  guide.classList.toggle('go',!hold&&(passed||s.id==='market'||s.id==='canal'));
   const gap=run.split-(best?.split??0);
   document.querySelector('#best-lap')!.textContent=run.split?
     'SPLIT '+run.split.toFixed(2)+(best?'  '+(gap>0?'+':'')+gap.toFixed(2):''):
     'BEST '+(best?best.time.toFixed(2):'--.--');
 }
+function retryAdvice(run:CleanRun){
+  const {sector:s,fault,gatesPassed,boostAt}=run;
+  if(s.id==='slalom'&&fault==='gate'){
+    const side=s.gates[gatesPassed].side<0?'왼쪽':'오른쪽';
+    return (gatesPassed+1)+'번 문은 '+side+'에 있어요. 차의 중심을 파란 선에 맞추세요.';
+  }
+  if(s.id==='jump'){
+    if(fault==='exit')return '착지하면 핸들을 곧게 유지하세요. 결승선까지 흰 선 사이로 달려야 해요.';
+    if(fault==='edge')return '점프대에 올라가기 전에 차를 중앙에 맞추고 곧게 뛰세요.';
+    if(fault==='short'&&boostAt!==undefined&&boostAt<s.boostStart)return 'NITRO를 너무 일찍 켰어요. 파란 화살표에 닿을 때까지 기다리세요.';
+    if(fault==='long'&&boostAt!==undefined&&boostAt>s.boostEnd&&boostAt<0)return '점프대 직전보다 조금 일찍, 파란 화살표에서 NITRO를 켜세요.';
+  }
+  return s.hint;
+}
 export function sectorResult(run:CleanRun,records:SectorRecords,previous:number,saved:boolean){
   const {sector:s,fault,split,time}=run,best=records[s.id];
   const next=sectors[sectors.indexOf(s)+1];
   const speed=s.id==='gravel'&&Number.isFinite(run.slowest)?' · 최저 '+run.slowest+' km/h':'';
+  const stats=run.touchdown?'착지 '+(run.touchdown.distance/10).toFixed(1)+' m · 체공 '+seconds(run.touchdown.air):
+    s.id==='slalom'?'파란 문 '+run.gatesPassed+' / '+s.gates.length+' 통과':'';
   const reward=!saved?'저장 실패 · 기록과 보상을 다시 저장하세요.':
     !previous?'첫 완주 +'+s.reward+' CR':time<previous?'최고 기록 경신 · '+seconds(previous-time)+' 단축':'최고 기록 '+seconds(previous);
   return `<main class="results-card sector-result">
     <p class="eyebrow">${CIRCUITS[s.region].name} / ${s.name}</p>
     <h1>${fault?'다시 도전해 보세요':medal(s,time)+' · '+seconds(time)}</h1>
     <p class="sector-verdict" role="status">${fault?faults[fault]+speed:reward}</p>
-    <p class="sector-advice">${fault?s.hint:'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--')+speed}</p>
+    ${stats?`<p class="sector-stats">${stats}</p>`:''}
+    <p class="sector-advice">${fault?retryAdvice(run):'중간 기록 '+seconds(split)+' · 최고 '+(best?seconds(best.time):'--')+speed}</p>
     ${!saved?`<button class="primary" data-action="retry-sector-save">기록 다시 저장</button>`:''}
     <div class="result-actions">
       <button class="secondary" data-action="sectors">구간 선택</button>

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gateCrossing, project, sectorPoint } from '../src/sector-geometry.ts';
 import { Race } from '../src/race.ts';
 import { sectors, medal, recordSector, sectorRecords, type Sector } from '../src/clean-run.ts';
 import { defaults, validateProfile, nextTour } from '../src/storage.ts';
 import { exportBackup, parseBackup } from '../src/save-backup.ts';
-import { emptyUpgrades } from '../src/data.ts';
+import { emptyUpgrades, STEP } from '../src/data.ts';
 import { routes } from './clean-run-route.ts';
 
-const [market,rail,canal,ice,shuttle,gravel]=sectors;
+const [market,rail,canal,ice,shuttle,gravel,jump,slalom]=sectors;
 function drive(s:Sector,changes:Record<number,string>=routes[s.id]){
   const r=Race.sector(s),p=r.player,run=r.cleanRun!;
   p.input.throttle=1;
@@ -34,9 +35,11 @@ function drive(s:Sector,changes:Record<number,string>=routes[s.id]){
 for(const s of sectors)test(s.name+' • an untuned free car earns gold with real 120 Hz inputs',()=>{
   const r=drive(s),run=r.cleanRun!,p=r.player;
   assert.equal(run.fault,undefined);assert.equal(medal(s,run.time),'GOLD');
-  assert(run.split>0&&run.split<run.time&&p.progress>=s.end);
+  assert(run.split>0&&run.split<run.time);
+  if(s===jump||s===slalom)assert(project(sectorPoint(r.track,s,s.end),p.body).along>=0);
+  else assert(p.progress>=s.end);
   assert.equal(p.hits+p.respawns,0);assert.equal(r.racers.length,1);
-  assert.equal(r.track.region,s.region);assert(r.traffic);assert.equal(r.pickups.length,0);
+  assert.equal(r.track.region,s.region);assert(r.traffic);assert.deepEqual(r.pickups.map(p=>p.kind),s===jump?['jump']:[]);
   assert.deepEqual(p.body.upgrades,emptyUpgrades());assert.equal(p.body.spec.id,'viper');
   const final=structuredClone(run);
   r.reset(p);r.update();
@@ -100,7 +103,7 @@ test('legacy mid-Tour backup, free records and repeated settlement preserve unre
   }
   const saved=parseBackup(JSON.stringify(exportBackup(p))).profile;
   assert.deepEqual(saved,p);
-  assert.deepEqual(saved,{...legacy,credits:2950,sectors:p.sectors});
+  assert.deepEqual(saved,{...legacy,credits:4000,sectors:p.sectors});
   assert.deepEqual(validateProfile(saved),saved);
 });
 
@@ -165,4 +168,101 @@ test('missed stops, late or unsafe passes and losing speed after the gate pay no
     recordSector(p,run);
   }
   assert.deepEqual(p,before);
+});
+
+test('Cliff Edge measures first ground contact along the shortcut and requires a clean exit',()=>{
+  const r=drive(jump),run=r.cleanRun!,ramp=r.track.shortcut[14];
+  assert.equal(r.pickups[0].x,ramp.x);
+  assert.equal(r.pickups[0].y,ramp.y);
+  assert(r.player.airTime>.7&&r.player.body.z===0);
+  assert(run.takeoff!>0&&run.takeoff!<run.split);
+  // Race.airTime samples z before the pickup starts the flight.
+  assert(Math.abs(run.touchdown!.air-r.player.airTime-STEP)<1e-6);
+  assert(run.touchdown!.distance>=jump.split&&run.touchdown!.distance<=jump.zoneEnd);
+  assert(run.boostAt!>=jump.boostStart&&run.boostAt!<=jump.boostEnd);
+  assert.equal(r.player.boosts,1);
+  assert(project(ramp,r.player.body).along>=jump.end);
+  assert.equal(r.player.laps.length,0);
+  // The ramp is still available in the ordinary race along with all items.
+  const classic=new Race('viper',emptyUpgrades(),'classic',1,8,jump.region);
+  assert(classic.pickups.some(p=>p.kind==='item')&&classic.pickups.some(p=>p.kind==='jump'));
+  assert.equal(classic.cleanRun,undefined);
+});
+
+test('pausing in the air freezes the flight, retry clears all cues, and driving past a missing ramp cannot score',()=>{
+  const r=Race.sector(jump),run=r.cleanRun!,b=r.player.body;
+  r.player.input.throttle=1;
+  while(!run.done&&r.time<1.3)r.update();
+  r.player.input.boost=true;
+  while(!run.done&&b.z<10)r.update();
+  assert(!run.done&&run.takeoff&&b.z>0&&!run.split);
+  const state=[b.x,b.y,b.z,b.vz,r.time];
+  r.paused=true;
+  for(let i=0;i<120;i++)r.update();
+  assert.deepEqual([b.x,b.y,b.z,b.vz,r.time],state);
+  r.paused=false;while(!run.done)r.update();
+  assert(run.split>0&&run.time>run.split);
+  const retry=Race.sector(jump),next=retry.cleanRun!;
+  assert.equal(next.takeoff,undefined);assert.equal(next.touchdown,undefined);
+  assert.equal(next.boostAt,undefined);assert.equal(next.split,0);
+  retry.pickups=[];retry.player.input.throttle=1;
+  while(!next.done)retry.update();
+  assert.equal(next.fault,'ramp');
+});
+
+test('slalom gates use forward swept crossings, including the actual side at the line',()=>{
+  const r=drive(slalom),road=r.track,point=road.at(slalom.start),end=road.at(slalom.end);
+  assert.equal(r.cleanRun!.gatesPassed,3);
+  assert(road.heightAt(end.x,end.y)-road.heightAt(point.x,point.y)>180);
+  assert.equal(r.traffic!.lanes.length,0);
+  assert(new Race('viper',emptyUpgrades(),'classic',1,8,slalom.region).traffic!.lanes.length>0);
+  const gate={...point,heading:0,x:0,y:0};
+  const body={...r.player.body,px:-2,py:16,x:6,y:24};
+  assert.equal(gateCrossing(gate,body),18); // outside, even though y ends inside
+  assert.equal(gateCrossing(gate,{...body,px:2,x:-6}),undefined);
+  assert.equal(gateCrossing(gate,{...body,px:0}),undefined);
+});
+
+test('short, long and lateral misses, bad exits and each missed slalom gate pay nothing',()=>{
+  const p=defaults(),before=structuredClone(p);
+  for(const [r,fault,gates] of [
+    [drive(jump,{}),'short',0],[drive(jump,{0:'boost'}),'short',0],
+    [drive(jump,{20:'boost'}),'long',0],
+    [drive(jump,{13:'boost',17:'right',19:'release'}),'edge',0],
+    [drive(jump,{13:'boost',28:'right',30:'release'}),'exit',0],
+    [drive(slalom,{}),'gate',0],
+    [drive(slalom,{15:'left',17:'release',22:'right',25:'release'}),'gate',1],
+    [drive(slalom,{15:'left',17:'release',22:'right',27:'release',35:'left',39:'release'}),'gate',2],
+    [drive(slalom,{15:'left',17:'release',22:'right',27:'release',35:'left',41:'release'}),'wall',3]
+  ] as const){
+    const run=r.cleanRun!;
+    assert.equal(run.fault,fault);assert.equal(run.gatesPassed,gates);
+    if(fault==='exit'||gates>=2)assert(run.split>0);
+    if(fault==='short')assert(run.touchdown!.distance<jump.split);
+    if(fault==='long')assert(run.touchdown!.distance>jump.zoneEnd);
+    assert.equal(run.time,0);
+    recordSector(p,run);
+  }
+  assert.deepEqual(p,before);
+});
+
+test('six-sector saves can replay, improve, restore and resettle without paying twice',()=>{
+  const p=defaults();p.credits=0;
+  for(const s of sectors.slice(0,6))recordSector(p,drive(s).cleanRun!);
+  assert.equal(p.credits,2950);
+  const old=exportBackup(p),restored=parseBackup(JSON.stringify(old)).profile;
+  assert.deepEqual(restored,p);
+  const slow=drive(jump,{22:'boost'}).cleanRun!;
+  assert.equal(medal(jump,slow.time),'SILVER');
+  recordSector(restored,slow);
+  const gold=drive(jump).cleanRun!;
+  recordSector(restored,gold);
+  recordSector(restored,drive(slalom).cleanRun!);
+  const again=parseBackup(JSON.stringify(exportBackup(restored))).profile;
+  for(const s of [jump,slalom])recordSector(again,drive(s).cleanRun!);
+  recordSector(again,slow);
+  assert.deepEqual(again,restored);assert.equal(again.credits,4000);
+  assert.equal(again.sectors.jump!.time,gold.time);
+  assert.deepEqual(parseBackup(JSON.stringify(old)).profile,p);
+  assert.deepEqual(sectorRecords({...again.sectors,jump:{time:8,split:2},slalom:{time:6,split:0}}),p.sectors);
 });
